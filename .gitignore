@@ -1,0 +1,4 @@
+
+/storage/*.sqlite*
+.env
+.DS_Store
