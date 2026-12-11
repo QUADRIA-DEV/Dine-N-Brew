@@ -401,7 +401,6 @@ button {
 .package-panel p {
     max-width: 120px;
     margin: 0;
-    font-size: 14px;
 }
 
 .package-panel > img {
@@ -467,11 +466,22 @@ button {
 }
 
 .moments-section {
-    padding-block: clamp(56px, 6vw, 88px);
+    --moments-scroll-offset: 24px;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: clamp(16px, 3vh, 28px);
+    block-size: min(44rem, calc(100vh - var(--moments-scroll-offset)));
+    block-size: min(44rem, calc(100svh - var(--moments-scroll-offset)));
+    padding-block: clamp(16px, 4vh, 36px);
+    scroll-margin-top: var(--moments-scroll-offset);
+    container-type: inline-size;
 }
 
-.moments-heading {
-    margin-bottom: 40px;
+.moments-gallery {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: minmax(0, 1.65fr) repeat(2, minmax(0, 1fr));
+    gap: clamp(8px, 1.2vw, 16px);
 }
 
 .moments-heading h2 span {
@@ -481,26 +491,74 @@ button {
 .social-button {
     border-radius: 3px;
     font-size: 14px;
+    min-height: 44px;
+    padding: 10px 14px;
     white-space: nowrap;
 }
 
-.photo-mosaic img {
-    width: 100%;
-    object-fit: cover;
+.social-icon-facebook {
+    flex: none;
+    width: 19px;
+    height: 19px;
+    background: currentColor;
+    mask: url('../img/home/facebook.svg') center / contain no-repeat;
+}
+
+.moments-photo {
+    position: relative;
+    overflow: hidden;
     border-radius: 4px;
 }
 
-.mosaic-small {
-    height: clamp(110px, 16vw, 231px);
+.moments-photo-lead {
+    grid-column: 1 / -1;
 }
 
-.mosaic-lower {
-    height: clamp(170px, 32vw, 477px);
+@container (min-width: 38rem) {
+    .moments-gallery {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-template-rows: minmax(0, 1.2fr) minmax(0, 1fr);
+    }
+
+    .moments-photo-lead {
+        grid-column: span 2;
+    }
 }
 
-.mosaic-tall {
-    height: calc(clamp(110px, 16vw, 231px) + clamp(170px, 32vw, 477px) + 16px);
-    object-position: 35% center;
+@container (min-width: 64rem) {
+    .moments-gallery {
+        grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr));
+        grid-template-rows: repeat(2, minmax(0, 1fr));
+    }
+
+    .moments-photo-lead {
+        grid-column: auto;
+        grid-row: span 2;
+    }
+}
+
+.moments-photo img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.moments-photo-barista img {
+    object-position: center 54%;
+}
+
+.moments-photo-storefront img {
+    object-position: center 44%;
+}
+
+.moments-photo-counter img {
+    object-position: center 42%;
+}
+
+.moments-photo-dining img {
+    object-position: center 56%;
 }
 
 .location-section {

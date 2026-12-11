@@ -202,6 +202,25 @@
     color: var(--red);
 }
 
+.cafe-promos {
+    background: var(--cream);
+}
+
+.cafe-visit-copy p {
+    max-width: 42ch;
+    margin-block: 16px 22px;
+    font-size: 18px;
+}
+
+.cafe-visit-photo {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 2 / 1;
+    object-fit: cover;
+    object-position: center 43%;
+    border-radius: 4px;
+}
+
 .cafe-offer + .cafe-offer {
     margin-top: 24px;
 }
@@ -255,27 +274,95 @@
 }
 
 .policy-details {
-    border-block: 1px solid #4e251944;
+    --policy-inset: clamp(16px, 2vw, 26px);
+    border: 1px solid var(--section-divider);
+    border-radius: 10px;
+    background: var(--white);
+}
+
+.policy-details[open] {
+    background: var(--cream);
 }
 
 .policy-details + .policy-details {
-    border-top: 0;
+    margin-top: 12px;
 }
 
 .policy-details summary {
-    font-size: 21px;
-    font-weight: 700;
-    padding-block: 20px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+    padding: 16px var(--policy-inset);
+    border-radius: inherit;
+    list-style: none;
     cursor: pointer;
 }
 
+.policy-details summary::-webkit-details-marker {
+    display: none;
+}
+
+.policy-details summary:hover {
+    background: #4e251909;
+}
+
+.policy-details summary strong,
+.policy-details summary small {
+    display: block;
+}
+
+.policy-details summary strong {
+    font-size: 20px;
+    line-height: 1.2;
+}
+
+.policy-details summary small {
+    margin-top: 4px;
+    font-size: 14px;
+}
+
+.policy-toggle {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border: 1px solid var(--section-divider);
+    border-radius: 50%;
+    background: var(--cream);
+}
+
+.policy-toggle::before,
+.policy-toggle::after {
+    content: '';
+    position: absolute;
+    width: 12px;
+    height: 2px;
+    border-radius: 2px;
+    background: currentColor;
+}
+
+.policy-toggle::after {
+    transform: rotate(90deg);
+}
+
+.policy-details[open] .policy-toggle {
+    background: var(--yellow);
+}
+
+.policy-details[open] .policy-toggle::after {
+    visibility: hidden;
+}
+
 .policy-details ul {
-    padding-left: 22px;
-    margin-bottom: 24px;
+    margin: 0 var(--policy-inset);
+    padding: 16px 0 20px 20px;
+    border-top: 1px solid var(--section-divider);
 }
 
 .policy-details li + li {
-    margin-top: 14px;
+    margin-top: 8px;
 }
 
 .offers-final-cta {

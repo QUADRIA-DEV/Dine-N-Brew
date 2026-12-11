@@ -17,16 +17,6 @@ $homePrefix = basename($_SERVER['SCRIPT_NAME'] ?? 'index.php') === 'index.php' ?
 $offersUrl = 'offers.php';
 $directionsUrl = 'https://www.google.com/maps/search/?api=1&query=Dine+N+Brew+6+Governor+Malvar+Street+Poblacion+2+Santo+Tomas+Batangas';
 $instagramUrl = 'https://www.instagram.com/dine_n_brew.stotomas/';
+$facebookUrl = 'https://www.facebook.com/search/top?q=Dine%20N%E2%80%99%20Brew%20Sto.%20Tomas';
 
 $menuCategories = ['Coffee', 'Milk tea', 'Rice meals', 'Bites'];
-
-$galleryPhotos = [
-    ['drink-served-at-counter.jpg', 'Coffee served at the café counter'],
-    ['friends-around-table.jpg', 'Friends gathered around a table'],
-    ['friends-collecting-drinks.jpg', 'Drinks shared at the counter'],
-    ['friends-in-dining-room.jpg', 'The Dine N’ Brew dining room'],
-    ['food-and-drinks-menu.jpg', 'The café’s food and drinks menu'],
-    ['cafe-gathering.jpg', 'A room full of familiar faces'],
-    ['friends-by-green-wall.jpg', 'A catch-up beside the café’s green wall'],
-    ['yellow-storefront.jpg', 'The original yellow Dine N’ Brew storefront'],
-];
