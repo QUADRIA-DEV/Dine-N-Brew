@@ -1,0 +1,37 @@
+<footer class="site-footer page-gutter">
+    <div class="footer-columns row justify-content-between">
+        <div class="footer-brand col-12 col-lg-4">
+            <a href="<?= $homePrefix ?>#top">DINE N’ BREW</a>
+            <p>Your neighborhood stop for coffee, milk tea, and a meal with friends in Sto. Tomas, Batangas.</p>
+            <div class="social-links">
+                <a href="https://www.facebook.com/search/top?q=Dine%20N%E2%80%99%20Brew%20Sto.%20Tomas" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><img src="assets/img/home/facebook.svg" width="19" height="19" alt=""></a>
+                <a href="<?= $instagramUrl ?>" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><img src="assets/img/home/instagram.svg" width="19" height="19" alt=""></a>
+            </div>
+        </div>
+        <nav class="footer-links col-6 col-lg-2" aria-label="Footer menu navigation">
+            <h2>At the Café</h2>
+            <a href="<?= $homePrefix ?>#menu">View menu</a>
+            <a href="<?= $bookingUrl ?>">Book a package</a>
+            <a href="<?= $offersUrl ?>">Party packages</a>
+        </nav>
+        <nav class="footer-links col-6 col-lg-2" aria-label="Footer café navigation">
+            <h2>Our Café</h2>
+            <a href="<?= $homePrefix ?>#our-cafe">Explore</a>
+            <a href="<?= $homePrefix ?>#moments">Café moments</a>
+            <a href="<?= $homePrefix ?>#location">Find us</a>
+        </nav>
+        <div class="footer-contact col-12 col-lg-3">
+            <h2>Come on over</h2>
+            <p>#6 Governor Malvar Street<br>Poblacion 2, Sto. Tomas, Batangas</p>
+            <a href="tel:+639560187724">0956 018 7724</a>
+            <a href="<?= $directionsUrl ?>" target="_blank" rel="noopener noreferrer">Get directions <?= homepageIcon('arrow-up-right') ?></a>
+            <a href="tel:+639560187724">Call for today’s hours</a>
+        </div>
+    </div>
+    <div class="footer-credits">
+        <p>&copy; <?= date('Y') ?> Dine N’ Brew. All rights reserved.</p>
+        <a href="#top">Back to top <?= homepageIcon('arrow-up') ?></a>
+    </div>
+</footer>
+</body>
+</html>
