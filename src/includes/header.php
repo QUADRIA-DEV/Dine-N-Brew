@@ -14,8 +14,7 @@
     <link rel="stylesheet" href="assets/css/footer.css">
     <?php if (!empty($bookingPage)): ?>
         <link rel="stylesheet" href="assets/css/booking.css">
-        <script src="assets/js/calendar.js" defer></script>
-        <script src="assets/js/booking.js" defer></script>
+        <script type="module" src="assets/js/booking.js"></script>
     <?php endif; ?>
     <?php if (!empty($offersPage)): ?>
         <link rel="stylesheet" href="assets/css/offers.css">
