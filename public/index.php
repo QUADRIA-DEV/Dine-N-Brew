@@ -1,0 +1,169 @@
+<?php require __DIR__ . '/../src/includes/homepage.php'; ?>
+<?php require __DIR__ . '/../src/includes/header.php'; ?>
+<?php require __DIR__ . '/../src/includes/navbar.php'; ?>
+<main id="main">
+    <section class="hero page-gutter" aria-labelledby="hero-title">
+        <img class="hero-backdrop" src="assets/img/cafe/friends-sharing-drinks.jpg" alt="Friends sharing coffee and milk tea at Dine N’ Brew" width="1800" height="1350" fetchpriority="high">
+        <div class="row hero-row align-items-center w-100 m-0">
+            <div class="col-12 col-lg-7 px-0 hero-copy">
+                <h1 id="hero-title">DINE NA, <span class="d-block">BRO!</span></h1>
+                <p class="hero-subheading">Your neighborhood spot for good food, good coffee, and good company.</p>
+                <div class="hero-actions d-flex flex-wrap gap-3">
+                    <a class="btn button" href="<?= $bookingUrl ?>">Book a Package</a>
+                    <a class="btn button button-outline" href="#offers">Explore Our Packages</a>
+                </div>
+            </div>
+        </div>
+    </section>
+    <section class="menu-section page-gutter" id="menu" aria-labelledby="menu-title">
+        <div class="row align-items-center gy-4 menu-spread">
+            <div class="col-12 col-lg-5">
+                <p class="menu-eyebrow">02 / WHAT WE SERVE</p>
+                <h2 id="menu-title">GOOD FOOD.<br>GOOD BREWS.</h2>
+                <div class="menu-index">
+                    <?php foreach ($menuCategories as $index => $name): ?>
+                        <a href="#cafe-menu" data-bs-toggle="modal" aria-label="View <?= $name ?> on the café menu">
+                            <span><?= $name ?></span>
+                            <span><?= sprintf('%02d', $index + 1) ?></span>
+                        </a>
+                    <?php endforeach; ?>
+                </div>
+                <a class="menu-full-link" href="#cafe-menu" data-bs-toggle="modal">View the photographed menu <?= homepageIcon('arrow-up-right') ?></a>
+            </div>
+            <div class="col-12 col-lg-7">
+                <figure class="menu-counter">
+                    <a href="#cafe-menu" data-bs-toggle="modal" aria-label="Open the café menu photograph">
+                        <img src="assets/img/cafe/food-and-drinks-menu.jpg" alt="Dine N’ Brew’s menu boards and snack menu at the Sto. Tomas counter" width="4032" height="3024" loading="lazy">
+                    </a>
+                    <figcaption>The menu, as seen at our Sto. Tomas counter.</figcaption>
+                </figure>
+            </div>
+        </div>
+    </section>
+    <section class="explore-section page-gutter" id="our-cafe" aria-labelledby="explore-title">
+        <div class="section-heading text-center">
+            <p class="section-kicker">Explore</p>
+            <h2 id="explore-title">A little more Dine N’ Brew</h2>
+        </div>
+        <div class="row g-4">
+            <div class="col-12 col-md-4">
+                <a class="feature-panel menu-panel" href="#cafe-menu" data-bs-toggle="modal" role="button">
+                    <div class="feature-copy">
+                        <h3>CHECK<br>THE MENU</h3>
+                        <p>Coffee, milk tea, rice meals, and bites.</p>
+                        <span class="feature-arrow"><?= homepageIcon('arrow-up-right', 24) ?></span>
+                    </div>
+                    <img src="assets/img/cafe/milk-tea-at-window-table.jpg" alt="Milk tea and coffee shared at a table" width="4032" height="3024" loading="lazy">
+                </a>
+            </div>
+            <div class="col-12 col-md-4">
+                <a class="feature-panel reserve-panel" href="<?= $bookingUrl ?>">
+                    <img src="assets/img/cafe/friends-in-dining-room.jpg" alt="" width="5550" height="4163" loading="lazy">
+                    <div class="feature-copy">
+                        <h3>PLAN YOUR<br>GATHERING</h3>
+                        <p>Walk in for everyday café visits. Book ahead for eligible packages and gatherings.</p>
+                        <span class="feature-arrow"><?= homepageIcon('arrow-up-right', 24) ?></span>
+                    </div>
+                </a>
+            </div>
+            <div class="col-12 col-md-4">
+                <a class="feature-panel package-panel" href="#offers">
+                    <div class="feature-copy">
+                        <h3>PARTY<br>PACKAGES</h3>
+                        <p>Make room for your next get-together.</p>
+                    </div>
+                    <img src="assets/img/cafe/cafe-seating-and-green-wall.jpg" alt="Friends gathering at the café" width="5712" height="4284" loading="lazy">
+                </a>
+            </div>
+        </div>
+    </section>
+    <section class="offers-section page-gutter" id="offers" aria-labelledby="offers-title">
+            <div class="row align-items-center gy-4 position-relative">
+            <div class="col-12 col-lg-7 offers-copy">
+                <p class="section-label">Offers &amp; party packages</p>
+                <h2 id="offers-title">Good times. Better together.</h2>
+                <p>Planning a birthday, a catch-up, or a reason to celebrate? Ask us about café promotions and party packages.</p>
+                <a class="btn button button-brown" href="<?= $offersUrl ?>">Explore Packages <?= homepageIcon('arrow-up-right') ?></a>
+            </div>
+            <div class="col-12 col-lg-5">
+                <div class="party-photos mt-4 mt-lg-0">
+                    <img src="assets/img/cafe/friends-around-table.jpg" alt="A table shared with friends" width="5712" height="4284" loading="lazy">
+                    <img src="assets/img/cafe/drinks-at-counter.jpg" alt="Raising a drink together at Dine N’ Brew" width="5712" height="4284" loading="lazy">
+                </div>
+            </div>
+        </div>
+    </section>
+    <section class="moments-section page-gutter" id="moments" aria-labelledby="moments-title">
+        <div class="d-flex flex-column flex-lg-row justify-content-between align-items-start align-items-lg-center gap-4 moments-heading">
+            <h2 id="moments-title">Our Dine N’ Brew <span>Moments</span></h2>
+            <a class="btn button social-button" href="<?= $instagramUrl ?>" target="_blank" rel="noopener noreferrer">
+                <img src="assets/img/home/instagram.svg" width="19" height="19" alt=""> View us on Instagram
+            </a>
+        </div>
+        <div class="row g-3 photo-mosaic">
+            <div class="col-6 col-lg-2">
+                <img class="mosaic-tall" src="assets/img/cafe/<?= $galleryPhotos[0][0] ?>" alt="<?= $galleryPhotos[0][1] ?>" width="4032" height="3024" loading="lazy">
+            </div>
+            <div class="col-12 col-lg-7 order-3 order-lg-0">
+                <div class="row g-3">
+                    <?php foreach (array_slice($galleryPhotos, 1, 3) as [$photo, $alt]): ?>
+                        <div class="col-4"><img class="mosaic-small" src="assets/img/cafe/<?= $photo ?>" alt="<?= $alt ?>" width="5712" height="4284" loading="lazy"></div>
+                    <?php endforeach; ?>
+                    <div class="col-4"><img class="mosaic-lower" src="assets/img/cafe/<?= $galleryPhotos[4][0] ?>" alt="<?= $galleryPhotos[4][1] ?>" width="4032" height="3024" loading="lazy"></div>
+                    <div class="col-8"><img class="mosaic-lower" src="assets/img/cafe/<?= $galleryPhotos[5][0] ?>" alt="<?= $galleryPhotos[5][1] ?>" width="5712" height="4284" loading="lazy"></div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="d-flex flex-column gap-3">
+                    <img class="mosaic-small" src="assets/img/cafe/<?= $galleryPhotos[6][0] ?>" alt="<?= $galleryPhotos[6][1] ?>" width="5712" height="4284" loading="lazy">
+                    <img class="mosaic-lower" src="assets/img/cafe/<?= $galleryPhotos[7][0] ?>" alt="<?= $galleryPhotos[7][1] ?>" width="5712" height="4284" loading="lazy">
+                </div>
+            </div>
+        </div>
+    </section>
+    <section class="location-section page-gutter" id="location" aria-labelledby="location-title">
+        <div class="section-heading text-center">
+            <p class="section-kicker">Visit us</p>
+            <h2 id="location-title">Your table in Sto. Tomas</h2>
+            <p>Find us on Governor Malvar Street, Poblacion 2, Sto. Tomas, Batangas.</p>
+        </div>
+        <div class="row g-4 g-lg-5 align-items-stretch">
+            <div class="col-12 col-lg-6">
+                <div class="location-details d-flex flex-column gap-3">
+                    <div class="location-card location-card-active">
+                        <h3>Dine N’ Brew · Sto. Tomas</h3>
+                        <p>#6 Governor Malvar Street<br>Poblacion 2, Sto. Tomas, Batangas</p>
+                    </div>
+                    <a class="location-card" href="tel:+639560187724">
+                        <h3>Let’s talk, brew!</h3>
+                        <p>0956 018 7724</p>
+                        <span>Call for package and gathering inquiries <?= homepageIcon('arrow-up-right') ?></span>
+                    </a>
+                    <a class="location-card" href="tel:+639560187724">
+                        <h3>Planning a visit?</h3>
+                        <p>Call for today’s hours.</p>
+                    </a>
+                    <a class="btn button button-outline w-100" href="<?= $directionsUrl ?>" target="_blank" rel="noopener noreferrer">Get directions <?= homepageIcon('arrow-up-right') ?></a>
+                </div>
+            </div>
+            <div class="col-12 col-lg-6">
+                <div class="location-map">
+                    <iframe title="Map to Dine N’ Brew in Sto. Tomas, Batangas" src="https://maps.google.com/maps?q=Dine%20N%20Brew%20Governor%20Malvar%20Street%20Santo%20Tomas%20Batangas&amp;output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                    <a class="map-label" href="<?= $directionsUrl ?>" target="_blank" rel="noopener noreferrer"><strong>Dine N’ Brew</strong><span>Sto. Tomas, Batangas <?= homepageIcon('arrow-up-right') ?></span></a>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+<div class="modal" id="cafe-menu" tabindex="-1" aria-labelledby="cafe-menu-title" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title" id="cafe-menu-title">The Dine N’ Brew menu</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close menu"></button>
+            </div>
+            <div class="modal-body"><img class="w-100" src="assets/img/cafe/food-and-drinks-menu.jpg" width="4032" height="3024" alt="The café’s photographed menu with drinks, rice meals, and snacks"></div>
+        </div>
+    </div>
+</div>
+<?php require __DIR__ . '/../src/includes/footer.php'; ?>

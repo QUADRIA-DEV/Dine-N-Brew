@@ -1,0 +1,101 @@
+.skip-link {
+    position: absolute;
+    top: -100px;
+    left: 20px;
+    z-index: 1100;
+    background: var(--yellow);
+    padding: 12px 20px;
+}
+
+.skip-link:focus {
+    top: 12px;
+}
+
+.site-header {
+    top: 0;
+    left: 0;
+    right: 0;
+    background: #fff9e9ed;
+    padding-block: 26px;
+    position: absolute;
+    z-index: 2;
+}
+
+.primary-nav {
+    gap: 16px 28px;
+    min-height: 44px;
+}
+
+.brand {
+    font-family: 'Barlow Condensed', sans-serif;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: clamp(17px, 1.65vw, 24px);
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.brand-badge {
+    position: relative;
+    display: block;
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+}
+
+.badge-center {
+    position: absolute;
+    top: 1.16px;
+    left: 1.16px;
+}
+
+.brand-emblem {
+    position: absolute;
+    left: 1px;
+    top: -1.68px;
+    width: 34.044px;
+    height: 43.631px;
+    mask-image: url('../img/home/brand-mask-bounds.svg'), url('../img/home/brand-mask.svg');
+    mask-size: 34.031px 43.562px;
+    mask-repeat: no-repeat;
+    mask-mode: alpha, luminance;
+    mask-composite: intersect;
+}
+
+.brand-emblem img {
+    width: 100%;
+    height: 100%;
+}
+
+.page-links {
+    gap: clamp(18px, 2.2vw, 32px);
+    font-weight: 700;
+    align-items: flex-start;
+}
+
+.page-links a:hover {
+    color: var(--red);
+}
+
+.nav-toggle {
+    border: 1px solid var(--brown);
+    border-radius: 3px;
+    padding: 10px 14px;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.nav-booking {
+    padding: 10px 20px;
+}
+
+.booking-page .site-header {
+    position: relative;
+    background: var(--white);
+}
+
+.offers-page .site-header {
+    position: relative;
+    background: var(--white);
+}
