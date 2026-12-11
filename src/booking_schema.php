@@ -1,7 +1,7 @@
 <?php
 function initializeBookingSchema(PDO $db): void
 {
-    $schema = file_get_contents(__DIR__ . '/../database/01_schema.sql');
+    $schema = file_get_contents(__DIR__ . '/../database/booking_schema.sql');
     $driver = $db->getAttribute(PDO::ATTR_DRIVER_NAME);
     $schema = match ($driver) {
         'sqlite' => $schema,

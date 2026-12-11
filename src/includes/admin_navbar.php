@@ -1,4 +1,4 @@
-<header class="admin-bar d-lg-none d-flex flex-wrap align-items-center justify-content-between gap-2 px-3 px-md-4 py-3">
+<header class="admin-bar sticky-top d-lg-none d-flex flex-wrap align-items-center justify-content-between gap-2 px-3 px-md-4 py-3">
     <a class="admin-brand" href="dashboard.php">Dine N’ Brew</a>
     <button class="btn admin-logout d-inline-flex align-items-center gap-2" type="button" data-bs-toggle="offcanvas" data-bs-target="#admin-sidebar" aria-controls="admin-sidebar" aria-label="Open admin menu">
         <svg class="admin-nav-icon" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
@@ -31,9 +31,16 @@
                 </svg>
                 Booking Management
             </a>
+            <a class="d-flex align-items-center gap-2" href="bookings.php?view=calendar" data-admin-calendar-link>
+                <svg class="admin-nav-icon" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="5" width="18" height="16" rx="2"/>
+                    <path d="M7 3v4m10-4v4M3 10h18M7 14h2m3 0h2m3 0h1M7 17h2m3 0h2"/>
+                </svg>
+                Booking Calendar
+            </a>
         </nav>
         <div class="admin-sidebar-account mt-auto pt-3">
-            <p class="admin-account mb-2"><?= adminEscape($administrator['username']) ?></p>
+            <p class="admin-account mb-2 px-2"><?= adminEscape($administrator['username']) ?></p>
             <form action="logout.php" method="post">
                 <input type="hidden" name="csrf_token" value="<?= adminEscape($_SESSION['admin_csrf']) ?>">
                 <button class="btn admin-logout d-flex align-items-center gap-2 w-100" type="submit">

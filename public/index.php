@@ -94,31 +94,33 @@
         </div>
     </section>
     <section class="moments-section page-gutter" id="moments" aria-labelledby="moments-title">
-        <div class="d-flex flex-column flex-lg-row justify-content-between align-items-start align-items-lg-center gap-4 moments-heading">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3 moments-heading">
             <h2 id="moments-title">Our Dine N’ Brew <span>Moments</span></h2>
-            <a class="btn button social-button" href="<?= $instagramUrl ?>" target="_blank" rel="noopener noreferrer">
-                <img src="assets/img/home/instagram.svg" width="19" height="19" alt=""> View us on Instagram
-            </a>
+            <div class="d-flex flex-wrap gap-2">
+                <a class="btn button social-button" href="<?= $instagramUrl ?>" target="_blank" rel="noopener noreferrer" aria-label="View Dine N’ Brew on Instagram">
+                    <img src="assets/img/home/instagram.svg" width="19" height="19" alt=""> Instagram
+                </a>
+                <a class="btn button button-outline social-button" href="<?= $facebookUrl ?>" target="_blank" rel="noopener noreferrer" aria-label="Find Dine N’ Brew on Facebook">
+                    <span class="social-icon-facebook" aria-hidden="true"></span> Facebook
+                </a>
+            </div>
         </div>
-        <div class="row g-3 photo-mosaic">
-            <div class="col-6 col-lg-2">
-                <img class="mosaic-tall" src="assets/img/cafe/<?= $galleryPhotos[0][0] ?>" alt="<?= $galleryPhotos[0][1] ?>" width="4032" height="3024" loading="lazy">
-            </div>
-            <div class="col-12 col-lg-7 order-3 order-lg-0">
-                <div class="row g-3">
-                    <?php foreach (array_slice($galleryPhotos, 1, 3) as [$photo, $alt]): ?>
-                        <div class="col-4"><img class="mosaic-small" src="assets/img/cafe/<?= $photo ?>" alt="<?= $alt ?>" width="5712" height="4284" loading="lazy"></div>
-                    <?php endforeach; ?>
-                    <div class="col-4"><img class="mosaic-lower" src="assets/img/cafe/<?= $galleryPhotos[4][0] ?>" alt="<?= $galleryPhotos[4][1] ?>" width="4032" height="3024" loading="lazy"></div>
-                    <div class="col-8"><img class="mosaic-lower" src="assets/img/cafe/<?= $galleryPhotos[5][0] ?>" alt="<?= $galleryPhotos[5][1] ?>" width="5712" height="4284" loading="lazy"></div>
-                </div>
-            </div>
-            <div class="col-6 col-lg-3">
-                <div class="d-flex flex-column gap-3">
-                    <img class="mosaic-small" src="assets/img/cafe/<?= $galleryPhotos[6][0] ?>" alt="<?= $galleryPhotos[6][1] ?>" width="5712" height="4284" loading="lazy">
-                    <img class="mosaic-lower" src="assets/img/cafe/<?= $galleryPhotos[7][0] ?>" alt="<?= $galleryPhotos[7][1] ?>" width="5712" height="4284" loading="lazy">
-                </div>
-            </div>
+        <div class="moments-gallery">
+            <figure class="moments-photo moments-photo-lead">
+                <img src="assets/img/cafe/friends-by-green-wall.jpg" alt="Friends sharing drinks beneath the Dine N’ Brew sign" width="1800" height="1350" loading="lazy" decoding="async">
+            </figure>
+            <figure class="moments-photo moments-photo-barista">
+                <img src="assets/img/cafe/coffee-maker-gallery.jpg" alt="A barista preparing coffee at the Dine N’ Brew counter" width="1200" height="1600" loading="lazy" decoding="async">
+            </figure>
+            <figure class="moments-photo moments-photo-storefront">
+                <img src="assets/img/cafe/yellow-storefront.jpg" alt="The yellow Dine N’ Brew storefront in Sto. Tomas" width="1800" height="1350" loading="lazy" decoding="async">
+            </figure>
+            <figure class="moments-photo moments-photo-counter">
+                <img src="assets/img/cafe/drink-served-at-counter.jpg" alt="A customer receiving drinks at the Dine N’ Brew counter" width="1800" height="1350" loading="lazy" decoding="async">
+            </figure>
+            <figure class="moments-photo moments-photo-dining">
+                <img src="assets/img/cafe/dining-room-window-seating.jpg" alt="Customers gathered at tables inside the Dine N’ Brew café" width="1800" height="1350" loading="lazy" decoding="async">
+            </figure>
         </div>
     </section>
     <section class="location-section page-gutter" id="location" aria-labelledby="location-title">

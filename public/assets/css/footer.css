@@ -61,10 +61,18 @@
 .footer-credits {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     justify-content: space-between;
     gap: 16px;
     margin-top: 64px;
     padding-top: 24px;
     border-top: 1px solid #ffffff33;
     font-size: 13px;
+}
+
+.footer-developer-team {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    vertical-align: middle;
 }

@@ -88,20 +88,21 @@ require __DIR__ . '/../src/includes/navbar.php';
         <p class="package-confirmation-note">Booking requests are subject to our team’s review and confirmation. See service and payment terms below.</p>
     </section>
     <section class="cafe-promos page-gutter" id="cafe-promos" aria-labelledby="cafe-promos-title">
-        <div class="row g-4 align-items-center">
-            <div class="col-12 col-lg-5"><h2 id="cafe-promos-title">CAFÉ OFFERS<br>&amp; PROMOS</h2></div>
+        <div class="row g-4 g-lg-5 align-items-center">
+            <div class="col-12 col-lg-5 cafe-visit-copy">
+                <h2 id="cafe-promos-title">COFFEE, BITES<br>&amp; CATCH-UPS.</h2>
+                <p>Drop by for coffee, milk tea, rice meals, and bites. Walk-ins are welcome for everyday café visits.</p>
+                <a class="btn button button-brown" href="index.php#menu">See the café menu <?= homepageIcon('arrow-up-right') ?></a>
+            </div>
             <div class="col-12 col-lg-7">
-                <?php if ($catalogError): ?>
-                    <p>Café offer information is temporarily unavailable. Please contact the café for current details.</p>
-                <?php elseif ($catalog['cafe']): ?>
+                <?php if ($catalog['cafe']): ?>
                     <?php foreach ($catalog['cafe'] as $offer): ?>
                         <article class="cafe-offer"><h3><?= packageEscape($offer['name']) ?></h3><p><?= packageEscape($offer['description']) ?></p>
                             <?php if ((int) $offer['is_bookable'] === 1): ?><a class="text-link" href="booking.php?package_id=<?= (int) $offer['id'] ?>">Book This Package <?= homepageIcon('arrow-up-right') ?></a><?php endif; ?>
                         </article>
                     <?php endforeach; ?>
                 <?php else: ?>
-                    <p>No regular café promotions have been announced yet. You’re welcome to walk in for your everyday coffee, food, and catch-ups.</p>
-                    <a class="text-link" href="index.php#menu">See the café menu <?= homepageIcon('arrow-up-right') ?></a>
+                    <img class="cafe-visit-photo" src="assets/img/cafe/milk-tea-at-window-table.jpg" alt="Friends enjoying drinks by the café window" width="1800" height="1350" loading="lazy" decoding="async">
                 <?php endif; ?>
             </div>
         </div>
@@ -129,7 +130,10 @@ require __DIR__ . '/../src/includes/navbar.php';
             <div class="col-12 col-lg-4"><h2 id="policy-title">A FEW DETAILS<br>BEFORE WE PLAN.</h2></div>
             <div class="col-12 col-lg-8">
                 <details class="policy-details" open>
-                    <summary>Payment terms</summary>
+                    <summary>
+                        <span><strong>Payment terms</strong><small>Deposit, remaining balance, and payment methods</small></span>
+                        <span class="policy-toggle" aria-hidden="true"></span>
+                    </summary>
                     <ul>
                         <li>A 50% down payment of the total estimated cost is required upon completion and submission of the order form.</li>
                         <li>The remaining balance must be paid upon arrival at the venue and before the start of service.</li>
@@ -140,7 +144,10 @@ require __DIR__ . '/../src/includes/navbar.php';
                     </ul>
                 </details>
                 <details class="policy-details">
-                    <summary>Cancellation and rescheduling</summary>
+                    <summary>
+                        <span><strong>Cancellation and rescheduling</strong><small>Notice period and down payment policy</small></span>
+                        <span class="policy-toggle" aria-hidden="true"></span>
+                    </summary>
                     <ul>
                         <li>Cancellation or rescheduling requests must be submitted at least 48 hours before the event date to avoid penalties.</li>
                         <li>For cancellations made less than 48 hours before the event, the down payment will be forfeited due to the exclusive reservation of the setup and lost schedule opportunity.</li>

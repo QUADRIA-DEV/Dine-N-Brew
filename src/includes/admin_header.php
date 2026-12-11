@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="../assets/vendor/bootstrap/bootstrap.min.css">
     <link rel="stylesheet" href="../assets/css/style.css">
     <link rel="stylesheet" href="../assets/css/admin.css">
+    <script src="../assets/js/admin.js" defer></script>
 </head>
 <body class="admin-body">
 <a class="visually-hidden-focusable admin-skip" href="#main">Skip to content</a>

@@ -14,7 +14,7 @@ function database(): PDO
     if ($connection->getAttribute(PDO::ATTR_DRIVER_NAME) === 'sqlite') {
         $connection->exec('PRAGMA foreign_keys = ON');
         $connection->exec('PRAGMA busy_timeout = 5000');
-        $connection->exec(file_get_contents(__DIR__ . '/../database/01_schema.sql'));
+        $connection->exec(file_get_contents(__DIR__ . '/../database/booking_schema.sql'));
     }
 
     return $connection;

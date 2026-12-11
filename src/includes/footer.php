@@ -4,7 +4,7 @@
             <a href="<?= $homePrefix ?>#top">DINE N’ BREW</a>
             <p>Your neighborhood stop for coffee, milk tea, and a meal with friends in Sto. Tomas, Batangas.</p>
             <div class="social-links">
-                <a href="https://www.facebook.com/search/top?q=Dine%20N%E2%80%99%20Brew%20Sto.%20Tomas" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><img src="assets/img/home/facebook.svg" width="19" height="19" alt=""></a>
+                <a href="<?= $facebookUrl ?>" target="_blank" rel="noopener noreferrer" aria-label="Find Dine N’ Brew on Facebook"><img src="assets/img/home/facebook.svg" width="19" height="19" alt=""></a>
                 <a href="<?= $instagramUrl ?>" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><img src="assets/img/home/instagram.svg" width="19" height="19" alt=""></a>
             </div>
         </div>
@@ -29,7 +29,16 @@
         </div>
     </div>
     <div class="footer-credits">
-        <p>&copy; <?= date('Y') ?> Dine N’ Brew. All rights reserved.</p>
+        <div class="d-flex flex-wrap align-items-center gap-2 gap-sm-3">
+            <p>&copy; <?= date('Y') ?> Dine N’ Brew. All rights reserved.</p>
+            <p>
+                Developed by
+                <span class="footer-developer-team">
+                    <img src="assets/img/home/quadria-logo-footer.png" width="28" height="28" alt="" loading="lazy">
+                    <strong>QUADRIA DEV</strong>
+                </span>
+            </p>
+        </div>
         <a href="#top">Back to top <?= homepageIcon('arrow-up') ?></a>
     </div>
 </footer>

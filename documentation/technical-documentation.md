@@ -27,7 +27,7 @@ Each PHP file under `public/` is a web entry point served from that directory. P
 
 [`config/database.php`](../config/database.php) exposes `database()`, which reuses a PDO connection within a PHP request or CLI process. It reads `DB_DSN`, `DB_USER`, and `DB_PASSWORD` from the process environment. PDO raises exceptions, returns associative rows by default, and is configured to use native prepared statements where supported.
 
-SQLite is the default. On connection, the application enables foreign keys, sets a five-second busy timeout, and executes the idempotent `CREATE TABLE IF NOT EXISTS` statements in [`database/01_schema.sql`](../database/01_schema.sql). Use the [setup scripts](../README.md#database-setup) to run version-specific migrations and import the catalog.
+SQLite is the default. On connection, the application enables foreign keys, sets a five-second busy timeout, and executes the idempotent `CREATE TABLE IF NOT EXISTS` statements in [`database/booking_schema.sql`](../database/booking_schema.sql). Use the [setup scripts](../README.md#database-setup) to run version-specific migrations and import the catalog.
 
 | Table | Role |
 | --- | --- |
@@ -76,6 +76,6 @@ The package panels use native HTML `<details>`. The booking date picker and stat
 | --- | --- |
 | Availability and booking types | `public/api/get_availability.php`, `public/api/get_booking_types.php`, and `src/availability.php` are empty. The booking page supplies an empty date-status map to the calendar. It disables past dates and accepts preferred times for staff review. |
 | Booking edits and reports | `public/api/update_booking.php` returns `401` without an administrator session and `404` with one. `public/admin/reports.php` requires sign-in and returns `404`. `src/reports.php` is empty. The dashboard displays booking counts. |
-| Database coursework | `database/run_all.sql` and the numbered SQL files other than `01_schema.sql` are empty. The replication guides are empty. The checkout provides no runnable replication, failover, performance, or database-specific testing procedure. |
+| Database coursework | PostgreSQL database creation, schema, seed data, and validation queries are in `00_create_database.sql`, `01_schema.sql`, `02_seed_data.sql`, and `11_database_testing.sql`. Use a dedicated database for those scripts. The remaining numbered SQL files, runner files, and replication guides are empty. |
 | Unused assets and helper | `public/assets/css/calendar.css`, `public/assets/js/admin.js`, and `src/helpers.php` are empty. The calendar uses `booking.css` and `calendar.js`. |
 | Historical test notes | The phone-only booking fallback and empty admin scaffold in `tests/test-results.md` describe earlier work. The current homepage links to the implemented booking form, and the admin pages now render and manage requests. The report remains a record of past checks. |

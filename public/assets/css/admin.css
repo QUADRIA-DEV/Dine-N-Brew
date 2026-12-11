@@ -1,0 +1,556 @@
+.admin-body {
+    --admin-ink: #34241e;
+    --admin-muted: #69564d;
+    --admin-line: #e1d8d0;
+    --admin-control-border: #aa978a;
+    --admin-control-hover: #fff2cf;
+    color: var(--admin-ink);
+    background: #f8f5f1;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+}
+
+.admin-bar {
+    background: var(--brown);
+    color: var(--white);
+}
+
+.admin-sidebar {
+    --bs-offcanvas-width: 15rem;
+    --bs-offcanvas-border-width: 0;
+    width: var(--bs-offcanvas-width);
+}
+
+.admin-sidebar-panel {
+    height: 100vh;
+    height: 100dvh;
+    overflow-y: auto;
+}
+
+.admin-sidebar-account {
+    border-top: 1px solid #ffffff40;
+}
+
+.admin-main {
+    min-width: 0;
+    max-width: 1320px;
+    scroll-margin-top: 5.5rem;
+}
+
+.admin-page-heading {
+    padding-bottom: 1.25rem;
+    margin-bottom: 1.5rem;
+    border-bottom: 1px solid var(--admin-line);
+}
+
+.admin-brand {
+    color: inherit;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 1.625rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    line-height: 1;
+}
+
+.admin-bar .admin-brand {
+    color: var(--yellow);
+}
+
+.admin-account {
+    color: #f6e4db;
+    font-size: .875rem;
+}
+
+.admin-nav a,
+.admin-logout {
+    min-height: 2.75rem;
+    padding: .5rem .75rem;
+    border-radius: .375rem;
+    font-weight: 600;
+}
+
+.admin-nav-icon {
+    flex-shrink: 0;
+}
+
+.admin-nav a:hover,
+.admin-nav a[aria-current],
+.admin-logout:hover,
+.admin-logout:active {
+    background: var(--admin-control-hover);
+    color: var(--brown);
+}
+
+.admin-bar .admin-logout {
+    border: 1px solid #d8b8a8;
+    --bs-btn-color: var(--white);
+    --bs-btn-hover-color: var(--brown);
+    --bs-btn-active-color: var(--brown);
+}
+
+.admin-bar :focus-visible {
+    outline-color: var(--yellow);
+}
+
+.admin-skip {
+    position: absolute;
+    top: .5rem;
+    left: .5rem;
+    z-index: 1100;
+    padding: .5rem 1rem;
+    color: var(--brown);
+    background: var(--yellow);
+}
+
+.admin-title {
+    font-family: inherit;
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -.025em;
+    text-transform: none;
+}
+
+.admin-subtitle {
+    font-family: inherit;
+    text-transform: none;
+    font-size: 1.1875rem;
+    font-weight: 700;
+    line-height: 1.25;
+}
+
+.admin-panel {
+    border: 1px solid var(--admin-line);
+    border-radius: .75rem;
+    background: var(--white);
+}
+
+.admin-login {
+    min-height: 100vh;
+    min-height: 100svh;
+}
+
+.admin-login-panel {
+    width: min(100%, 27rem);
+}
+
+.admin-login-panel .admin-brand {
+    color: var(--brown);
+}
+
+.admin-login-panel .admin-title {
+    font-size: 1.75rem;
+}
+
+.admin-login-panel [data-admin-password-toggle][hidden] {
+    display: none;
+}
+
+.admin-summary dt,
+.admin-fields dt {
+    color: var(--admin-muted);
+    font-size: .875rem;
+    font-weight: 600;
+}
+
+.admin-summary dd {
+    font-size: 1.875rem;
+    font-weight: 700;
+    line-height: 1.15;
+    font-variant-numeric: tabular-nums;
+    margin-top: .5rem;
+}
+
+.admin-summary[data-summary='pending'] {
+    background: #fff8e5;
+    border-color: #e7d8b1;
+}
+
+.admin-summary[data-summary='confirmed'] {
+    background: #f0f7f2;
+    border-color: #cddfd2;
+}
+
+.admin-summary[data-summary='rejected'] {
+    background: #fff2ef;
+    border-color: #f0d6ce;
+}
+
+.admin-detail-fields {
+    display: grid;
+    grid-template-columns: minmax(0, 7rem) minmax(0, 1fr);
+    gap: .625rem 1rem;
+}
+
+.admin-detail-fields dd {
+    margin: 0;
+}
+
+.admin-muted {
+    color: var(--admin-muted);
+}
+
+.admin-body .form-label {
+    font-weight: 600;
+}
+
+.admin-body .form-control,
+.admin-body .form-select {
+    min-width: 0;
+    min-height: 2.625rem;
+    border-color: var(--admin-control-border);
+}
+
+.admin-body .form-control:focus,
+.admin-body .form-select:focus {
+    border-color: var(--brown);
+    outline: 2px solid var(--gold);
+    outline-offset: 2px;
+    box-shadow: none;
+}
+
+.admin-body .form-control.is-invalid {
+    border-color: var(--red);
+}
+
+.admin-primary,
+.admin-secondary,
+.admin-danger {
+    --bs-btn-font-weight: 700;
+    --bs-btn-focus-shadow-rgb: 177, 102, 1;
+}
+
+.admin-primary {
+    --bs-btn-color: var(--white);
+    --bs-btn-bg: var(--brown);
+    --bs-btn-border-color: var(--brown);
+    --bs-btn-hover-color: var(--white);
+    --bs-btn-hover-bg: #682d22;
+    --bs-btn-hover-border-color: #682d22;
+    --bs-btn-active-color: var(--white);
+    --bs-btn-active-bg: #3c1b13;
+    --bs-btn-active-border-color: #3c1b13;
+}
+
+.admin-secondary {
+    --bs-btn-color: var(--brown);
+    --bs-btn-bg: var(--white);
+    --bs-btn-border-color: var(--admin-control-border);
+    --bs-btn-hover-color: var(--brown);
+    --bs-btn-hover-bg: var(--admin-control-hover);
+    --bs-btn-hover-border-color: var(--brown);
+    --bs-btn-active-color: var(--brown);
+    --bs-btn-active-bg: #ffeab3;
+    --bs-btn-active-border-color: var(--brown);
+}
+
+.admin-danger {
+    --bs-btn-color: var(--red);
+    --bs-btn-bg: var(--white);
+    --bs-btn-border-color: #bd7370;
+    --bs-btn-hover-color: var(--red);
+    --bs-btn-hover-bg: #fff2ef;
+    --bs-btn-hover-border-color: var(--red);
+    --bs-btn-active-color: var(--red);
+    --bs-btn-active-bg: #f8ded9;
+    --bs-btn-active-border-color: var(--red);
+}
+
+.admin-text-link {
+    color: var(--brown);
+    font-weight: 700;
+    text-decoration: underline;
+}
+
+.admin-text-danger {
+    color: var(--red);
+}
+
+.admin-results-count,
+.admin-reference {
+    font-variant-numeric: tabular-nums;
+}
+
+.admin-table-note {
+    color: var(--admin-muted);
+    font-size: .875rem;
+}
+
+.admin-table {
+    --bs-table-color: var(--admin-ink);
+    --bs-table-bg: transparent;
+    --bs-table-border-color: var(--admin-line);
+    font-size: .9375rem;
+    table-layout: fixed;
+}
+
+.admin-col-reference { width: 9%; }
+.admin-col-customer { width: 17%; }
+.admin-col-package { width: 19%; }
+.admin-col-schedule { width: 14%; }
+.admin-col-guests { width: 7%; }
+.admin-col-status, .admin-col-submitted { width: 11%; }
+.admin-col-actions { width: 12%; }
+
+.admin-table th,
+.admin-table td {
+    padding: .75rem .5rem;
+    vertical-align: top;
+}
+
+.admin-table thead th {
+    background: #f1eae3;
+    font-size: .875rem;
+    font-weight: 700;
+    overflow-wrap: normal;
+}
+
+.admin-table thead th:first-child {
+    border-top-left-radius: .7rem;
+}
+
+.admin-table thead th:last-child {
+    border-top-right-radius: .7rem;
+}
+
+.admin-table tbody tr:last-child > * {
+    border-bottom-width: 0;
+}
+
+.admin-row-actions {
+    display: grid;
+    gap: .5rem;
+    justify-items: start;
+    font-size: .875rem;
+}
+
+.admin-list-card-actions {
+    border-top: 1px solid var(--admin-line);
+}
+
+.admin-list-card-actions .admin-row-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem 1rem;
+}
+
+.admin-badge {
+    display: inline-block;
+    border-radius: 1rem;
+    background: #ece8e4;
+    color: #4b4440;
+    padding: .25em .65em;
+    font-size: .875rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.admin-badge-pending { background: #fff0bc; color: #694401; }
+.admin-badge-approved { background: #dcefe3; color: #1d532e; }
+.admin-badge-declined { background: #fae0df; color: #872221; }
+.admin-badge-completed { background: #e2edf9; color: #254973; }
+
+.admin-confirm {
+    position: static;
+    width: 100%;
+    max-width: 32rem;
+    margin: 0 0 1.5rem;
+    color: var(--admin-ink);
+}
+
+.admin-confirm:modal {
+    position: fixed;
+    inset: 0;
+    width: calc(100% - 2rem);
+    max-height: calc(100% - 2rem);
+    margin: auto;
+    overflow: auto;
+}
+
+.admin-confirm::backdrop {
+    background: #28170fc2;
+}
+
+.admin-body:has(.admin-confirm:modal) {
+    overflow: hidden;
+}
+
+.admin-preserve-lines {
+    white-space: pre-wrap;
+}
+
+.admin-calendar [hidden] {
+    display: none !important;
+}
+
+.admin-calendar-month {
+    font-size: 1.5rem;
+}
+
+.admin-calendar-toolbar {
+    border-top: 1px solid var(--admin-line);
+    margin-top: 1rem;
+    padding-top: 1rem;
+}
+
+.admin-calendar-status {
+    width: min(100%, 9rem);
+}
+
+.admin-calendar-legend {
+    color: var(--admin-muted);
+    font-size: .875rem;
+}
+
+.admin-calendar-legend summary {
+    color: var(--admin-ink);
+    cursor: pointer;
+    font-weight: 700;
+}
+
+.admin-calendar-feedback {
+    padding: 1rem;
+    border: 1px solid var(--admin-line);
+    border-radius: .75rem;
+    background: var(--white);
+}
+
+.admin-calendar-weekdays,
+.admin-calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.admin-calendar-weekdays {
+    color: var(--admin-muted);
+    font-size: .875rem;
+    font-weight: 700;
+    text-align: center;
+    padding-block: .5rem;
+    border-bottom: 1px solid var(--admin-line);
+}
+
+.admin-calendar-grid {
+    gap: 1px;
+    background: var(--admin-line);
+    border-radius: 0 0 .75rem .75rem;
+}
+
+.admin-calendar-day,
+.admin-calendar-blank {
+    min-width: 0;
+    background: var(--white);
+}
+
+.admin-calendar-day:nth-last-child(7) {
+    border-bottom-left-radius: .7rem;
+}
+
+.admin-calendar-grid > :last-child {
+    border-bottom-right-radius: .7rem;
+}
+
+.admin-calendar-day-desktop {
+    min-height: 6.5rem;
+    padding: .5rem;
+}
+
+.admin-calendar-day time[aria-current='date'] {
+    color: var(--brown);
+    background: var(--yellow);
+    padding: .125rem .375rem;
+    border-radius: .25rem;
+}
+
+.admin-calendar-day-number {
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.admin-calendar-day-button {
+    width: 100%;
+    min-height: 3.125rem;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    border: 1px solid transparent;
+    border-radius: .375rem;
+    padding: .125rem;
+    background: transparent;
+    color: var(--brown);
+    line-height: 1.2;
+}
+
+.admin-calendar-day-button:hover,
+.admin-calendar-day-button[aria-pressed='true'] {
+    background: var(--admin-control-hover);
+    border-color: var(--gold);
+}
+
+.admin-calendar-day-button[aria-current='date'] .admin-calendar-day-number {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 2px;
+}
+
+.admin-calendar-day-count {
+    color: var(--admin-muted);
+    font-size: .75rem;
+    font-weight: 700;
+}
+
+.admin-calendar-event {
+    display: grid;
+    gap: .25rem;
+    justify-items: start;
+    padding: .375rem;
+    border: 1px solid var(--admin-line);
+    border-radius: .375rem;
+    font-size: .875rem;
+    line-height: 1.25;
+}
+
+.admin-calendar-event:hover {
+    background: #fff8e5;
+    border-color: var(--gold);
+}
+
+.admin-calendar-more {
+    padding: .125rem 0;
+    border: 0;
+    background: transparent;
+    font-size: .875rem;
+}
+
+.admin-calendar-event-name {
+    font-weight: 700;
+}
+
+.admin-calendar-event-time {
+    color: var(--admin-muted);
+    white-space: nowrap;
+}
+
+.admin-calendar-event .admin-badge {
+    font-size: .75rem;
+    white-space: normal;
+}
+
+.admin-agenda-panel {
+    padding: 1rem;
+    scroll-margin-top: 5.5rem;
+}
+
+.admin-agenda-panel .admin-calendar-event {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem;
+    padding: .75rem;
+}
+
+.admin-agenda-panel .admin-calendar-event-name {
+    flex: 1 1 12ch;
+    min-width: 0;
+}
