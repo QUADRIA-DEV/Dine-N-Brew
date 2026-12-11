@@ -1,3 +1,5 @@
+import { dateKey, daysInMonth, parseDate, startOfMonth } from './calendar-dates.js';
+
 export function enhanceBookingCalendar(form) {
     const dateInput = form.querySelector('#preferred_date');
     const dateLabel = dateInput?.labels?.[0];
@@ -39,7 +41,7 @@ export function enhanceBookingCalendar(form) {
             days.append(blank);
         }
 
-        const count = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate();
+        const count = daysInMonth(month);
         let active;
         for (let day = 1; day <= count; day += 1) {
             const date = new Date(month);
@@ -118,24 +120,4 @@ export function enhanceBookingCalendar(form) {
     updateSummary();
     renderCalendar();
     return { target: summary, focusTarget: days };
-}
-
-function parseDate(value) {
-    const [year, month, day] = value.split('-').map(Number);
-    const date = new Date(0);
-    date.setFullYear(year, month - 1, day);
-    date.setHours(12, 0, 0, 0);
-    return date;
-}
-
-function startOfMonth(value) {
-    const date = parseDate(value);
-    date.setDate(1);
-    return date;
-}
-
-function dateKey(date) {
-    const month = String(date.getMonth() + 1).padStart(2, '0');
-    const day = String(date.getDate()).padStart(2, '0');
-    return date.getFullYear() + '-' + month + '-' + day;
 }

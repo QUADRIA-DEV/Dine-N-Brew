@@ -6,7 +6,11 @@ function adminEscape(mixed $value): string
 
 function adminStatusLabel(string $status): string
 {
-    return $status === 'Declined' ? 'Rejected' : $status;
+    return match ($status) {
+        'Confirmed' => 'Approved',
+        'Declined', 'Rejected' => 'Declined',
+        default => $status,
+    };
 }
 
 function adminStatusBadge(string $status): void
@@ -14,6 +18,31 @@ function adminStatusBadge(string $status): void
     $label = adminStatusLabel($status);
     ?>
     <span class="admin-badge admin-badge-<?= adminEscape(strtolower($label)) ?>"><?= adminEscape($label) ?></span>
+    <?php
+}
+
+function adminActionLabel(string $status, string $label): string
+{
+    return match ($status) {
+        'Confirmed' => 'Approve booking',
+        'Rejected' => 'Decline booking',
+        default => $label,
+    };
+}
+
+function adminBookingRowActions(array $booking): void
+{
+    $id = (int) $booking['id'];
+    ?>
+    <div class="admin-row-actions">
+        <a class="btn btn-sm admin-secondary" href="booking.php?id=<?= $id ?>" aria-label="View details for booking #<?= $id ?>" data-calendar-booking-link>View details</a>
+        <?php if ($booking['status'] === 'Pending'): ?>
+            <div class="d-flex flex-wrap gap-2">
+                <a class="admin-text-link" href="booking.php?id=<?= $id ?>&amp;action=Confirmed" aria-label="Approve booking #<?= $id ?>">Approve</a>
+                <a class="admin-text-link admin-text-danger" href="booking.php?id=<?= $id ?>&amp;action=Rejected" aria-label="Decline booking #<?= $id ?>">Decline</a>
+            </div>
+        <?php endif; ?>
+    </div>
     <?php
 }
 
