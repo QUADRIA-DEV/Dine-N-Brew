@@ -1,47 +1,25 @@
 # Package booking implementation
 
-The booking page is `public/booking.php`. Ordinary café visits are walk-in friendly. This page accepts requests for configured, active, bookable packages. New requests are always Pending; dates and times are preferences, and submission never blocks dates.
+The public form accepts requests for active, bookable packages. Customers can walk in for ordinary café visits. A package request records the preferred schedule and starts as **Pending** for staff review. The form displays the saved request number on success. [Booking page](../public/booking.php)
 
-## Storage and setup
+## Publish and select packages
 
-The repository's database config, schema, booking helpers, API, and admin pages were empty when this feature was implemented. The minimal `packages` and `bookings` schema therefore introduces the first persistent booking storage, rather than duplicating existing tables.
+Follow the [README database setup](../README.md#database-setup) to initialize the schema and import the confirmed catalog. The import reads [`database/party-packages.json`](../database/party-packages.json), adds `details_json` when missing, and creates or updates the three package records by name. An import republishes those records as active and bookable and keeps their IDs and booking links. Duplicate names matching a catalog entry cause the import to stop.
 
-Local development uses PDO SQLite at `storage/dine-n-brew.sqlite`, outside the public document root. It initializes the schema automatically. Database files are ignored by Git. Test bookings are never seeded. The confirmed client package catalog is published through the explicit import command described below.
+The offers page reads published package details through [`src/packages.php`](../src/packages.php). The booking form selects rows with `is_active = 1` and `is_bookable = 1` through [`src/bookings.php`](../src/bookings.php). A link to `booking.php?package_id=<id>` preselects a matching package and the customer can change it. If there are no eligible packages, the form is disabled and directs the customer to call the café.
 
-To use PostgreSQL or MySQL, export `DB_DSN`, `DB_USER`, and `DB_PASSWORD` in the PHP server environment, then run:
+## Form and calendar
 
-```sh
-php scripts/init_database.php
-```
+- The form collects a name, Philippine mobile number, package, preferred date and time, and guest count. Email and special requests are optional. A package-defined purpose takes precedence. If the package has no purpose, the customer supplies one.
+- The JavaScript calendar changes months and synchronizes its selection with the form. Its cutoff comes from the server’s current date in `Asia/Manila`. The page also provides hour, minute, and AM/PM controls. Without JavaScript, customers use native date and time fields.
+- The server validates text lengths, date and time formats, the date cutoff, and a positive whole guest count. The date-status map is empty, so the calendar’s **Available** label identifies a selectable date. The form does not check booked time slots, opening hours, or capacity. Staff review the requested schedule separately.
 
-The initializer translates identity-column syntax for the selected driver and creates missing tables without deleting records. The `.env.example` file documents variable names; the application reads process environment variables and does not load `.env` automatically. The database user needs schema creation privileges for initial setup, and normal read/insert privileges afterward.
+## Submission and persistence
 
-Configure actual client-confirmed packages in `packages`. Required values are `name` and `booking_purpose`; a blank purpose asks the customer to provide one. Descriptions are optional. Both `is_active` and `is_bookable` must be 1 before a package appears. Never mark unconfirmed offers bookable. Link confirmed packages using `booking.php?package_id=<database ID>`; the selection remains editable. The confirmed party-package quotations are now supplied in `database/party-packages.json`; publish them using the import command below.
+[`booking.js`](../public/assets/js/booking.js) submits the form to [`api/submit_booking.php`](../public/api/submit_booking.php). With JavaScript disabled, the form posts to `booking.php`. Both paths validate the session token and form key and call `submitPackageBooking()`.
 
-## Request flow
-
-The form submits asynchronously to `public/api/submit_booking.php`. Without JavaScript it posts to `booking.php` and uses the same validation and persistence function. Required fields, Philippine mobile format, optional email, positive whole guest counts, date/time validity, past dates, package eligibility, and text lengths are checked server-side. Dates use Asia/Manila. No opening-hours or availability rules have been invented.
-
-Session CSRF tokens protect submissions. Per-form keys are unique in the database, so repeated submissions return the existing reference and changed payloads cannot reuse a submitted key. The interface disables submission while saving, preserves values after errors, and displays success only after persistence succeeds. Request bodies, customer names, and contact details are not included in public error messages.
-
-`src/bookings.php::listBookings(PDO $db, string $status = 'Pending')` returns persisted bookings joined with package names for the admin layer. The admin dashboard, authentication, and status-management pages remain empty existing scaffolds; no unauthenticated customer-data endpoint or replacement dashboard was introduced. Verify access control before wiring this repository function into a future admin interface.
+The browser disables the submit button while saving and retains values when saving fails. A unique submission key prevents a second stored request on retry. A valid retry with matching data returns the original reference. Reusing the key with changed valid data receives a conflict response. The receipt displays the initial Pending status. Staff see the current status in the [administrator dashboard](admin-dashboard.md).
 
 ## Verification
 
-Run backend checks with:
-
-```sh
-php tests/booking-backend.php
-```
-
-These use a temporary database and remove it afterward. Verified persistence, Pending status, admin-repository retrieval, idempotent retries, rejected key reuse, invalid field handling, and package eligibility.
-
-Chrome tests used a second isolated database and server. They verified package preselection/change, calendar navigation and selection, phone validation, invalid package and CSRF rejection, real database-write failure with retained inputs, duplicate clicks, retries, and saved Pending records. Visual checks covered 320, 390, 768, 1024, and 1440 pixels. No overflow or JavaScript errors remained. SQLite was exercised end-to-end; PostgreSQL/MySQL adapters require testing against the intended server before deployment.
-
-## Confirmed party packages
-
-The client has now supplied three confirmed mobile coffee/beverage catering quotations. Run `php scripts/import_party_packages.php` after schema initialization on each deployment to publish them. The command adds the `details_json` column to an older packages table if needed, then imports the exact catalog from `database/party-packages.json` in a transaction. Existing package IDs, unrelated package rows, and booking records are preserved. Rerunning the import republishes the three confirmed packages as active and bookable; use it intentionally when applying the quotation, rather than as an automatic request-time task.
-
-`src/packages.php` reads published catalog details for `offers.php`. Booking selection continues to use the same package rows through `bookablePackages()`. No separate booking flow was introduced. Confirmed catalog prices and inclusions live in the JSON import source and persisted `packages.details_json`, not duplicated frontend constants. Regular café promos remain unpublished because none were supplied.
-
-Run `php tests/offers-catalog.php` to verify the legacy-schema migration, repeatable import, preserved records/IDs, exact quotations, and shared booking catalog using a temporary database.
+Run the [two PHP checks](../README.md#testing) to exercise validation, persistence, retries, package import, and catalog eligibility on SQLite. The [traceability matrix](requirements-traceability.md) maps those checks and the recorded browser observations to the booking requirements.
