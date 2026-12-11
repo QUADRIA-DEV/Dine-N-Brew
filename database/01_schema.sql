@@ -18,8 +18,16 @@ CREATE TABLE IF NOT EXISTS bookings (
     preferred_time VARCHAR(5) NOT NULL,
     guest_count INTEGER NOT NULL CHECK (guest_count > 0),
     special_requests TEXT NOT NULL DEFAULT '',
-    status VARCHAR(20) NOT NULL DEFAULT 'Pending' CHECK (status IN ('Pending', 'Confirmed', 'Declined', 'Cancelled')),
+    status VARCHAR(20) NOT NULL DEFAULT 'Pending',
     submission_key VARCHAR(64) NOT NULL UNIQUE,
     request_hash VARCHAR(64) NOT NULL,
-    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT bookings_status_check CHECK (status IN ('Pending', 'Confirmed', 'Rejected', 'Cancelled', 'Completed'))
+);
+CREATE TABLE IF NOT EXISTS administrators (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    username VARCHAR(64) NOT NULL UNIQUE,
+    password_hash VARCHAR(255) NOT NULL,
+    failed_attempts INTEGER NOT NULL DEFAULT 0,
+    failure_window_until BIGINT NOT NULL DEFAULT 0
 );

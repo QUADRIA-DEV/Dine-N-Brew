@@ -90,11 +90,7 @@
     padding: 10px 20px;
 }
 
-.booking-page .site-header {
-    position: relative;
-    background: var(--white);
-}
-
+.booking-page .site-header,
 .offers-page .site-header {
     position: relative;
     background: var(--white);

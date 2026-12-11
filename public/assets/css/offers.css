@@ -143,7 +143,7 @@
 }
 
 .package-details {
-    border-block: 1px solid #4e251933;
+    border-block: 1px solid var(--section-divider);
     margin-bottom: 24px;
 }
 
@@ -189,7 +189,10 @@
     padding: 24px;
 }
 
-.cafe-promos, .policy-section {
+.cafe-promos,
+.service-section,
+.policy-section,
+.offers-final-cta {
     padding-block: clamp(44px, 5vw, 72px);
 }
 
@@ -211,7 +214,6 @@
 .service-section {
     background: var(--red);
     color: var(--white);
-    padding-block: clamp(44px, 5vw, 72px);
 }
 
 .service-section h3 {
@@ -278,7 +280,6 @@
 
 .offers-final-cta {
     background: var(--orange);
-    padding-block: clamp(44px, 5vw, 72px);
 }
 
 .offers-final-cta p {

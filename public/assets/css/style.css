@@ -1,3 +1,4 @@
+/* Shared typography, palette, and controls */
 @font-face {
     font-family: 'Barlow Condensed';
     src: url('../fonts/barlow-condensed-800.ttf') format('truetype');
@@ -33,6 +34,9 @@
     --red: #ab1919;
     --brown: #4e2519;
     --white: #ffffff;
+    --cream: #fff9e9;
+    --border-subtle: #4e251926;
+    --section-divider: #4e251933;
     --gutter: clamp(20px, 5.2vw, 100px);
 }
 
@@ -146,6 +150,7 @@ button {
     color: var(--red);
 }
 
+/* Homepage sections in page order */
 .hero {
     display: flex;
     align-items: center;
@@ -176,6 +181,16 @@ button {
     background: linear-gradient(90deg, #fff9e9fa 0%, #fff9e9f2 30%, #fff9e9df 45%, #fff9e9b3 68%, #fff9e920 100%);
 }
 
+.hero::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 22px;
+    background: conic-gradient(var(--brown) 25%, var(--cream) 0 50%, var(--brown) 0 75%, var(--cream) 0) 0 0 / 22px 22px;
+}
+
 .hero-copy {
     position: relative;
     max-width: 740px;
@@ -183,7 +198,6 @@ button {
 
 .hero h1 {
     font-size: clamp(68px, 8.5vw, 124px);
-    text-transform: uppercase;
     line-height: .96;
     letter-spacing: -.025em;
     max-width: 720px;
@@ -193,9 +207,32 @@ button {
     color: var(--red);
 }
 
+.hero-subheading {
+    max-width: clamp(270px, 32vw, 440px);
+    margin-top: 26px;
+    font-size: clamp(18px, 1.4vw, 20px);
+    line-height: 1.55;
+}
+
+.hero-actions {
+    margin-top: 30px;
+}
+
+.hero-actions .button-outline {
+    border-color: var(--brown);
+    color: var(--brown);
+    background: #fff9e9e6;
+}
+
+.hero-actions .button-outline:hover {
+    color: var(--white);
+    background: var(--brown);
+}
+
 .menu-section {
+    --menu-divider: #fff9e952;
     background: #8f3028;
-    color: #fff9e9;
+    color: var(--cream);
     padding-block: clamp(40px, 5vw, 72px);
 }
 
@@ -218,7 +255,7 @@ button {
 }
 
 .menu-index {
-    border-top: 1px solid #fff9e952;
+    border-top: 1px solid var(--menu-divider);
 }
 
 .menu-index a {
@@ -227,7 +264,7 @@ button {
     justify-content: space-between;
     gap: 16px;
     padding-block: 8px;
-    border-bottom: 1px solid #fff9e952;
+    border-bottom: 1px solid var(--menu-divider);
     font-size: 22px;
     font-weight: 600;
     line-height: 27px;
@@ -253,7 +290,7 @@ button {
     height: auto;
     aspect-ratio: 650 / 420;
     object-fit: cover;
-    border: 7px solid #fff9e9;
+    border: 7px solid var(--cream);
 }
 
 .menu-counter figcaption {
@@ -292,7 +329,7 @@ button {
     height: 100%;
     border-radius: 4px;
     overflow: hidden;
-    border: 1px solid #4e251926;
+    border: 1px solid var(--border-subtle);
 }
 
 .feature-panel:hover {
@@ -477,7 +514,7 @@ button {
 
 .location-card {
     padding: 22px 24px;
-    border: 1px solid #4e251926;
+    border: 1px solid var(--border-subtle);
     border-radius: 3px;
     background: var(--white);
 }
@@ -538,36 +575,4 @@ a.location-card:hover {
 
 .modal-title {
     font-size: 24px;
-}
-
-.hero::after {
-    content: '';
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    height: 22px;
-    background: conic-gradient(var(--brown) 25%, #fff9e9 0 50%, var(--brown) 0 75%, #fff9e9 0) 0 0 / 22px 22px;
-}
-
-.hero-subheading {
-    max-width: clamp(270px, 32vw, 440px);
-    margin-top: 26px;
-    font-size: clamp(18px, 1.4vw, 20px);
-    line-height: 1.55;
-}
-
-.hero-actions {
-    margin-top: 30px;
-}
-
-.hero-actions .button-outline {
-    border-color: var(--brown);
-    color: var(--brown);
-    background: #fff9e9e6;
-}
-
-.hero-actions .button-outline:hover {
-    color: var(--white);
-    background: var(--brown);
 }

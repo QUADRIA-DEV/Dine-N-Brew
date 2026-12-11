@@ -46,8 +46,14 @@ function bookingField(string $name, string $label, string $type = 'text', bool $
     $error = bookingEscape($errors[$name] ?? '');
     $invalid = isset($errors[$name]) ? ' is-invalid' : '';
     $requiredAttribute = $required ? 'required' : '';
-    echo '<label class="form-label" for="' . $name . '">' . $label . ($required ? ' <span aria-hidden="true">*</span>' : ($name === 'booking_purpose' ? ' (if not included in package)' : ' (optional)')) . '</label>';
-    echo '<input class="form-control' . $invalid . '" id="' . $name . '" name="' . $name . '" type="' . $type . '" value="' . $value . '" ' . $requiredAttribute . ' ' . $attributes . ' aria-describedby="' . $name . '-error">';
+    $labelNote = $required ? ' <span aria-hidden="true">*</span>' : ' (optional)';
+    $description = $name . '-error';
+    if ($name === 'booking_purpose') {
+        $labelNote = ' <span id="purpose-required" aria-hidden="true" hidden>*</span><span id="purpose-label-note">(if not included in package)</span>';
+        $description .= ' purpose-note';
+    }
+    echo '<label class="form-label" for="' . $name . '">' . $label . $labelNote . '</label>';
+    echo '<input class="form-control' . $invalid . '" id="' . $name . '" name="' . $name . '" type="' . $type . '" value="' . $value . '" ' . $requiredAttribute . ' ' . $attributes . ' aria-describedby="' . $description . '"' . ($invalid ? ' aria-invalid="true"' : '') . '>';
     echo '<div class="invalid-feedback" id="' . $name . '-error">' . $error . '</div>';
 }
 require __DIR__ . '/../src/includes/header.php';
@@ -81,12 +87,13 @@ require __DIR__ . '/../src/includes/navbar.php';
                 <div id="booking-feedback" class="<?= $success ? 'alert alert-success' : ($message ? 'alert alert-danger' : '') ?>" role="status" aria-live="polite" tabindex="-1">
                     <?php if ($success): ?>
                         <h2>Request submitted</h2>
-                        <p>Your booking request has been submitted! Our team will review your details and contact you for confirmation.</p>
-                        <p>Status: <strong>Pending</strong> · Request #<?= (int) $result['id'] ?></p>
+                        <p>Our team will review your preferred schedule and contact you.</p>
+                        <p>Status: Pending · Request #<?= (int) $result['id'] ?></p>
                     <?php else: ?>
                         <?= bookingEscape($message) ?>
                     <?php endif; ?>
                 </div>
+                <p id="booking-progress" class="visually-hidden" role="status"></p>
                 <?php if ($invalidPreselection): ?>
                     <p class="alert alert-warning">The linked package is not currently available for advance booking. Please choose from the available packages below.</p>
                 <?php endif; ?>
@@ -97,10 +104,10 @@ require __DIR__ . '/../src/includes/navbar.php';
                         <a class="btn button" href="tel:+639560187724">Call the Café</a>
                     </div>
                 <?php endif; ?>
-                <form id="booking-form" method="post" action="booking.php" data-today="<?= $today ?>" <?= $success ? 'hidden' : '' ?>>
+                <form id="booking-form" method="post" action="booking.php" <?= $success ? 'hidden' : '' ?>>
                     <input type="hidden" name="csrf_token" value="<?= bookingEscape($_SESSION['booking_csrf']) ?>">
                     <input type="hidden" name="submission_key" value="<?= bookingEscape($submissionKey) ?>">
-                    <p class="required-note">Fields marked * are required.</p>
+                    <p class="required-note">An asterisk (*) marks a required field.</p>
                     <fieldset <?= !$packages ? 'disabled' : '' ?>>
                         <legend>Your details</legend>
                         <div class="row g-3">
@@ -111,8 +118,8 @@ require __DIR__ . '/../src/includes/navbar.php';
                     </fieldset>
                     <fieldset <?= !$packages ? 'disabled' : '' ?>>
                         <legend>Choose your package</legend>
-                        <label class="form-label" for="package_id">Package or offer *</label>
-                        <select class="form-select <?= isset($errors['package_id']) ? 'is-invalid' : '' ?>" id="package_id" name="package_id" required aria-describedby="package_id-error package-description">
+                        <label class="form-label" for="package_id">Package or offer <span aria-hidden="true">*</span></label>
+                        <select class="form-select <?= isset($errors['package_id']) ? 'is-invalid' : '' ?>" id="package_id" name="package_id" required aria-describedby="package_id-error package-description" <?= isset($errors['package_id']) ? 'aria-invalid="true"' : '' ?>>
                             <option value="">Choose an available package</option>
                             <?php foreach ($packages as $package): ?>
                                 <option value="<?= (int) $package['id'] ?>" data-purpose="<?= bookingEscape($package['booking_purpose']) ?>" data-description="<?= bookingEscape($package['description']) ?>" <?= $selectedId === (string) $package['id'] ? 'selected' : '' ?>><?= bookingEscape($package['name']) ?></option>
@@ -125,33 +132,64 @@ require __DIR__ . '/../src/includes/navbar.php';
                             <div class="col-12 col-md-5"><?php bookingField('guest_count', 'Number of guests', 'number', true, 'min="1" max="2147483647" step="1" inputmode="numeric"'); ?></div>
                         </div>
                     </fieldset>
-                    <fieldset <?= !$packages ? 'disabled' : '' ?>>
+                    <fieldset class="booking-schedule" <?= !$packages ? 'disabled' : '' ?>>
                         <legend>Preferred schedule</legend>
-                        <p class="schedule-note">Select your preferred date and time. These are subject to our team’s confirmation.</p>
-                        <div class="row g-4">
-                            <div class="col-12 col-md-7">
-                                <div class="booking-calendar" id="booking-calendar" hidden>
-                                    <div class="calendar-toolbar">
-                                        <button class="calendar-nav" type="button" id="calendar-previous" aria-label="Previous month"><?= homepageIcon('arrow-up-right') ?></button>
-                                        <h3 id="calendar-month" aria-live="polite"></h3>
-                                        <button class="calendar-nav" type="button" id="calendar-next" aria-label="Next month"><?= homepageIcon('arrow-up-right') ?></button>
-                                    </div>
-                                    <div class="calendar-weekdays" aria-hidden="true"><span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span></div>
-                                    <div class="calendar-days" id="calendar-days" role="group" aria-labelledby="calendar-month"></div>
-                                    <p id="calendar-selection" class="form-text" aria-live="polite">Choose a preferred date.</p>
+                        <p class="schedule-note">Select your preferred date and time. Our team will confirm availability after reviewing your request.</p>
+                        <div class="schedule-layout">
+                            <div class="booking-calendar" id="booking-calendar" hidden>
+                                <div class="calendar-toolbar">
+                                    <button class="calendar-nav" type="button" id="calendar-previous" aria-label="Previous month"><?= homepageIcon('arrow-up') ?></button>
+                                    <h3 id="calendar-month" aria-live="polite"></h3>
+                                    <button class="calendar-nav" type="button" id="calendar-next" aria-label="Next month"><?= homepageIcon('arrow-up') ?></button>
                                 </div>
+                                <div class="calendar-weekdays" aria-hidden="true"><span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span></div>
+                                <div class="calendar-days" id="calendar-days" role="group" aria-labelledby="calendar-month" aria-describedby="preferred_date-error" tabindex="-1"></div>
+                                <p class="calendar-note">Past dates are crossed out.</p>
                             </div>
-                            <div class="col-12 col-md-5">
-                                <?php bookingField('preferred_date', 'Preferred date', 'date', true, 'min="' . $today . '" max="9999-12-31"'); ?>
-                                <div class="mt-3"><?php bookingField('preferred_time', 'Preferred time', 'time'); ?></div>
-                                <p class="form-text mt-3">All dates and times use Philippine time. Past dates cannot be selected.</p>
+                            <div class="schedule-details">
+                                <div class="schedule-field">
+                                    <div class="schedule-date <?= isset($errors['preferred_date']) ? 'is-invalid' : '' ?>" id="schedule-date" role="group" aria-labelledby="schedule-date-label" aria-describedby="preferred_date-error" tabindex="-1" hidden>
+                                        <span class="form-label" id="schedule-date-label">Preferred date <span aria-hidden="true">*</span></span>
+                                        <p class="schedule-date-value" id="calendar-selection" aria-live="polite">Select your preferred date.</p>
+                                    </div>
+                                    <label class="form-label" for="preferred_date">Preferred date <span aria-hidden="true">*</span></label>
+                                    <input class="form-control<?= isset($errors['preferred_date']) ? ' is-invalid' : '' ?>" id="preferred_date" name="preferred_date" type="date" value="<?= bookingEscape($_POST['preferred_date'] ?? '') ?>" min="<?= $today ?>" max="9999-12-31" required aria-describedby="preferred_date-error" <?= isset($errors['preferred_date']) ? 'aria-invalid="true"' : '' ?>>
+                                    <div class="invalid-feedback" id="preferred_date-error"><?= bookingEscape($errors['preferred_date'] ?? '') ?></div>
+                                </div>
+                                <div class="schedule-field">
+                                    <div class="schedule-time <?= isset($errors['preferred_time']) ? 'is-invalid' : '' ?>" id="schedule-time" role="group" aria-labelledby="schedule-time-label" aria-describedby="preferred_time-error" tabindex="-1" hidden>
+                                        <span class="form-label" id="schedule-time-label">Preferred time <span aria-hidden="true">*</span></span>
+                                        <div class="schedule-time-controls">
+                                            <select class="schedule-time-select" id="schedule-hour" aria-label="Hour" aria-describedby="preferred_time-error">
+                                                <option value="" selected disabled>HH</option>
+                                                <?php for ($hour = 1; $hour <= 12; $hour++): ?>
+                                                    <option><?= sprintf('%02d', $hour) ?></option>
+                                                <?php endfor; ?>
+                                            </select>
+                                            <select class="schedule-time-select" id="schedule-minute" aria-label="Minute" aria-describedby="preferred_time-error">
+                                                <option value="" selected disabled>MM</option>
+                                                <?php for ($minute = 0; $minute < 60; $minute++): ?>
+                                                    <option><?= sprintf('%02d', $minute) ?></option>
+                                                <?php endfor; ?>
+                                            </select>
+                                            <select class="schedule-time-select" id="schedule-period" aria-label="AM or PM" aria-describedby="preferred_time-error">
+                                                <option>AM</option>
+                                                <option>PM</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <label class="form-label" for="preferred_time">Preferred time <span aria-hidden="true">*</span></label>
+                                    <input class="form-control<?= isset($errors['preferred_time']) ? ' is-invalid' : '' ?>" id="preferred_time" name="preferred_time" type="time" value="<?= bookingEscape($_POST['preferred_time'] ?? '') ?>" required aria-describedby="preferred_time-error" <?= isset($errors['preferred_time']) ? 'aria-invalid="true"' : '' ?>>
+                                    <div class="invalid-feedback" id="preferred_time-error"><?= bookingEscape($errors['preferred_time'] ?? '') ?></div>
+                                </div>
+                                <p class="schedule-timezone">All dates and times use Philippine time.</p>
                             </div>
                         </div>
                     </fieldset>
                     <fieldset <?= !$packages ? 'disabled' : '' ?>>
                         <legend>Additional information</legend>
                         <label class="form-label" for="special_requests">Special requests or instructions (optional)</label>
-                        <textarea class="form-control <?= isset($errors['special_requests']) ? 'is-invalid' : '' ?>" id="special_requests" name="special_requests" rows="4" maxlength="3000" aria-describedby="special_requests-error requests-help"><?= bookingEscape($_POST['special_requests'] ?? '') ?></textarea>
+                        <textarea class="form-control <?= isset($errors['special_requests']) ? 'is-invalid' : '' ?>" id="special_requests" name="special_requests" rows="4" maxlength="3000" aria-describedby="special_requests-error requests-help" <?= isset($errors['special_requests']) ? 'aria-invalid="true"' : '' ?>><?= bookingEscape($_POST['special_requests'] ?? '') ?></textarea>
                         <div class="invalid-feedback" id="special_requests-error"><?= bookingEscape($errors['special_requests'] ?? '') ?></div>
                         <p class="form-text" id="requests-help">Share relevant details about your gathering or any requests you’d like us to consider.</p>
                     </fieldset>
