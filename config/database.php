@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 function database(): PDO
@@ -33,7 +34,7 @@ function database(): PDO
 
     $host = getenv('DB_HOST') ?: '127.0.0.1';
     $port = getenv('DB_PORT') ?: '5432';
-    $name = getenv('DB_NAME') ?: 'dine_n_brew_db';
+    $name = getenv('DB_NAME') ?: 'dine_n_brew';
 
     $username = getenv('DB_USER');
     $password = getenv('DB_PASSWORD');

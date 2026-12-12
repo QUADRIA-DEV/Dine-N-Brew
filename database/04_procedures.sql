@@ -18,7 +18,9 @@ CREATE OR REPLACE PROCEDURE sp_create_booking(
     INOUT p_booking_id BIGINT
 )
 LANGUAGE plpgsql
-SECURITY INVOKER
+SECURITY DEFINER
+SET search_path = public, pg_temp
+
 AS $$
 DECLARE
     v_package_available BOOLEAN;
@@ -157,7 +159,8 @@ CREATE OR REPLACE PROCEDURE sp_update_booking_status(
     IN p_admin_id INTEGER
 )
 LANGUAGE plpgsql
-SECURITY INVOKER
+SECURITY DEFINER
+SET search_path = public, pg_temp
 AS $$
 DECLARE
     v_current_status VARCHAR(20);
@@ -176,15 +179,16 @@ BEGIN
 
 
     IF p_new_status IS NULL
-       OR p_new_status NOT IN (
-           'Pending',
-           'Confirmed',
-           'Declined',
-           'Cancelled'
-       ) THEN
-        RAISE EXCEPTION
-            'Invalid booking status.';
-    END IF;
+   OR p_new_status NOT IN (
+       'Pending',
+       'Confirmed',
+       'Rejected',
+       'Cancelled',
+       'Completed'
+   ) THEN
+    RAISE EXCEPTION
+        'Invalid booking status.';
+END IF;
 
 
     SELECT status
@@ -201,16 +205,19 @@ BEGIN
 
     
     IF NOT (
-        (v_current_status = 'Pending'
-         AND p_new_status IN (
-             'Confirmed',
-             'Declined',
-             'Cancelled'
-         ))
-        OR
-        (v_current_status = 'Confirmed'
-         AND p_new_status = 'Cancelled')
-    ) THEN
+    (v_current_status = 'Pending'
+     AND p_new_status IN (
+         'Confirmed',
+         'Rejected',
+         'Cancelled'
+     ))
+    OR
+    (v_current_status = 'Confirmed'
+     AND p_new_status IN (
+         'Completed',
+         'Cancelled'
+     ))
+) THEN
         RAISE EXCEPTION
             'Invalid booking status transition: % to %.',
             v_current_status,
@@ -240,7 +247,8 @@ CREATE OR REPLACE PROCEDURE sp_update_booking(
     IN p_special_requests TEXT
 )
 LANGUAGE plpgsql
-SECURITY INVOKER
+SECURITY DEFINER
+SET search_path = public, pg_temp
 AS $$
 DECLARE
     v_admin_active BOOLEAN;
@@ -340,7 +348,8 @@ CREATE OR REPLACE PROCEDURE sp_delete_booking(
     IN p_admin_id INTEGER
 )
 LANGUAGE plpgsql
-SECURITY INVOKER
+SECURITY DEFINER
+SET search_path = public, pg_temp
 AS $$
 DECLARE
     v_admin_active BOOLEAN;
@@ -371,13 +380,13 @@ BEGIN
     END IF;
 
 
-    IF v_booking_status NOT IN (
-        'Declined',
-        'Cancelled'
-    ) THEN
-        RAISE EXCEPTION
-            'Only declined or cancelled bookings can be deleted.';
-    END IF;
+     IF v_booking_status NOT IN (
+    'Rejected',
+    'Cancelled'
+) THEN
+    RAISE EXCEPTION
+        'Only rejected or cancelled bookings can be deleted.';
+END IF;
 
 
     DELETE FROM bookings

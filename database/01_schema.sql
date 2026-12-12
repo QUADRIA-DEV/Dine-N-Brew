@@ -49,10 +49,10 @@ CREATE TABLE bookings (
     preferred_time TIME NOT NULL,
     event_end_time TIME,
     event_location VARCHAR(255),
-    guest_count INTEGER NOT NULL,
+    guest_count INTEGER NOT NULL CHECK (guest_count > 0),
     special_requests TEXT NOT NULL DEFAULT '',
     status VARCHAR(20) NOT NULL DEFAULT 'Pending',
-    submission_key VARCHAR(64) NOT NULL,
+    submission_key VARCHAR(64) NOT NULL UNIQUE,
     request_hash VARCHAR(64) NOT NULL,
     created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
     booking_reference VARCHAR(50) NOT NULL,
@@ -72,8 +72,7 @@ CREATE TABLE bookings (
     CONSTRAINT chk_bookings_purpose CHECK (LENGTH(BTRIM(booking_purpose)) > 0),
     CONSTRAINT chk_bookings_guest_count CHECK (guest_count > 0),
     CONSTRAINT chk_bookings_status
-        CHECK (status IN ('Pending', 'Confirmed', 'Declined', 'Cancelled')),
-    CONSTRAINT chk_bookings_submission_key
+        CHECK (status IN ('Pending', 'Confirmed', 'Rejected', 'Cancelled', 'Completed'))    CONSTRAINT chk_bookings_submission_key
         CHECK (submission_key ~ '^[a-f0-9]{64}$'),
     CONSTRAINT chk_bookings_request_hash
         CHECK (request_hash ~ '^[a-f0-9]{64}$'),

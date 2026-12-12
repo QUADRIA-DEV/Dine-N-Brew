@@ -30,11 +30,11 @@ $$;
 
 
 REVOKE CONNECT, TEMPORARY
-ON DATABASE dine_n_brew_db
+ON DATABASE dine_n_brew
 FROM PUBLIC;
 
 GRANT CONNECT
-ON DATABASE dine_n_brew_db
+ON DATABASE dine_n_brew
 TO dnb_public, dnb_admin;
 
 
@@ -91,8 +91,7 @@ SELECT
     p.details_json AS package_details,
     p.base_price AS package_price
 FROM public.packages AS p
-WHERE p.is_active = TRUE
-  AND p.is_bookable = TRUE;
+WHERE p.is_active = TRUE;
 
 GRANT SELECT
 ON public.v_public_packages
@@ -142,5 +141,52 @@ FROM PUBLIC;
 ALTER DEFAULT PRIVILEGES
 REVOKE ALL ON TABLES
 FROM PUBLIC;
+GRANT EXECUTE
+ON PROCEDURE public.sp_create_booking(
+    INTEGER,
+    VARCHAR,
+    VARCHAR,
+    VARCHAR,
+    VARCHAR,
+    DATE,
+    TIME,
+    TIME,
+    VARCHAR,
+    INTEGER,
+    TEXT,
+    VARCHAR,
+    VARCHAR,
+    BIGINT
+)
+TO dnb_public;
 
+GRANT EXECUTE
+ON PROCEDURE public.sp_update_booking_status(
+    BIGINT,
+    VARCHAR,
+    INTEGER
+)
+TO dnb_admin;
+
+GRANT EXECUTE
+ON PROCEDURE public.sp_update_booking(
+    BIGINT,
+    INTEGER,
+    INTEGER,
+    VARCHAR,
+    DATE,
+    TIME,
+    TIME,
+    VARCHAR,
+    INTEGER,
+    TEXT
+)
+TO dnb_admin;
+
+GRANT EXECUTE
+ON PROCEDURE public.sp_delete_booking(
+    BIGINT,
+    INTEGER
+)
+TO dnb_admin;
 COMMIT;

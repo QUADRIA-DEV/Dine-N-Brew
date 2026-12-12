@@ -6,7 +6,7 @@
 SELECT current_database();
 
 SELECT 1 / CASE
-    WHEN current_database() = 'dine_n_brew_db'
+    WHEN current_database() = 'dine_n_brew'
     THEN 1
     ELSE 0
 END AS database_check;
