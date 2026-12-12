@@ -380,6 +380,43 @@
     white-space: pre-wrap;
 }
 
+.admin-audit-table tbody tr > * {
+    vertical-align: middle;
+}
+
+.admin-audit-table thead th {
+    overflow-wrap: anywhere;
+}
+
+.admin-audit .form-control {
+    min-width: 0;
+}
+
+.admin-audit .admin-badge {
+    white-space: normal;
+}
+
+.admin-audit-dialog {
+    max-width: 48rem;
+}
+
+.admin-audit-changes {
+    border-top: 1px solid var(--admin-line);
+}
+
+.admin-audit-json {
+    max-height: 16rem;
+    overflow: auto;
+    padding: .75rem;
+    margin: 0;
+    border: 1px solid var(--admin-line);
+    border-radius: .375rem;
+    background: #f8f5f1;
+    color: var(--admin-ink);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
 .admin-calendar [hidden] {
     display: none !important;
 }
