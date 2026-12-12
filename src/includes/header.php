@@ -19,6 +19,9 @@
     <?php if (!empty($offersPage)): ?>
         <link rel="stylesheet" href="assets/css/offers.css">
     <?php endif; ?>
+    <?php if (!empty($showHomepageSplash)): ?>
+        <link rel="stylesheet" href="assets/css/splash.css">
+    <?php endif; ?>
     <script src="assets/vendor/bootstrap/bootstrap.min.js" defer></script>
     <script src="assets/js/main.js" defer></script>
 </head>

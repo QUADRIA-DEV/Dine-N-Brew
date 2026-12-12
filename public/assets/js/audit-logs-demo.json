@@ -1,0 +1,47 @@
+[
+    {
+        "audit_id": 5,
+        "booking_reference": "DEMO-104",
+        "admin_id": 2,
+        "action": "BOOKING_CANCELLED",
+        "action_at": "2026-12-11T15:20:00+08:00",
+        "old_values": { "status": "Confirmed" },
+        "new_values": { "status": "Cancelled" }
+    },
+    {
+        "audit_id": 4,
+        "booking_reference": "DEMO-103",
+        "admin_id": 1,
+        "action": "BOOKING_COMPLETED",
+        "action_at": "2026-12-10T17:45:00+08:00",
+        "old_values": { "status": "Confirmed" },
+        "new_values": { "status": "Completed" }
+    },
+    {
+        "audit_id": 3,
+        "booking_reference": "DEMO-102",
+        "admin_id": 2,
+        "action": "BOOKING_REJECTED",
+        "action_at": "2026-12-09T14:05:00+08:00",
+        "old_values": { "status": "Pending" },
+        "new_values": { "status": "Rejected" }
+    },
+    {
+        "audit_id": 2,
+        "booking_reference": "DEMO-101",
+        "admin_id": 1,
+        "action": "BOOKING_CONFIRMED",
+        "action_at": "2026-12-08T10:30:00+08:00",
+        "old_values": { "status": "Pending" },
+        "new_values": { "status": "Confirmed" }
+    },
+    {
+        "audit_id": 1,
+        "booking_reference": "DEMO-101",
+        "admin_id": 1,
+        "action": "BOOKING_CREATED",
+        "action_at": "2026-12-07T09:15:00+08:00",
+        "old_values": null,
+        "new_values": { "status": "Pending", "guest_count": 20 }
+    }
+]

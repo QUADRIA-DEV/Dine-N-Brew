@@ -1,5 +1,8 @@
 <?php require __DIR__ . '/../src/includes/homepage.php'; ?>
+<?php $showHomepageSplash = true; ?>
 <?php require __DIR__ . '/../src/includes/header.php'; ?>
+<dialog class="homepage-splash" id="homepage-splash" aria-label="Opening the café"></dialog>
+<script src="assets/js/splash.js"></script>
 <?php require __DIR__ . '/../src/includes/navbar.php'; ?>
 <main id="main">
     <section class="hero page-gutter" aria-labelledby="hero-title">
