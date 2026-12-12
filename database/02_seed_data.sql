@@ -1,7 +1,6 @@
 
 BEGIN;
 
-
 INSERT INTO packages (
     name,
     description,
@@ -12,27 +11,33 @@ INSERT INTO packages (
     is_bookable
 )
 VALUES (
-    'Party Package A',
-    'All Coffee Drinks',
-    'Party Package A',
+    'PARTY PACKAGE A — ALL COFFEE DRINKS',
+    'All coffee drinks · 100 cups · 3 hours of service · 2 baristas on-site.',
+    'Mobile coffee catering for a party or event',
     jsonb_build_object(
-        'beverage_type', 'All Coffee Drinks',
+        'category', 'party',
+        'code', 'A',
+        'drink_category', 'All Coffee Drinks',
+        'base_price', 15000,
         'servings', 100,
-        'onsite_preparation_percent', 50,
-        'premade_percent', 50,
-        'cup_size_ml', 500,
-        'iced_cup_size_oz', 22,
-        'coffee_flavor_options', 3,
-        'non_coffee_flavor_options', 0,
+        'on_site_percent', 50,
+        'pre_made_percent', 50,
+        'cup_size', '500ml, transferable to 22oz cup (iced)',
+        'flavor_options', jsonb_build_array(
+            '3 Flavor Options'
+        ),
         'service_hours', 3,
-        'onsite_baristas', 2
+        'baristas', 2
     ),
     15000.00,
     TRUE,
     FALSE
 )
-ON CONFLICT (name) DO NOTHING;
-
+ON CONFLICT (name) DO UPDATE SET
+    description = EXCLUDED.description,
+    booking_purpose = EXCLUDED.booking_purpose,
+    details_json = EXCLUDED.details_json,
+    base_price = EXCLUDED.base_price;
 
 INSERT INTO packages (
     name,
@@ -44,27 +49,33 @@ INSERT INTO packages (
     is_bookable
 )
 VALUES (
-    'Party Package B',
-    'All Non-Coffee Drinks',
-    'Party Package B',
+    'PARTY PACKAGE B — ALL NON-COFFEE DRINKS',
+    'All non-coffee drinks · 100 cups · 3 hours of service · 2 baristas on-site.',
+    'Mobile non-coffee beverage catering for a party or event',
     jsonb_build_object(
-        'beverage_type', 'All Non-Coffee Drinks',
+        'category', 'party',
+        'code', 'B',
+        'drink_category', 'All Non-Coffee Drinks',
+        'base_price', 12500,
         'servings', 100,
-        'onsite_preparation_percent', 70,
-        'premade_percent', 30,
-        'cup_size_ml', 500,
-        'iced_cup_size_oz', 22,
-        'coffee_flavor_options', 0,
-        'non_coffee_flavor_options', 5,
+        'on_site_percent', 70,
+        'pre_made_percent', 30,
+        'cup_size', '500ml, transferable to 22oz cup (iced)',
+        'flavor_options', jsonb_build_array(
+            '5 Flavor Options'
+        ),
         'service_hours', 3,
-        'onsite_baristas', 2
+        'baristas', 2
     ),
     12500.00,
     TRUE,
     FALSE
 )
-ON CONFLICT (name) DO NOTHING;
-
+ON CONFLICT (name) DO UPDATE SET
+    description = EXCLUDED.description,
+    booking_purpose = EXCLUDED.booking_purpose,
+    details_json = EXCLUDED.details_json,
+    base_price = EXCLUDED.base_price;
 
 INSERT INTO packages (
     name,
@@ -76,25 +87,33 @@ INSERT INTO packages (
     is_bookable
 )
 VALUES (
-    'Party Package C',
-    'Mixed Coffee and Non-Coffee Drinks',
-    'Party Package C',
+    'PARTY PACKAGE C — MIXED COFFEE & NON-COFFEE DRINKS',
+    'Mixed coffee and non-coffee drinks · 100 cups · 3 hours of service · 2 baristas on-site.',
+    'Mixed coffee and non-coffee catering for a party or event',
     jsonb_build_object(
-        'beverage_type', 'Mixed Coffee and Non-Coffee Drinks',
+        'category', 'party',
+        'code', 'C',
+        'drink_category', 'Mixed Coffee & Non-Coffee Drinks',
+        'base_price', 13500,
         'servings', 100,
-        'onsite_preparation_percent', 60,
-        'premade_percent', 40,
-        'cup_size_ml', 500,
-        'iced_cup_size_oz', 22,
-        'coffee_flavor_options', 3,
-        'non_coffee_flavor_options', 3,
+        'on_site_percent', 60,
+        'pre_made_percent', 40,
+        'cup_size', '500ml, transferable to 22oz cup (iced)',
+        'flavor_options', jsonb_build_array(
+            '3 Flavor Options for Coffee Drinks',
+            '3 Flavor Options for Non-Coffee Drinks'
+        ),
         'service_hours', 3,
-        'onsite_baristas', 2
+        'baristas', 2
     ),
     13500.00,
     TRUE,
     FALSE
 )
-ON CONFLICT (name) DO NOTHING;
+ON CONFLICT (name) DO UPDATE SET
+    description = EXCLUDED.description,
+    booking_purpose = EXCLUDED.booking_purpose,
+    details_json = EXCLUDED.details_json,
+    base_price = EXCLUDED.base_price;
 
 COMMIT;

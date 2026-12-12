@@ -1,0 +1,146 @@
+BEGIN;
+
+DO $$
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1
+        FROM pg_roles
+        WHERE rolname = 'dnb_public'
+    ) THEN
+        CREATE ROLE dnb_public NOLOGIN;
+    END IF;
+
+    IF NOT EXISTS (
+        SELECT 1
+        FROM pg_roles
+        WHERE rolname = 'dnb_admin'
+    ) THEN
+        CREATE ROLE dnb_admin NOLOGIN;
+    END IF;
+
+    IF NOT EXISTS (
+        SELECT 1
+        FROM pg_roles
+        WHERE rolname = 'dnb_owner'
+    ) THEN
+        CREATE ROLE dnb_owner NOLOGIN;
+    END IF;
+END;
+$$;
+
+
+REVOKE CONNECT, TEMPORARY
+ON DATABASE dine_n_brew_db
+FROM PUBLIC;
+
+GRANT CONNECT
+ON DATABASE dine_n_brew_db
+TO dnb_public, dnb_admin;
+
+
+REVOKE CREATE
+ON SCHEMA public
+FROM PUBLIC;
+
+
+GRANT USAGE
+ON SCHEMA public
+TO dnb_public, dnb_admin;
+
+
+REVOKE ALL PRIVILEGES
+ON ALL TABLES IN SCHEMA public
+FROM PUBLIC;
+
+REVOKE ALL PRIVILEGES
+ON ALL TABLES IN SCHEMA public
+FROM dnb_public, dnb_admin;
+
+
+REVOKE INSERT, UPDATE, DELETE, TRUNCATE
+ON admins, packages, bookings, audit_logs
+FROM dnb_public, dnb_admin;
+
+
+REVOKE ALL PRIVILEGES
+ON ALL SEQUENCES IN SCHEMA public
+FROM PUBLIC;
+
+REVOKE ALL PRIVILEGES
+ON ALL SEQUENCES IN SCHEMA public
+FROM dnb_public, dnb_admin;
+
+
+REVOKE EXECUTE
+ON ALL ROUTINES IN SCHEMA public
+FROM PUBLIC;
+
+REVOKE EXECUTE
+ON ALL ROUTINES IN SCHEMA public
+FROM dnb_public, dnb_admin;
+
+
+CREATE OR REPLACE VIEW public.v_public_packages
+WITH (security_barrier = TRUE)
+AS
+SELECT
+    p.id AS package_id,
+    p.name AS package_name,
+    p.description AS package_description,
+    p.booking_purpose,
+    p.details_json AS package_details,
+    p.base_price AS package_price
+FROM public.packages AS p
+WHERE p.is_active = TRUE
+  AND p.is_bookable = TRUE;
+
+GRANT SELECT
+ON public.v_public_packages
+TO dnb_public;
+
+
+GRANT SELECT
+ON public.packages, public.bookings
+TO dnb_admin;
+
+
+GRANT EXECUTE
+ON FUNCTION public.fn_get_available_packages()
+TO dnb_admin;
+
+GRANT EXECUTE
+ON FUNCTION public.fn_get_bookings_by_status(VARCHAR)
+TO dnb_admin;
+
+GRANT EXECUTE
+ON FUNCTION public.fn_get_booking_summary()
+TO dnb_admin;
+
+GRANT EXECUTE
+ON FUNCTION public.fn_get_bookings_by_date_range(
+    DATE,
+    DATE
+)
+TO dnb_admin;
+
+
+REVOKE SELECT
+ON public.admins
+FROM dnb_public, dnb_admin;
+
+
+REVOKE ALL PRIVILEGES
+ON public.audit_logs
+FROM dnb_public, dnb_admin;
+
+
+ALTER DEFAULT PRIVILEGES
+REVOKE EXECUTE ON ROUTINES
+FROM PUBLIC;
+
+
+ALTER DEFAULT PRIVILEGES
+REVOKE ALL ON TABLES
+FROM PUBLIC;
+
+COMMIT;
