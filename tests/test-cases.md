@@ -1,6 +1,8 @@
-# PostgreSQL QA test cases
+# Dine N’ Brew QA test cases
 
-## Scope
+## PostgreSQL
+
+### Scope
 
 Test the PostgreSQL setup scripts and the application's PostgreSQL integration. The baseline for the recorded results is commit `348bc7e`.
 
@@ -8,17 +10,17 @@ Use a disposable PostgreSQL instance for the setup, role, benchmark, and recover
 
 Use pgAdmin Query Tool for the individual SQL files. Run `run_core.sql` or `run_all.sql` through `psql` because they use `\ir` and `\set`. Use one core setup route per fresh database.
 
-## Setup and access control
+### Setup and access control
 
 | ID | Test | Steps | Expected result |
 | --- | --- | --- | --- |
 | DB-01 | Database naming across the setup | Run `00_create_database.sql` from the `postgres` maintenance database. Connect to the database it creates and run `run_all.sql` with `psql`. | The setup accepts the database it created and proceeds to schema creation. |
 | DB-02 | Core scripts execute in order | On an empty `dine_n_brew`, run `01_schema.sql` through `05_triggers.sql` individually in order. Check the Messages output after each file. | All five scripts complete. The schema, seed data, functions, procedures, and triggers are created. |
 | DB-03 | Schema and seed verification | After DB-02, run `11_database_testing.sql`. Review the tables, columns, foreign keys, package rows, and counts. | `admins`, `packages`, `bookings`, and `audit_logs` exist. The schema includes the expected foreign keys, all three seeded packages are present, and the fresh core installation has no bookings or audit rows. |
-| DB-04 | Role provisioning on a fresh instance | After DB-02, check for `dnb_app` in `pg_roles`. Follow the documented setup, then run `06_roles_and_permissions.sql` as the setup administrator. Capture the first error if it fails. | Role prerequisites are provisioned or documented, and `06` completes with its grants applied. |
+| DB-04 | Role provisioning on a fresh instance | For Docker, initialize a fresh PostgreSQL instance and check the initialization log, `pg_roles`, and role grants. For the manual path, check the `dnb_app` prerequisite after DB-02, then run `06_roles_and_permissions.sql` as the setup administrator. Capture the first error if it fails. | Docker provisions `dnb_app` and `dnb_admin_app`, completes `06`, and grants `dnb_public` and `dnb_admin` membership respectively. The manual path completes `06` once its role prerequisites are provisioned. |
 | DB-05 | Access as public and admin roles | After DB-04, use separate test sessions with `dnb_public` and `dnb_admin`. Check the allowed package reads and procedure calls. Attempt direct booking writes and an unauthorized read of `audit_logs`. | The public role can read the public package view and call the create procedure. The admin role can call the admin procedures. Direct booking writes and unauthorized audit reads are denied. |
 
-## Booking procedures, triggers, and app integration
+### Booking procedures, triggers, and app integration
 
 | ID | Test | Steps | Expected result |
 | --- | --- | --- | --- |
@@ -28,7 +30,7 @@ Use pgAdmin Query Tool for the individual SQL files. Run `run_core.sql` or `run_
 | DB-09 | Retrieve and count a rejected booking | Before deleting the DB-08 booking, call `fn_get_bookings_by_status('Rejected')`, `fn_get_bookings_by_date_range` for the test date, and `fn_get_booking_summary()`. Compare the summary with the count of `actual` bookings stored as `Rejected`. | The booking appears in both result sets and contributes one to the declined total. |
 | DB-10 | Provision an administrator and sign in | Point a local PHP instance to the disposable `dine_n_brew` database. Follow the documented admin account setup. Open `/admin/login.php` and submit the new website credentials. | Account setup creates a user in the PostgreSQL schema used for sign-in. The new user can sign in and reach the dashboard. |
 
-## Benchmark and recovery
+### Benchmark and recovery
 
 | ID | Test | Steps | Expected result |
 | --- | --- | --- | --- |
@@ -36,3 +38,109 @@ Use pgAdmin Query Tool for the individual SQL files. Run `run_core.sql` or `run_
 | DB-12 | Generate one million bookings | On an empty `dine_n_brew_benchmark_db` with the core schema and three seeded packages, run `07_generate_records.sql`. Check the count using `SELECT COUNT(*) FROM public.bookings WHERE record_source = 'generated';`. | The insert commits exactly 1,000,000 generated bookings. Every row satisfies the status constraint and references an existing package. |
 | DB-13 | Compare query plans before and after indexing | After DB-12, run `08_performance_before_index.sql`, then `09_indexes.sql`, then `10_performance_after_index.sql` on the same data. Save the plans, execution times, and buffer counts for the matching queries. | The indexes are created. Before and after plans are available for the same workloads, with the access paths and measured changes documented. |
 | DB-14 | Streaming replication and failover | On a disposable primary and standby, follow the backend team's replication setup. Verify that a new test booking replays on the standby. Stop the test primary, promote the standby, reconnect the test app, and submit another test booking. | The standby receives the first booking. After promotion, the app can read it and commit a new booking on the promoted server. |
+
+## Customer and admin application
+
+Use sample data and a disposable database for live submission, login, and admin changes. A frontend preview can verify input behavior and rendering. Record those results separately from persistence and authenticated workflows.
+
+### Input validation
+
+Unless specified otherwise, fill the remaining required fields with valid data. The current booking form requires full name, contact number, package, guest count, date, and time. Email and special requests are optional. Purpose is required when the selected package supplies none.
+
+| ID | Scenario and input | Expected result |
+| --- | --- | --- |
+| VAL-01 | Enter `Jen 000` as the full name and attempt to submit the booking with the other required fields valid. | If the team approves a rule against numeric characters in names, the form displays an inline name error and prevents submission. The observed behavior during QA was that `Jen 000` was accepted and the booking was submitted; record the result in `test-results.md`. |
+| VAL-02 | Submit with `0917ABC4567` as the contact number. | The form shows an inline contact-number error and prevents submission. |
+| VAL-03 | Enter `juanexample.com` as the email. Repeat with the email blank. | An invalid email shows an inline format error. A blank email is accepted. |
+| VAL-04 | Leave the required fields blank and submit. | The form identifies the missing required fields and prevents submission. |
+| VAL-05 | Submit a contact number with too few digits, such as `09171234`. | The form shows an inline Philippine mobile number error and prevents submission. |
+| VAL-10 | While typing a contact number, enter more than the required 11 digits. Then attempt submission. | As a usability improvement, the field should prevent additional digits or immediately indicate the 11-digit limit while typing. Submission-level validation must still reject an invalid number. Record the current behavior separately from the expected improvement. |
+| VAL-06 | Enter a password below the agreed minimum in an admin account creation or password change flow. | The account form shows the applicable password requirements. Run if the team delivers that UI. |
+| VAL-07 | Enter different password and confirmation values in the account form. | The account form shows a mismatch warning and prevents saving. Run if the team delivers that UI. |
+| VAL-08 | Complete all required booking fields with valid values. | The form passes validation and proceeds to submission. Verify persistence separately in BOOK-01. |
+| VAL-09 | Try guest counts of `-5`, `0`, `1`, `1.5`, and `2147483648`. | Only `1` passes the current positive whole-number validation for these values. Apply any lower package capacity limit after the team defines it. |
+| VAL-11 | While typing in Number of Guests, enter a negative value such as `-5`. Then attempt submission. | As a usability improvement, the field should prevent negative values or immediately indicate that only positive whole numbers are accepted. Submission-level validation must still reject invalid values. Record the current behavior separately from the expected improvement. |
+
+### Admin authentication
+
+The admin sign-in form uses a username and password. For credential and logout tests, use an active test account on the disposable database.
+
+| ID | Scenario | Expected result |
+| --- | --- | --- |
+| AUTH-01 | Sign in with the correct username and password. | The admin reaches the dashboard. |
+| AUTH-02 | Submit an incorrect password for an existing username. | Access is denied and the sign-in page shows a credentials error. |
+| AUTH-03 | Submit a username that does not exist. | Access is denied with the same general credentials error as AUTH-02. |
+| AUTH-04 | Submit the login form with both fields empty. | The form shows that username and password are required. |
+| AUTH-05 | Open `/admin/dashboard.php` in a fresh browser session. | The app redirects to the admin login page. |
+| AUTH-06 | Sign in, then click Log out. | The session ends and the app returns to the sign-in page. |
+| AUTH-07 | Open the dashboard URL after signing out. | The app redirects to sign-in before displaying admin data. |
+| AUTH-08 | Let a test session expire, then open a protected admin page. | The app requires sign-in again. |
+
+### Booking management
+
+The exclusive-slot behavior in BOOK-04, BOOK-05, and BOOK-11 must be confirmed against the agreed business rules. For the observed QA scenario, an existing `Confirmed` booking and a second request used the same date and time; the second request was nevertheless saved as `Pending`. Confirm whether a confirmed booking blocks the exact time only or an event duration, and define when `Rejected` or `Cancelled` bookings release a slot. Do not assume that `Pending` bookings hold a slot unless the team approves that rule.
+
+| ID | Scenario | Expected result |
+| --- | --- | --- |
+| BOOK-01 | Submit a valid booking using the customer form. | One `Pending` booking is saved and the user sees its reference. |
+| BOOK-02 | Submit a booking with required information missing. | The form shows the relevant validation messages and no booking is saved. |
+| BOOK-03 | Enter a date before today in Philippine time. | The form rejects the past date and explains the allowed range. |
+| BOOK-04 | With an existing booking marked `Confirmed`, submit another customer booking request using the same date and time. Complete all other required fields with valid data. | If confirmed bookings reserve exclusive slots, the system checks availability before saving the request, displays a clear message such as `Sorry, this time slot is unavailable. Please select another date or time.`, and does not create a second booking. Verify that no new `Pending` record is saved. The backend must enforce the rule, not only the calendar UI. |
+| BOOK-05 | In two separate sessions, submit requests for the same slot and attempt to confirm both. | If exclusive slots are approved, concurrent actions cannot produce two conflicting confirmations. |
+| BOOK-06 | Confirm a `Pending` booking as admin. | The saved status becomes `Confirmed`. |
+| BOOK-07 | Reject a `Pending` booking as admin. | The saved status becomes `Rejected`. |
+| BOOK-08 | Cancel a `Confirmed` booking as admin. | The saved status becomes `Cancelled`. |
+| BOOK-09 | Retry the same submission with the same submission key after an interrupted response. | The app returns the original booking reference and saves only one record. |
+| BOOK-10 | Refresh after receiving a successful submission confirmation. | Refreshing does not create a duplicate booking. |
+| BOOK-11 | Open the customer booking calendar when a date and time already have a `Confirmed` booking. Attempt to select that occupied schedule. | If confirmed bookings reserve exclusive slots, the occupied schedule is shown as unavailable or cannot be selected. If the customer attempts to proceed through another path, BOOK-04 still verifies that the backend rejects the conflict and displays an availability message. |
+
+### Planned booking emails
+
+Use a test inbox and a disposable database once the backend sender is available. The booking form currently allows a blank email address. Confirm whether that stays optional before running EMAIL-05. The café handles the contract and signing separately.
+
+| ID | Scenario | Expected result |
+| --- | --- | --- |
+| EMAIL-01 | Submit a valid booking with an address that reaches the test inbox. | After the booking is saved, the inbox receives one acknowledgment with the booking reference, package, preferred schedule, and `Pending` status. |
+| EMAIL-02 | Retry the same booking submission, then try a separate submission with invalid data. | The retry sends no duplicate acknowledgment. The invalid submission sends no email. |
+| EMAIL-03 | Confirm a pending booking as admin. | After the status is saved as `Confirmed`, the customer receives one approval email. It includes the booking reference and says the café will send the contract separately. |
+| EMAIL-04 | Repeat the confirmation request or attempt an invalid status change. | No additional approval email is sent. |
+| EMAIL-05 | Submit a booking with the email field blank. | Apply the agreed policy. If email stays optional, the booking can be saved without mail. If it becomes required, the form shows an inline error and prevents submission. |
+| EMAIL-06 | Simulate an email delivery failure after saving a booking or confirmation. | The saved booking or status stays intact. The mail failure is recorded so it can be investigated or retried without creating another booking. |
+
+### Audit logs
+
+Use separate test admin accounts when checking actor attribution. Compare any displayed entry with the stored event for the same booking reference.
+
+| ID | Scenario | Expected result |
+| --- | --- | --- |
+| LOG-01 | Confirm a pending booking. | An audit event records the confirmation and links to the booking reference. |
+| LOG-02 | Change a booking status. | The event preserves the previous and new statuses. |
+| LOG-03 | Edit a pending booking's schedule or guest count. | The audit event captures the before and after values for fields covered by the agreed audit policy. |
+| LOG-04 | Cancel a confirmed booking. | The cancellation appears in the audit trail with its timestamp. |
+| LOG-05 | Use two different admin accounts to update two bookings. | Each audit event identifies the correct administrator. |
+| LOG-06 | Open Audit Logs after creating test activity. | The page displays the expected records and their date, actor, action, and booking reference. |
+| LOG-07 | Attempt to modify an audit event using an app role without write permission. | The modification is denied and the stored event remains unchanged. |
+
+### Dashboard and responsive UI
+
+| ID | Scenario | Expected result |
+| --- | --- | --- |
+| UI-01 | Open the admin dashboard with no bookings. | The summary and recent-activity section show a clear empty state. |
+| UI-02 | Search for a known customer name, then apply a status filter. | Results match the search and selected status. Clearing filters restores the list. |
+| UI-03 | Check Home, Offers, Booking, and admin navigation at mobile, tablet, and desktop widths. | Navigation and primary controls stay usable. Validation messages remain readable beside their fields. |
+
+### Proposed payment workflow
+
+These cases are planned and depend on approval of the QR and receipt workflow. Confirm the deposit amount, deadline, allowed file types and sizes, and who may review or verify payments. Track payment status independently of booking status. Use test evidence and avoid real transfers during QA.
+
+| ID | Scenario | Expected result |
+| --- | --- | --- |
+| PAY-01 | Confirm a booking that requires payment. | The customer sees the approved payment instructions and QR code. |
+| PAY-02 | Upload a valid test receipt. | The proof is linked to the booking and is marked awaiting verification. |
+| PAY-03 | Upload a file with an unsupported format. | The upload is rejected with a clear file-type error. |
+| PAY-04 | Upload a file larger than the approved limit. | The upload is rejected with a clear size-limit error. |
+| PAY-05 | Open payment proof as an authorized admin and then as an unauthorized user. | The admin sees the correct proof. The unauthorized user is denied access. |
+| PAY-06 | Verify a test payment after matching it to the transaction record. | The payment becomes `Verified` and an audit event records the change. |
+| PAY-07 | Reject a payment proof. | The payment becomes `Rejected` and the decision is recorded. |
+| PAY-08 | Open payment history for a booking with multiple attempts. | The attempts and their statuses appear in the correct order for that booking. |
+| PAY-09 | Submit replacement proof after a rejection. | The new proof enters review and the earlier decision remains in history. |

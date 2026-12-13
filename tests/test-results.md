@@ -42,7 +42,6 @@ Verified the three exact client quotations: A PHP 15,000 (50/50 preparation), B 
 
 Catalog tests pass for an older schema, repeated imports, preserved package records/IDs, accurate data, and shared booking eligibility. Browser checks pass at 320, 390, 768, 1024, 1440, and 1920 pixels, including hero scroll, all expandable package sections, policies, all three booking redirects, exact package preselection, editable selection, working booking submission availability, shared navigation, loaded images, and no horizontal overflow or JavaScript errors. Existing backend booking regression tests also pass. Live database contains the three confirmed packages and no test bookings.
 
-
 ## PostgreSQL setup
 
 Environment: pgAdmin Query Tool, `dine_n_brew`, connected as `postgres`. The main database was created manually. The run stopped after the permissions failure.
@@ -52,7 +51,40 @@ Environment: pgAdmin Query Tool, `dine_n_brew`, connected as `postgres`. The mai
 | DB-01 | Code review finding | `00_create_database.sql` specifies `dine_n_brew_db`. `run_all.sql` expects `dine_n_brew`. The exact `00` to `run_all` path was not executed in this run. |
 | DB-02 | Passed | The tester reported that scripts `01` through `05` completed. |
 | DB-03 | Not run | The verification script was outside the run, which stopped at `06`. |
-| DB-04 | Failed | pgAdmin reported `ERROR: role "dnb_app" does not exist` (`SQLSTATE 42704`) in `06_roles_and_permissions.sql`. Evidence: tester screenshot. |
+| DB-04 | Failed in original manual run | pgAdmin reported `ERROR: role "dnb_app" does not exist` (`SQLSTATE 42704`) in `06_roles_and_permissions.sql`. Evidence is in the tester screenshot. See the Docker retest below. |
 | DB-05–DB-14 | Not run | Permissions, procedures, app sign-in, benchmark, and recovery still need testing against the original setup. |
 
 See [bug-reports.md](bug-reports.md) for the PostgreSQL findings and [test-cases.md](test-cases.md) for the full test suite.
+
+### Docker retest for DB-04
+
+**Status:** Retest Passed on December 14, 2026. Docker PostgreSQL 17 completed initialization, including `06_roles_and_permissions.sql`. Verified that `dnb_app` inherits `dnb_public`, can read the public package view, and can execute `sp_create_booking`. Verified that `dnb_admin_app` inherits `dnb_admin` and can read the audit log. Audit log reads are denied to `dnb_app`. The manual pgAdmin path was not rerun.
+
+## Booking and admin frontend smoke test
+
+The booking form and admin layouts were checked in Chrome with a no-database preview and sample packages. AUTH-05 used the application route with a fresh session. The checks below establish frontend behavior and the guest redirect.
+
+| ID | Status | Actual result |
+| --- | --- | --- |
+| VAL-01 | Observed issue; requirement confirmation pending | The name `Jen 000` was accepted by the form, and the booking request was successfully submitted. Confirm with the team/client whether numeric characters must be disallowed in names before treating this as a confirmed validation defect. |
+| VAL-02 | Passed | `0917ABC4567` showed an inline Philippine mobile number error. |
+| VAL-03 | Passed | `juanexample.com` showed an inline email error. A blank email passed validation. |
+| VAL-04 | Partially passed | Submitting with required fields blank showed “Enter your full name.” Other required-field messages need individual checks. |
+| VAL-05 | Passed | A contact number with too few digits showed an inline mobile number error. |
+| VAL-08 | Frontend passed | Valid input reached the preview response. Booking persistence is covered by BOOK-01. |
+| VAL-09 | Submission validation passed; real-time improvement needed | Negative guest values can be entered while typing. The existing submission validation catches invalid values. Verify the full boundary-value set in VAL-09 separately. |
+| VAL-10 | Submission validation passed; real-time improvement needed | The Contact Number field allows more than 11 digits while typing. Submission validation catches the invalid length. |
+| VAL-11 | Enhancement needed | The Number of Guests field allows a negative value such as `-5` while typing. Add immediate input prevention or feedback while retaining submission-level validation. |
+| AUTH-05 | Passed | Opening `/admin/dashboard.php` without a session returned HTTP 303 to the login page. |
+| BOOK-03 | Passed | A past date showed “Choose today or a future date.” |
+| BOOK-04 | Failed | After an existing booking was confirmed by the admin, a second booking request for the same date and time was still accepted and saved with Pending status. The system should check confirmed-slot availability and prevent the conflicting request from being saved, subject to the team/client confirming the slot-exclusivity rule. |
+| BOOK-05 | Not run | Simultaneous submissions from separate sessions have not yet been tested. |
+| UI-01 | Preview passed | The dashboard showed “No booking requests yet.” The calendar and Audit Logs routes also opened. |
+
+The customer preview also passed Home → Offers → Booking navigation, package preselection, and input editing. The remaining cases have no result in this run. Slot conflicts and payment cases depend on the agreed requirements in [test-cases.md](test-cases.md). BOOK-04 records the observed conflict; the rule that a Confirmed booking exclusively blocks that slot still needs team/client confirmation. BOOK-05 remains a separate concurrency test.
+
+## Booking email notifications
+
+| ID | Status | Actual result / evidence |
+| --- | --- | --- |
+| EMAIL-01–EMAIL-06 | Not run | Code review found the on-screen booking acknowledgment and the admin status update. The application has no email sender connected to either action. No email delivery was tested. |
