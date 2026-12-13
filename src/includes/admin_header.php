@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex">
     <title><?= adminEscape($pageTitle) ?> · Dine N’ Brew</title>
+    <link rel="icon" type="image/png" sizes="16x16" href="../assets/img/home/dnb-navbar-favicon-16.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="../assets/img/home/dnb-navbar-favicon-32.png">
     <link rel="stylesheet" href="../assets/vendor/bootstrap/bootstrap.min.css">
     <link rel="stylesheet" href="../assets/css/style.css">
     <link rel="stylesheet" href="../assets/css/admin.css">

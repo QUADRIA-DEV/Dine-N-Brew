@@ -30,6 +30,12 @@ The administrator session expires after 30 minutes of inactivity or eight hours 
 
 The [schema initializer](../scripts/init_database.php) creates the administrators table and updates the legacy booking status constraint where applicable. It converts `Declined` to `Rejected` and preserves existing references, submission timestamps, and package links in the migration paths. The admin list and dashboard counts also map legacy `Declined` records to Rejected. For server database setup, see [database connectivity](technical-documentation.md#database-connectivity).
 
+## Pending data integrations
+
+**Audit Logs.** The page keeps its filters and comparison drawer and displays an unavailable state until a browser-accessible feed exists. Provide an admin-only, read-only JSON source. The existing loader accepts an array with these fields per record: `audit_id`, `booking_reference`, `admin_id` (nullable), `action`, `action_at` (ISO 8601 with a timezone), and `old_values` and `new_values` (JSON objects or null). Return an empty array when no records exist. The current filters use booking reference, action, and Philippine date against the full array. For a paginated feed, coordinate server-side filters and pagination so results cover all matching records.
+
+**Booking Calendar.** The current source, `/admin/bookings.php?preferred_date=YYYY-MM-DD`, accepts one date and returns paginated HTML. Provide an admin-only, read-only JSON endpoint accepting inclusive `from` and `to` dates in `YYYY-MM-DD` format, interpreted as Philippine calendar dates. Each booking should include `id`, `booking_reference`, `full_name`, `preferred_date`, `preferred_time` (local `HH:mm`), and `status`. Return an empty array when no bookings match. If the response is paginated, include continuation metadata so the calendar can retrieve the full range. The current day-by-day request flow remains in use until the range source is available.
+
 ## Verification
 
 The checked-in backend test checks `listBookings()` retrieval. Stage 1 also ran an HTTP walkthrough on an isolated SQLite database. It checked sign-in and logout, account lockout, dashboard counts, details, search, combined filters, pagination, all allowed status changes, and rejection of a stale update. The [README walkthrough](../README.md#testing) reproduces the core booking and confirmation flow.

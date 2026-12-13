@@ -73,6 +73,29 @@
 .footer-developer-team {
     display: inline-flex;
     align-items: center;
-    gap: 2px;
-    vertical-align: middle;
+    padding-block: .125rem;
+    opacity: .85;
+}
+
+.footer-developer-team:hover,
+.footer-developer-team:focus-visible {
+    opacity: 1;
+}
+
+.footer-developer-logo {
+    position: relative;
+    width: 5rem;
+    aspect-ratio: 172 / 74;
+    overflow: hidden;
+}
+
+.footer-developer-logo img {
+    /* Trim the transparent padding around the full logo. */
+    position: absolute;
+    top: -185%;
+    left: -62%;
+    width: 209.3%;
+    max-width: none;
+    height: auto;
+    filter: brightness(0) invert(1);
 }

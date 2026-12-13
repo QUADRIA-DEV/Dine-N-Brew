@@ -104,6 +104,38 @@ button {
     flex-shrink: 0;
 }
 
+.brand-badge {
+    position: relative;
+    display: block;
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+}
+
+.badge-center {
+    position: absolute;
+    top: 1.16px;
+    left: 1.16px;
+}
+
+.brand-emblem {
+    position: absolute;
+    left: 1px;
+    top: -1.68px;
+    width: 34.044px;
+    height: 43.631px;
+    mask-image: url('../img/home/brand-mask-bounds.svg'), url('../img/home/brand-mask.svg');
+    mask-size: 34.031px 43.562px;
+    mask-repeat: no-repeat;
+    mask-mode: alpha, luminance;
+    mask-composite: intersect;
+}
+
+.brand-emblem img {
+    width: 100%;
+    height: 100%;
+}
+
 .section-kicker {
     font-family: 'Source Sans 3', sans-serif;
     font-weight: 700;

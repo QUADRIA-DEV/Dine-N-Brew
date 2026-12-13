@@ -24,3 +24,11 @@ export function daysInMonth(month) {
     lastDay.setMonth(lastDay.getMonth() + 1, 0);
     return lastDay.getDate();
 }
+
+export function monthDates(month) {
+    return Array.from({ length: daysInMonth(month) }, (_, index) => {
+        const date = new Date(month);
+        date.setDate(index + 1);
+        return dateKey(date);
+    });
+}

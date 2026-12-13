@@ -1,4 +1,7 @@
-import { dateKey, daysInMonth, parseDate, startOfMonth } from './calendar-dates.js';
+import { createElement } from './dom.js';
+import { dateKey, monthDates, parseDate, startOfMonth } from './calendar-dates.js';
+import { createBookingDrawer, enableLiveBookingDrawer } from './admin-booking-drawer.js';
+import { renderBookingStatusStrip } from './admin-booking-list.js';
 
 const calendar = document.querySelector('.admin-calendar');
 const bookingList = document.querySelector('[data-admin-bookings-list]');
@@ -6,20 +9,38 @@ const url = new URL(window.location.href);
 const signInMessage = 'Your admin session has ended. Sign in to view booking requests.';
 const monthFormat = new Intl.DateTimeFormat('en-PH', { month: 'long', year: 'numeric' });
 const dayFormat = new Intl.DateTimeFormat('en-PH', { dateStyle: 'full' });
+const shortDate = new Intl.DateTimeFormat('en-PH', { month: 'short', day: 'numeric' });
+const weekDayFormat = new Intl.DateTimeFormat('en-PH', { weekday: 'short', day: 'numeric' });
 const manilaDate = new Intl.DateTimeFormat('sv-SE', {
     timeZone: 'Asia/Manila', year: 'numeric', month: '2-digit', day: '2-digit',
 });
 
-if (calendar && bookingList && url.searchParams.get('view') === 'calendar') {
-    initializeCalendar(calendar, bookingList);
+if (calendar && bookingList) {
+    const calendarView = url.searchParams.get('view') === 'calendar';
+    const activeView = calendarView ? calendar : bookingList;
+    const drawer = createBookingDrawer();
+    if (drawer) enableLiveBookingDrawer(activeView, drawer);
+    if (calendarView) {
+        initializeCalendar(calendar, bookingList);
+    } else {
+        const strip = bookingList.querySelector('[data-booking-status-strip]');
+        if (strip) {
+            const statuses = [...bookingList.querySelectorAll('[data-calendar-booking]')].map(row => row.dataset.calendarStatus);
+            renderBookingStatusStrip(strip, statuses, bookingList.querySelector('#status'));
+        }
+    }
 }
 
 function initializeCalendar(root, list) {
     const monthTitle = root.querySelector('#admin-calendar-month');
     const monthly = root.querySelector('#admin-calendar-monthly');
     const grid = root.querySelector('#admin-calendar-grid');
+    const mini = root.querySelector('#admin-calendar-mini');
     const selectedDay = root.querySelector('#admin-calendar-selected-day');
     const agenda = root.querySelector('#admin-calendar-agenda');
+    const range = root.querySelector('#admin-calendar-range');
+    const rangeTitle = root.querySelector('#admin-calendar-range-title');
+    const rangeButtons = [...root.querySelectorAll('[data-calendar-range-step]')];
     const filter = root.querySelector('#admin-calendar-filter');
     const results = root.querySelector('#admin-calendar-results');
     const feedback = root.querySelector('#admin-calendar-feedback');
@@ -31,15 +52,17 @@ function initializeCalendar(root, list) {
     const todayButton = root.querySelector('[data-calendar-today]');
     const viewButtons = [...root.querySelectorAll('[data-calendar-view]')];
     const navLink = document.querySelector('[data-admin-calendar-link]');
-    const controls = [monthTitle, monthly, grid, selectedDay, agenda, filter, results, feedback, message, retry, signIn, previous, next, todayButton];
-    if (controls.some(control => !control) || viewButtons.length === 0) return;
+    const controls = [monthTitle, monthly, grid, mini, selectedDay, agenda, range, rangeTitle, filter, results, feedback, message, retry, signIn, previous, next, todayButton];
+    if (controls.some(control => !control) || viewButtons.length === 0 || rangeButtons.length !== 2) return;
 
     const today = () => manilaDate.format(new Date());
     const initialMonth = url.searchParams.get('month') ?? '';
     let month = startOfMonth(/^(?!0000)\d{4}-(0[1-9]|1[0-2])$/.test(initialMonth) ? initialMonth + '-01' : today());
-    let view = url.searchParams.get('display') === 'agenda' ? 'agenda' : 'month';
+    const initialView = url.searchParams.get('display');
+    let view = viewButtons.some(button => button.dataset.calendarView === initialView) ? initialView : 'month';
     let bookings = [];
-    let activeDate = '';
+    const initialDate = url.searchParams.get('date');
+    let activeDate = monthDates(month).includes(initialDate) ? initialDate : '';
     let request;
     let loaded = false;
 
@@ -54,7 +77,9 @@ function initializeCalendar(root, list) {
 
     function updateUrl() {
         url.searchParams.set('month', dateKey(month).slice(0, 7));
-        if (view === 'agenda') url.searchParams.set('display', view);
+        if (activeDate) url.searchParams.set('date', activeDate);
+        else url.searchParams.delete('date');
+        if (view !== 'month') url.searchParams.set('display', view);
         else url.searchParams.delete('display');
         if (filter.value) url.searchParams.set('calendar_status', filter.value);
         else url.searchParams.delete('calendar_status');
@@ -77,14 +102,11 @@ function initializeCalendar(root, list) {
     }
 
     function updateView() {
-        const showAgenda = view === 'agenda';
-        monthly.hidden = showAgenda;
-        agenda.hidden = !showAgenda;
+        monthly.hidden = view !== 'month';
+        agenda.hidden = view === 'month';
+        range.hidden = !loaded || (view !== 'week' && view !== 'day');
         for (const button of viewButtons) {
-            const isSelected = button.dataset.calendarView === view;
-            button.setAttribute('aria-pressed', String(isSelected));
-            button.classList.toggle('admin-primary', isSelected);
-            button.classList.toggle('admin-secondary', !isSelected);
+            button.setAttribute('aria-pressed', String(button.dataset.calendarView === view));
         }
     }
 
@@ -104,19 +126,59 @@ function initializeCalendar(root, list) {
         }
 
         grid.replaceChildren();
+        mini.replaceChildren();
         agenda.replaceChildren();
         selectedDay.replaceChildren();
+        updateView();
+        renderMiniCalendar(mini, month, dates, byDate, activeDate, currentDate);
+        selectedDay.hidden = view === 'day';
+        if (view !== 'day') selectedDay.append(dayAgenda(activeDate, byDate.get(activeDate) ?? [], 'Selected date'));
+
         if (view === 'month') {
             renderMonth(grid, month, dates, byDate, activeDate, currentDate);
-            selectedDay.replaceChildren(dayAgenda(activeDate, byDate.get(activeDate) ?? []));
-            selectedDay.hidden = !visibleBookings.length;
-        } else {
+        } else if (view === 'agenda') {
             for (const [day, entries] of byDate) agenda.append(dayAgenda(day, entries));
+        } else {
+            renderRange(dates, byDate);
         }
 
         const status = filter.selectedOptions[0].textContent.toLowerCase();
         const requestLabel = filter.value ? status + ' booking requests' : 'booking requests';
-        showMessage(visibleBookings.length ? '' : 'No ' + requestLabel + ' for ' + monthTitle.textContent + '.');
+        showMessage(!visibleBookings.length && (view === 'agenda' || view === 'month')
+            ? 'No ' + requestLabel + ' for ' + monthTitle.textContent + '.' : '');
+    }
+
+    function renderRange(dates, byDate) {
+        const displayed = view === 'week' ? weekWithinMonth(dates, activeDate) : [activeDate];
+        const first = displayed[0];
+        const last = displayed.at(-1);
+        const rangeName = view === 'week' ? 'week' : 'day';
+        rangeTitle.textContent = view === 'week'
+            ? (first === last ? shortDate.format(parseDate(first)) : shortDate.formatRange(parseDate(first), parseDate(last)))
+            : dayFormat.format(parseDate(first));
+        for (const button of rangeButtons) {
+            const previousRange = button.dataset.calendarRangeStep === '-1';
+            button.setAttribute('aria-label', (previousRange ? 'Previous ' : 'Next ') + rangeName);
+            button.disabled = previousRange ? first === '0001-01-01' : last === '9999-12-31';
+        }
+        if (view === 'day') {
+            agenda.append(dayAgenda(first, byDate.get(first) ?? []));
+            return;
+        }
+        const week = createElement('div', 'admin-calendar-week');
+        week.style.setProperty('--admin-week-days', displayed.length);
+        for (const day of displayed) {
+            const entries = byDate.get(day) ?? [];
+            const section = dayAgenda(day, entries);
+            const date = parseDate(day);
+            section.querySelector('h3').replaceChildren(dayButton(
+                day, weekDayFormat.format(date), dayFormat.format(date), entries.length, activeDate, today(), 'admin-calendar-week-day',
+            ));
+            if (!entries.length) section.querySelector('p').textContent = 'No requests';
+            section.classList.toggle('admin-calendar-period-active', day === activeDate);
+            week.append(section);
+        }
+        agenda.append(week);
     }
 
     async function loadMonth() {
@@ -126,9 +188,11 @@ function initializeCalendar(root, list) {
         loaded = false;
         bookings = [];
         grid.replaceChildren();
+        mini.replaceChildren();
         agenda.replaceChildren();
         selectedDay.replaceChildren();
         results.setAttribute('aria-busy', 'true');
+        updateView();
         showMessage('Loading booking requests…');
         updatePeriod();
 
@@ -162,16 +226,27 @@ function initializeCalendar(root, list) {
 
     previous.addEventListener('click', () => changeMonth(-1));
     next.addEventListener('click', () => changeMonth(1));
-    todayButton.addEventListener('click', () => {
-        const nextDate = today();
+    function goToDate(nextDate) {
         const nextMonth = startOfMonth(nextDate);
         activeDate = nextDate;
         if (dateKey(month) === dateKey(nextMonth) && loaded) {
+            updateUrl();
             render();
             return;
         }
         month = nextMonth;
         loadMonth();
+    }
+
+    todayButton.addEventListener('click', () => goToDate(today()));
+    range.addEventListener('click', event => {
+        const control = event.target.closest('[data-calendar-range-step]');
+        if (!control || !loaded || !activeDate) return;
+        const step = Number(control.dataset.calendarRangeStep);
+        const days = view === 'week' ? weekWithinMonth(monthDates(month), activeDate) : [activeDate];
+        const edge = parseDate(step === -1 ? days[0] : days.at(-1));
+        edge.setDate(edge.getDate() + step);
+        goToDate(dateKey(edge));
     });
     for (const button of viewButtons) {
         button.addEventListener('click', () => {
@@ -185,10 +260,38 @@ function initializeCalendar(root, list) {
         updateUrl();
         render();
     });
+
+    function selectCalendarDay(event) {
+        const button = event.target.closest('[data-calendar-day]');
+        if (!button) return;
+        activeDate = button.dataset.calendarDay;
+        if (view === 'week' || view === 'day') {
+            const source = mini.contains(button) ? mini : agenda;
+            updateUrl();
+            render();
+            source.querySelector(`[data-calendar-day="${activeDate}"]`)?.focus({ preventScroll: true });
+            return;
+        }
+        for (const group of [grid, mini]) {
+            for (const dateButton of group.querySelectorAll('[data-calendar-day]')) {
+                dateButton.setAttribute('aria-pressed', String(dateButton.dataset.calendarDay === activeDate));
+            }
+        }
+        grid.querySelector('[data-active]')?.removeAttribute('data-active');
+        grid.querySelector(`[data-calendar-cell="${activeDate}"]`)?.setAttribute('data-active', '');
+        const entries = bookings.filter(booking => booking.date === activeDate && (!filter.value || booking.status === filter.value));
+        selectedDay.replaceChildren(dayAgenda(activeDate, entries, 'Selected date'));
+        selectedDay.hidden = false;
+        updateUrl();
+    }
+
+    mini.addEventListener('click', selectCalendarDay);
+    agenda.addEventListener('click', selectCalendarDay);
     grid.addEventListener('click', event => {
         const more = event.target.closest('[data-calendar-more]');
         if (more) {
             const date = more.dataset.calendarMore;
+            activeDate = date;
             view = 'agenda';
             updateView();
             updateUrl();
@@ -198,13 +301,7 @@ function initializeCalendar(root, list) {
             section?.scrollIntoView({ block: 'start' });
             return;
         }
-        const button = event.target.closest('[data-calendar-day]');
-        if (!button) return;
-        activeDate = button.dataset.calendarDay;
-        grid.querySelector('[aria-pressed="true"]')?.setAttribute('aria-pressed', 'false');
-        button.setAttribute('aria-pressed', 'true');
-        const entries = bookings.filter(booking => booking.date === activeDate && (!filter.value || booking.status === filter.value));
-        selectedDay.replaceChildren(dayAgenda(activeDate, entries));
+        selectCalendarDay(event);
     });
     retry.addEventListener('click', loadMonth);
     window.addEventListener('pageshow', event => {
@@ -257,14 +354,6 @@ async function fetchBookingDay(date, signal) {
         first.time.localeCompare(second.time) || first.name.localeCompare(second.name));
 }
 
-function monthDates(month) {
-    return Array.from({ length: daysInMonth(month) }, (_, index) => {
-        const date = new Date(month);
-        date.setDate(index + 1);
-        return dateKey(date);
-    });
-}
-
 function renderMonth(grid, month, dates, byDate, activeDate, today) {
     const offset = month.getDay();
     const visiblePerDay = 3;
@@ -274,31 +363,25 @@ function renderMonth(grid, month, dates, byDate, activeDate, today) {
         const preferredDate = parseDate(date);
         const number = String(preferredDate.getDate());
         const label = dayFormat.format(preferredDate);
-        const cell = element('div', 'admin-calendar-day');
-        const desktop = element('div', 'admin-calendar-day-desktop d-none d-xl-block');
+        const cell = createElement('div', 'admin-calendar-day');
+        cell.dataset.calendarCell = date;
+        cell.toggleAttribute('data-active', date === activeDate);
+        const desktop = createElement('div', 'admin-calendar-day-desktop d-none d-xl-block');
         desktop.setAttribute('role', 'group');
         desktop.setAttribute('aria-label', label);
-        const day = element('time', 'admin-calendar-day-number', number);
-        day.dateTime = date;
-        if (date === today) day.setAttribute('aria-current', 'date');
+        const day = dayButton(date, number, label, entries.length, activeDate, today, 'admin-calendar-desktop-day');
         desktop.append(day);
         if (entries.length) desktop.append(bookingEntries(entries.slice(0, visiblePerDay), 'mt-2'));
         if (entries.length > visiblePerDay) {
-            const more = element('button', 'admin-calendar-more admin-text-link mt-2', '+' + (entries.length - visiblePerDay) + ' more');
+            const more = createElement('button', 'admin-calendar-more admin-text-link mt-2', '+' + (entries.length - visiblePerDay) + ' more');
             more.type = 'button';
             more.dataset.calendarMore = date;
             more.setAttribute('aria-label', 'View all ' + entries.length + ' booking requests for ' + label);
             desktop.append(more);
         }
 
-        const button = element('button', 'admin-calendar-day-button d-flex d-xl-none');
-        button.type = 'button';
-        button.dataset.calendarDay = date;
-        button.setAttribute('aria-pressed', String(date === activeDate));
-        button.setAttribute('aria-label', label + ', ' + entries.length + (entries.length === 1 ? ' booking request' : ' booking requests'));
-        if (date === today) button.setAttribute('aria-current', 'date');
-        button.append(element('span', 'admin-calendar-day-number', number));
-        if (entries.length) button.append(element('span', 'admin-calendar-day-count', String(entries.length)));
+        const button = dayButton(date, number, label, entries.length, activeDate, today, 'admin-calendar-day-button d-flex d-xl-none');
+        if (entries.length) button.append(createElement('span', 'admin-calendar-day-count', String(entries.length)));
         cell.append(desktop, button);
         grid.append(cell);
     }
@@ -306,44 +389,70 @@ function renderMonth(grid, month, dates, byDate, activeDate, today) {
     for (let index = 0; index < blanks; index += 1) grid.append(calendarBlank());
 }
 
+function weekWithinMonth(dates, activeDate) {
+    const index = dates.indexOf(activeDate);
+    const weekday = parseDate(activeDate).getDay();
+    return dates.slice(Math.max(0, index - weekday), index + 7 - weekday);
+}
+
+function renderMiniCalendar(mini, month, dates, byDate, activeDate, today) {
+    for (let index = 0; index < month.getDay(); index += 1) mini.append(calendarBlank());
+    for (const date of dates) {
+        const day = parseDate(date);
+        const entries = byDate.get(date)?.length ?? 0;
+        const button = dayButton(date, String(day.getDate()), dayFormat.format(day), entries, activeDate, today, 'admin-calendar-mini-day');
+        button.toggleAttribute('data-has-bookings', entries > 0);
+        mini.append(button);
+    }
+}
+
+function dayButton(date, number, label, count, activeDate, today, classes) {
+    const button = createElement('button', classes);
+    button.type = 'button';
+    button.dataset.calendarDay = date;
+    button.setAttribute('aria-pressed', String(date === activeDate));
+    button.setAttribute('aria-label', label + ', ' + count + (count === 1 ? ' booking request' : ' booking requests'));
+    if (date === today) button.setAttribute('aria-current', 'date');
+    button.append(createElement('span', 'admin-calendar-day-number', number));
+    return button;
+}
+
 function calendarBlank() {
-    const blank = element('span', 'admin-calendar-blank');
+    const blank = createElement('span', 'admin-calendar-blank');
     blank.setAttribute('aria-hidden', 'true');
     return blank;
 }
 
-function dayAgenda(date, bookings) {
-    const section = element('section', 'admin-panel admin-agenda-panel mt-3');
+function dayAgenda(date, bookings, title) {
+    const section = createElement('section', 'admin-panel admin-agenda-panel');
     section.dataset.calendarAgendaDay = date;
     section.tabIndex = -1;
-    section.append(element('h3', 'admin-subtitle mb-3', dayFormat.format(parseDate(date))));
+    const formatted = dayFormat.format(parseDate(date));
+    section.append(createElement('h3', 'admin-subtitle mb-2', title ?? formatted));
+    if (title) section.append(createElement('p', 'admin-calendar-selected-label mb-3', formatted));
     if (bookings.length) section.append(bookingEntries(bookings));
-    else section.append(element('p', 'admin-muted', 'No matching booking requests for this date.'));
+    else section.append(createElement('p', 'admin-muted', 'No matching booking requests for this date.'));
     return section;
 }
 
 function bookingEntries(bookings, classes = '') {
-    const list = element('ul', 'list-unstyled d-grid gap-2 mb-0 ' + classes);
+    const list = createElement('ul', 'list-unstyled d-grid gap-2 mb-0 ' + classes);
     for (const booking of bookings) {
-        const entry = element('li');
-        const link = element('a', 'admin-calendar-event');
+        const entry = createElement('li');
+        const link = createElement('a', 'admin-calendar-event');
+        link.dataset.status = booking.status;
         link.href = booking.href;
-        const time = element('time', 'admin-calendar-event-time', booking.timeLabel);
+        link.dataset.calendarBookingLink = '';
+        link.setAttribute('aria-haspopup', 'dialog');
+        const time = createElement('time', 'admin-calendar-event-time', booking.timeLabel);
         time.dateTime = booking.time;
         link.append(
-            element('span', 'admin-calendar-event-name', booking.name),
+            createElement('span', 'admin-calendar-event-name', booking.name),
             time,
-            element('span', booking.badgeClass, booking.statusLabel),
+            createElement('span', booking.badgeClass, booking.statusLabel),
         );
         entry.append(link);
         list.append(entry);
     }
     return list;
-}
-
-function element(tag, classes = '', text = '') {
-    const node = document.createElement(tag);
-    node.className = classes;
-    node.textContent = text;
-    return node;
 }

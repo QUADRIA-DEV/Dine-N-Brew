@@ -23,29 +23,31 @@ $pageTitle = 'Booking Management';
 $activePage = 'bookings';
 require __DIR__ . '/../../src/includes/admin_header.php';
 ?>
-<div class="d-lg-flex align-items-lg-start">
+<div class="d-xl-flex align-items-xl-start">
     <?php require __DIR__ . '/../../src/includes/admin_navbar.php'; ?>
-    <main id="main" class="admin-main container-fluid px-3 px-md-4 px-xl-5 py-4 py-md-5">
+    <main id="main" class="admin-main admin-workspace container-fluid px-3 px-md-4 px-xxl-5 py-3 py-md-4">
     <section class="admin-calendar" aria-labelledby="admin-calendar-title" hidden>
         <header class="admin-page-heading">
             <h1 class="admin-title" id="admin-calendar-title">Booking Calendar</h1>
-            <p class="admin-muted mt-2">Preferred dates and times are shown in Philippine time.</p>
+            <p class="admin-page-description">Preferred booking dates and times are shown in Philippine time.</p>
         </header>
-        <div class="admin-panel mb-3 p-3 p-md-4">
-            <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+        <div class="admin-panel admin-calendar-toolbar mb-3">
+            <div class="d-flex flex-wrap align-items-center gap-2 gap-lg-3">
                 <h2 class="admin-subtitle admin-calendar-month" id="admin-calendar-month" aria-live="polite" aria-atomic="true"></h2>
-                <div class="d-flex flex-wrap gap-2" role="group" aria-label="Navigate months">
+                <div class="btn-group" role="group" aria-label="Navigate months">
                     <button class="btn admin-secondary" type="button" data-calendar-step="-1" aria-label="Previous month">Previous</button>
                     <button class="btn admin-secondary" type="button" data-calendar-today>Today</button>
                     <button class="btn admin-secondary" type="button" data-calendar-step="1" aria-label="Next month">Next</button>
                 </div>
             </div>
-            <div class="admin-calendar-toolbar d-flex flex-wrap align-items-end justify-content-between gap-2">
-                <div class="d-inline-flex gap-2" role="group" aria-label="Calendar view">
-                    <button class="btn admin-primary" type="button" data-calendar-view="month" aria-pressed="true">Monthly</button>
+            <div class="d-flex flex-wrap align-items-end gap-3">
+                <div class="btn-group admin-calendar-views" role="group" aria-label="Calendar view">
+                    <button class="btn admin-secondary" type="button" data-calendar-view="month" aria-pressed="true">Month</button>
+                    <button class="btn admin-secondary" type="button" data-calendar-view="week" aria-pressed="false">Week</button>
+                    <button class="btn admin-secondary" type="button" data-calendar-view="day" aria-pressed="false">Day</button>
                     <button class="btn admin-secondary" type="button" data-calendar-view="agenda" aria-pressed="false">Agenda</button>
                 </div>
-                <div class="admin-calendar-status">
+                <div>
                     <label class="form-label" for="admin-calendar-filter">Booking status</label>
                     <select class="form-select" id="admin-calendar-filter">
                         <option value="">All statuses</option>
@@ -56,7 +58,42 @@ require __DIR__ . '/../../src/includes/admin_header.php';
                 </div>
             </div>
         </div>
-        <details class="admin-panel admin-calendar-legend px-3 py-2 mb-3">
+        <div class="admin-calendar-feedback mb-3" id="admin-calendar-feedback" hidden>
+            <p id="admin-calendar-message" role="status"></p>
+            <button class="btn admin-secondary mt-2" type="button" data-calendar-retry hidden>Try again</button>
+            <a class="btn admin-primary mt-2" href="login.php" data-calendar-signin hidden>Sign in</a>
+        </div>
+        <div id="admin-calendar-results" aria-busy="false">
+            <div class="row g-3" aria-labelledby="admin-calendar-month">
+                <div class="col-12 col-xl-9">
+                    <div class="admin-panel admin-calendar-grid-panel" id="admin-calendar-monthly">
+                        <div class="admin-calendar-weekdays" aria-hidden="true">
+                            <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+                        </div>
+                        <div class="admin-calendar-grid" id="admin-calendar-grid"></div>
+                    </div>
+                    <div class="admin-panel admin-calendar-range mb-3" id="admin-calendar-range" hidden>
+                        <h3 class="admin-subtitle mb-0" id="admin-calendar-range-title" aria-live="polite"></h3>
+                        <div class="btn-group" role="group" aria-label="Navigate the selected range">
+                            <button class="btn admin-secondary btn-sm" type="button" data-calendar-range-step="-1">Previous</button>
+                            <button class="btn admin-secondary btn-sm" type="button" data-calendar-range-step="1">Next</button>
+                        </div>
+                    </div>
+                    <div class="d-grid gap-3" id="admin-calendar-agenda" aria-labelledby="admin-calendar-month" hidden></div>
+                </div>
+                <aside class="col-12 col-xl-3" aria-label="Calendar date details">
+                    <section class="admin-panel admin-calendar-date-panel p-3 mb-3 d-none d-xl-block" aria-labelledby="admin-calendar-mini-title">
+                        <h3 class="admin-subtitle mb-2" id="admin-calendar-mini-title">Jump to date</h3>
+                        <div class="admin-calendar-mini-days admin-muted" aria-hidden="true">
+                            <span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span>
+                        </div>
+                        <div class="admin-calendar-mini-days" id="admin-calendar-mini"></div>
+                    </section>
+                    <div id="admin-calendar-selected-day"></div>
+                </aside>
+            </div>
+        </div>
+        <details class="admin-panel admin-calendar-legend px-3 py-2 mt-3">
             <summary>Status legend</summary>
             <ul class="list-unstyled d-flex flex-wrap gap-3 pt-2 mb-0">
                 <li><?php adminStatusBadge('Pending'); ?> Awaiting review</li>
@@ -66,32 +103,16 @@ require __DIR__ . '/../../src/includes/admin_header.php';
                 <li><?php adminStatusBadge('Completed'); ?> Completed booking</li>
             </ul>
         </details>
-        <div class="admin-calendar-feedback mb-3" id="admin-calendar-feedback" hidden>
-            <p id="admin-calendar-message" role="status"></p>
-            <button class="btn admin-secondary mt-2" type="button" data-calendar-retry hidden>Try again</button>
-            <a class="btn admin-primary mt-2" href="login.php" data-calendar-signin hidden>Sign in</a>
-        </div>
-        <div id="admin-calendar-results" aria-busy="false">
-            <div id="admin-calendar-monthly" aria-labelledby="admin-calendar-month">
-                <div class="admin-panel admin-calendar-grid-panel">
-                    <div class="admin-calendar-weekdays" aria-hidden="true">
-                        <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
-                    </div>
-                    <div class="admin-calendar-grid" id="admin-calendar-grid"></div>
-                </div>
-                <div class="d-xl-none" id="admin-calendar-selected-day"></div>
-            </div>
-            <div id="admin-calendar-agenda" aria-labelledby="admin-calendar-month" hidden></div>
-        </div>
     </section>
     <div data-admin-bookings-list>
     <header class="admin-page-heading">
         <h1 class="admin-title">Booking Management</h1>
+        <p class="admin-page-description">Review booking requests and manage their status.</p>
     </header>
-    <form class="admin-panel p-3 p-md-4 mb-4" action="bookings.php" method="get" aria-labelledby="booking-filters-title">
-        <h2 id="booking-filters-title" class="admin-subtitle mb-3">Filter bookings</h2>
-        <div class="row g-3">
-            <div class="col-12 col-md-6 col-xl-4">
+    <form class="admin-panel admin-filter-panel admin-workspace-filters mb-3" action="bookings.php" method="get" aria-labelledby="booking-filters-title">
+        <h2 id="booking-filters-title" class="visually-hidden">Filter bookings</h2>
+        <div class="row g-2 g-lg-3 align-items-end">
+            <div class="col-12 col-md-6 col-xl-3">
                 <label class="form-label" for="q">Search bookings</label>
                 <input class="form-control" type="search" id="q" name="q" maxlength="160" placeholder="Name, phone, or reference" value="<?= adminEscape($filters['q']) ?>">
             </div>
@@ -104,18 +125,18 @@ require __DIR__ . '/../../src/includes/admin_header.php';
                     <?php endforeach; ?>
                 </select>
             </div>
-            <div class="col-12 col-sm-6 col-xl-3">
+            <div class="col-6 col-md-3 col-xl-2">
                 <label class="form-label" for="preferred_date">Preferred date</label>
                 <input class="form-control" type="date" id="preferred_date" name="preferred_date" value="<?= adminEscape($filters['preferred_date']) ?>">
             </div>
-            <div class="col-12 col-sm-6 col-xl-3">
+            <div class="col-6 col-md-3 col-xl-2">
                 <label class="form-label" for="submitted_date">Submission date</label>
                 <input class="form-control" type="date" id="submitted_date" name="submitted_date" value="<?= adminEscape($filters['submitted_date']) ?>">
             </div>
-        </div>
-        <div class="d-flex flex-wrap gap-2 mt-3">
-            <button class="btn admin-primary" type="submit">Apply filters</button>
-            <a class="btn admin-secondary" href="bookings.php">Reset filters</a>
+            <div class="col-12 col-md-6 col-xl-3 d-flex flex-wrap gap-2">
+                <button class="btn admin-primary admin-filter-apply" type="submit">Apply filters</button>
+                <a class="btn admin-secondary" href="bookings.php">Reset filters</a>
+            </div>
         </div>
     </form>
 
@@ -124,11 +145,14 @@ require __DIR__ . '/../../src/includes/admin_header.php';
     <?php elseif (!$result['rows']): ?>
         <p class="admin-panel p-4" role="status"><?= array_filter($filters) ? 'No bookings match these filters.' : 'Booking requests will appear here after customers submit them.' ?></p>
     <?php else: ?>
-        <div class="d-flex flex-wrap justify-content-between align-items-baseline gap-2 mb-3">
-            <h2 class="admin-subtitle">Booking requests</h2>
-            <p class="admin-muted admin-results-count">Showing <?= $result['offset'] + 1 ?>–<?= $result['offset'] + count($result['rows']) ?> of <?= number_format($result['total']) ?> · Philippine time</p>
-        </div>
-        <div class="admin-panel d-none d-xl-block">
+        <header class="admin-panel admin-records-heading">
+            <div class="d-flex flex-wrap align-items-baseline justify-content-between gap-2">
+                <h2 class="admin-subtitle">Booking requests</h2>
+                <p class="admin-muted admin-results-count">Showing <?= $result['offset'] + 1 ?>–<?= $result['offset'] + count($result['rows']) ?> of <?= number_format($result['total']) ?> · Philippine time</p>
+            </div>
+            <div class="admin-booking-status-strip" data-booking-status-strip hidden></div>
+        </header>
+        <div class="admin-panel admin-records-table d-none d-xl-block">
             <table class="table admin-table mb-0">
                 <caption class="visually-hidden">Booking requests, newest first</caption>
                 <colgroup>
@@ -147,7 +171,7 @@ require __DIR__ . '/../../src/includes/admin_header.php';
                         <th scope="col">Customer</th>
                         <th scope="col">Package</th>
                         <th scope="col">Preferred schedule</th>
-                        <th scope="col">Guests</th>
+                        <th scope="col" class="admin-table-guests">Guests</th>
                         <th scope="col">Status</th>
                         <th scope="col">Submitted</th>
                         <th scope="col">Actions</th>
@@ -165,17 +189,19 @@ require __DIR__ . '/../../src/includes/admin_header.php';
                                 <?= adminEscape($booking['package_name']) ?><br>
                                 <span class="admin-table-note"><?= adminEscape($booking['booking_purpose']) ?></span>
                             </td>
-                            <td><?= adminDateTime($booking['preferred_date'], 'M j, Y') ?><br><time class="admin-table-note" datetime="<?= adminDateTime($booking['preferred_time'], 'H:i') ?>" data-calendar-time><?= adminDateTime($booking['preferred_time'], 'g:i A') ?></time></td>
-                            <td><?= number_format((int) $booking['guest_count']) ?></td>
+                            <td class="admin-table-date"><?= adminDateTime($booking['preferred_date'], 'M j, Y') ?><br><time class="admin-table-note" datetime="<?= adminDateTime($booking['preferred_time'], 'H:i') ?>" data-calendar-time><?= adminDateTime($booking['preferred_time'], 'g:i A') ?></time></td>
+                            <td class="admin-table-guests"><?= number_format((int) $booking['guest_count']) ?></td>
                             <td><?php adminStatusBadge($booking['status']); ?></td>
-                            <td><?= adminDateTime($booking['created_at'], 'M j, Y', true) ?><br><span class="admin-table-note"><?= adminDateTime($booking['created_at'], 'g:i A', true) ?></span></td>
+                            <td class="admin-table-date">
+                                <time datetime="<?= adminDateTime($booking['created_at'], DATE_ATOM, true) ?>" data-booking-submitted><?= adminDateTime($booking['created_at'], 'M j, Y', true) ?><span class="admin-table-note d-block"><?= adminDateTime($booking['created_at'], 'g:i A', true) ?></span></time>
+                            </td>
                             <td><?php adminBookingRowActions($booking); ?></td>
                         </tr>
                     <?php endforeach; ?>
                 </tbody>
             </table>
         </div>
-        <div class="row g-3 d-xl-none">
+        <div class="row g-3 d-xl-none mt-0">
             <?php foreach ($result['rows'] as $booking): ?>
                 <div class="col-12 col-md-6">
                     <article class="admin-panel p-3 h-100 d-flex flex-column">
@@ -191,7 +217,7 @@ require __DIR__ . '/../../src/includes/admin_header.php';
                             <dt>Purpose</dt><dd><?= adminEscape($booking['booking_purpose']) ?></dd>
                             <dt>Submitted</dt><dd><?= adminDateTime($booking['created_at'], 'M j, Y · g:i A', true) ?></dd>
                         </dl>
-                        <div class="mt-auto pt-3 admin-list-card-actions">
+                        <div class="mt-auto pt-2 admin-list-card-actions">
                             <?php adminBookingRowActions($booking); ?>
                         </div>
                     </article>
@@ -213,6 +239,7 @@ require __DIR__ . '/../../src/includes/admin_header.php';
     </div>
     </main>
 </div>
+<?php require __DIR__ . '/../../src/includes/admin_booking_drawer.php'; ?>
 <script src="../assets/js/admin-calendar.js" type="module"></script>
 </body>
 </html>

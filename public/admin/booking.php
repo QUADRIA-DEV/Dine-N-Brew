@@ -38,18 +38,18 @@ $activePage = 'bookings';
 
 require __DIR__ . '/../../src/includes/admin_header.php';
 ?>
-<div class="d-lg-flex align-items-lg-start">
+<div class="d-xl-flex align-items-xl-start">
     <?php require __DIR__ . '/../../src/includes/admin_navbar.php'; ?>
-    <main id="main" class="admin-main container-fluid px-3 px-md-4 px-xl-5 py-4 py-md-5">
+    <main id="main" class="admin-main container-fluid px-3 px-md-4 px-xxl-5 py-3 py-md-4">
         <header class="admin-page-heading">
             <a class="admin-text-link d-inline-block mb-2" href="bookings.php">Back to bookings</a>
             <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
-                <div class="d-flex align-items-center flex-wrap gap-2">
+                <div class="d-flex align-items-center flex-wrap gap-2" data-booking-detail-heading>
                     <h1 class="admin-title"><?= adminEscape($pageTitle) ?></h1>
                     <?php if ($booking) adminStatusBadge($booking['status']); ?>
                 </div>
                 <?php if (!$confirmation && $actions): ?>
-                    <div class="d-flex flex-wrap gap-2">
+                    <div class="d-flex flex-wrap gap-2" data-booking-detail-actions>
                         <?php foreach ($actions as $status => $label): ?>
                             <a class="btn <?= in_array($status, ['Confirmed', 'Completed'], true) ? 'admin-primary' : 'admin-danger' ?>" href="booking.php?<?= adminEscape(http_build_query(['id' => $id, 'action' => $status])) ?>"><?= adminEscape(adminActionLabel($status, $label)) ?></a>
                         <?php endforeach; ?>
@@ -61,7 +61,7 @@ require __DIR__ . '/../../src/includes/admin_header.php';
             <p class="alert <?= $feedback['success'] ? 'alert-success' : 'alert-danger' ?>" role="<?= $feedback['success'] ? 'status' : 'alert' ?>"><?= $feedback['success'] ? 'Booking status updated.' : adminEscape($feedback['message']) ?></p>
         <?php endif; ?>
         <?php if ($error !== ''): ?>
-            <p class="alert alert-danger" role="alert"><?= adminEscape($error) ?></p>
+            <p class="alert alert-danger" role="alert" data-booking-detail-error><?= adminEscape($error) ?></p>
         <?php else: ?>
             <?php if ($confirmation): ?>
                 <dialog open id="status-confirmation" class="admin-panel admin-confirm p-3 p-md-4" aria-labelledby="confirm-title" aria-describedby="confirm-description">
@@ -77,7 +77,7 @@ require __DIR__ . '/../../src/includes/admin_header.php';
                     </form>
                 </dialog>
             <?php endif; ?>
-            <div class="row g-3">
+            <div class="row g-3" data-booking-detail-sections>
                 <section class="col-12 col-md-6" aria-labelledby="booking-info">
                     <div class="admin-panel h-100 p-3 p-md-4">
                         <h2 id="booking-info" class="admin-subtitle mb-3">Booking information</h2>

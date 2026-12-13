@@ -85,7 +85,7 @@ require __DIR__ . '/../src/includes/navbar.php';
                 <?php endforeach; ?>
             </div>
         <?php endif; ?>
-        <p class="package-confirmation-note">Booking requests are subject to our team’s review and confirmation. See service and payment terms below.</p>
+        <p class="package-confirmation-note">Booking requests are subject to our team’s review and confirmation. See the service information and booking confirmation process below.</p>
     </section>
     <section class="cafe-promos page-gutter" id="cafe-promos" aria-labelledby="cafe-promos-title">
         <div class="row g-4 g-lg-5 align-items-center">
@@ -131,26 +131,14 @@ require __DIR__ . '/../src/includes/navbar.php';
             <div class="col-12 col-lg-8">
                 <details class="policy-details" open>
                     <summary>
-                        <span><strong>Payment terms</strong><small>Deposit, remaining balance, and payment methods</small></span>
+                        <span><strong>Booking Confirmation</strong><small>Contract and confirmation process</small></span>
                         <span class="policy-toggle" aria-hidden="true"></span>
                     </summary>
                     <ul>
-                        <li>A 50% down payment of the total estimated cost is required upon completion and submission of the order form.</li>
-                        <li>The remaining balance must be paid upon arrival at the venue and before the start of service.</li>
-                        <li>Accepted payment methods: Cash, GCash, or bank transfer.</li>
-                        <li>Payment details will be provided upon request.</li>
-                        <li>A receipt for the down payment will be issued upon receipt of payment.</li>
-                        <li>The final invoice will be provided after service completion.</li>
-                    </ul>
-                </details>
-                <details class="policy-details">
-                    <summary>
-                        <span><strong>Cancellation and rescheduling</strong><small>Notice period and down payment policy</small></span>
-                        <span class="policy-toggle" aria-hidden="true"></span>
-                    </summary>
-                    <ul>
-                        <li>Cancellation or rescheduling requests must be submitted at least 48 hours before the event date to avoid penalties.</li>
-                        <li>For cancellations made less than 48 hours before the event, the down payment will be forfeited due to the exclusive reservation of the setup and lost schedule opportunity.</li>
+                        <li>All booking requests are subject to review and confirmation by our team.</li>
+                        <li>Once confirmed, a contract will be sent to your provided email address.</li>
+                        <li>The contract will contain the payment details, cancellation policy, and other terms and conditions.</li>
+                        <li>Customers are expected to review and sign the contract to proceed with their booking.</li>
                     </ul>
                 </details>
             </div>

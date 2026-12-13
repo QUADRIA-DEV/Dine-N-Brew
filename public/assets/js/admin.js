@@ -1,4 +1,7 @@
 (() => {
+    document.querySelector('.admin-sidebar-panel')?.classList.add('pt-xl-3');
+    document.querySelector('.admin-main')?.classList.add('flex-xl-fill');
+
     const loginForm = document.querySelector('[data-admin-login]');
     if (loginForm) enhanceLogin(loginForm);
 

@@ -37,9 +37,9 @@ function adminBookingRowActions(array $booking): void
     <div class="admin-row-actions">
         <a class="btn btn-sm admin-secondary" href="booking.php?id=<?= $id ?>" aria-label="View details for booking #<?= $id ?>" data-calendar-booking-link>View details</a>
         <?php if ($booking['status'] === 'Pending'): ?>
-            <div class="d-flex flex-wrap gap-2">
-                <a class="admin-text-link" href="booking.php?id=<?= $id ?>&amp;action=Confirmed" aria-label="Approve booking #<?= $id ?>">Approve</a>
-                <a class="admin-text-link admin-text-danger" href="booking.php?id=<?= $id ?>&amp;action=Rejected" aria-label="Decline booking #<?= $id ?>">Decline</a>
+            <div class="d-flex flex-wrap gap-1">
+                <a class="admin-row-action" href="booking.php?id=<?= $id ?>&amp;action=Confirmed" aria-label="Approve booking #<?= $id ?>">Approve</a>
+                <a class="admin-row-action admin-text-danger" href="booking.php?id=<?= $id ?>&amp;action=Rejected" aria-label="Decline booking #<?= $id ?>">Decline</a>
             </div>
         <?php endif; ?>
     </div>

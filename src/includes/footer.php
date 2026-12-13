@@ -31,13 +31,11 @@
     <div class="footer-credits">
         <div class="d-flex flex-wrap align-items-center gap-2 gap-sm-3">
             <p>&copy; <?= date('Y') ?> Dine N’ Brew. All rights reserved.</p>
-            <p>
-                Developed by
-                <span class="footer-developer-team">
-                    <img src="assets/img/home/quadria-logo-footer.png" width="28" height="28" alt="" loading="lazy">
-                    <strong>QUADRIA DEV</strong>
+            <a class="footer-developer-team" href="mailto:hello.quadria@gmail.com" aria-label="Email Quadria Dev, website developer">
+                <span class="footer-developer-logo">
+                    <img src="assets/img/home/quadria-full-logo.png" width="6250" height="6250" alt="Quadria Dev" loading="lazy">
                 </span>
-            </p>
+            </a>
         </div>
         <a href="#top">Back to top <?= homepageIcon('arrow-up') ?></a>
     </div>
