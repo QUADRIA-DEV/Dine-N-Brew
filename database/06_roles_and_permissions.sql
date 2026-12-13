@@ -161,9 +161,8 @@ ON public.admins
 FROM dnb_public, dnb_admin;
 
 
-REVOKE ALL PRIVILEGES
-ON public.audit_logs
-FROM dnb_public, dnb_admin;
+REVOKE ALL PRIVILEGES ON public.audit_logs FROM dnb_public, dnb_admin;
+GRANT SELECT ON public.audit_logs TO dnb_admin;
 
 
 ALTER DEFAULT PRIVILEGES

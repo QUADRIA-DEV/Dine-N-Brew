@@ -10,7 +10,7 @@ $catalog = json_decode(file_get_contents(__DIR__ . '/../database/party-packages.
 $db->beginTransaction();
 try {
     $find = $db->prepare('SELECT id FROM packages WHERE name = ?');
-    $update = $db->prepare('UPDATE packages SET description = ?, booking_purpose = ?, details_json = ?, is_active = 1, is_bookable = 1 WHERE id = ?');
+    $update = $db->prepare('UPDATE packages SET description = ?, booking_purpose = ?, details_json = ?, is_active = TRUE, is_bookable = TRUE WHERE id = ?');
     $insert = $db->prepare('INSERT INTO packages (name, description, booking_purpose, details_json, is_active, is_bookable) VALUES (?, ?, ?, ?, 1, 1)');
     foreach ($catalog as $package) {
         $find->execute([$package['name']]);

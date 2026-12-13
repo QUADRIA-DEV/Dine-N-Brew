@@ -43,4 +43,9 @@ try {
     $message = 'Could not save the status change. Please try again.';
 }
 $_SESSION['booking_feedback'] = ['id' => $id, 'success' => $success, 'message' => $message];
+if (($_POST['return_to'] ?? '') === 'bookings') {
+    $_SESSION['booking_list_feedback'] = ['success' => $success, 'message' => $message];
+    header('Location: ../admin/bookings.php', true, 303);
+    exit;
+}
 header('Location: ../admin/booking.php?id=' . $id, true, 303);

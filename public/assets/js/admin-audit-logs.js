@@ -62,6 +62,12 @@ export async function loadAuditLogs(readLogs) {
     }
 }
 
+loadAuditLogs(async () => {
+    const response = await fetch('../api/get_audit_logs.php', { cache: 'no-store' });
+    if (!response.ok) throw new Error('Could not read audit logs.');
+    return response.json();
+});
+
 filters.addEventListener('submit', event => {
     event.preventDefault();
     if (!fields.disabled) renderResults();

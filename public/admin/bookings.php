@@ -4,6 +4,8 @@ require_once __DIR__ . '/../../src/admin_bookings.php';
 require_once __DIR__ . '/../../src/includes/admin_view.php';
 
 $administrator = requireAdministrator();
+$listFeedback = $_SESSION['booking_list_feedback'] ?? null;
+unset($_SESSION['booking_list_feedback']);
 $filters = adminBookingFilters([]);
 $result = null;
 $error = '';
@@ -111,6 +113,7 @@ require __DIR__ . '/../../src/includes/admin_header.php';
             <a class="btn admin-secondary" href="archived-bookings.php">Archived bookings</a>
         </div>
     </header>
+    <?php if ($listFeedback): ?><p class="alert <?= $listFeedback['success'] ? 'alert-success' : 'alert-danger' ?>" role="<?= $listFeedback['success'] ? 'status' : 'alert' ?>"><?= adminEscape($listFeedback['message']) ?></p><?php endif; ?>
     <form class="admin-panel admin-filter-panel admin-workspace-filters mb-3" action="bookings.php" method="get" aria-labelledby="booking-filters-title">
         <h2 id="booking-filters-title" class="visually-hidden">Filter bookings</h2>
         <div class="row g-2 g-lg-3 align-items-end">

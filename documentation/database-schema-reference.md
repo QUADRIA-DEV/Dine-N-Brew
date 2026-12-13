@@ -62,6 +62,14 @@ ALTER PROCEDURE public.sp_archive_booking(BIGINT, INTEGER) OWNER TO dnb_routine_
 ALTER PROCEDURE public.sp_restore_booking(BIGINT, INTEGER) OWNER TO dnb_routine_owner;
 ```
 
+For the existing Windows PostgreSQL database currently used by XAMPP, the required read/update prerequisites are the same. Run them once as the database owner, in this order: create the `feedback` table and `audit_logs.feedback_id` from the feedback block below, add the booking archive columns above, then grant the admin read access required by the Audit Logs screen:
+
+```sql
+GRANT SELECT ON public.audit_logs TO dnb_admin;
+```
+
+The current XAMPP database does not yet contain `feedback`, the booking archive columns, or the feedback audit foreign key. Applying only the PHP files cannot make those schema-dependent pages queryable; the commands above preserve existing rows and do not reset the database.
+
 ```sql
 BEGIN;
 CREATE TABLE public.feedback (

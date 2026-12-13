@@ -29,6 +29,7 @@ $actions = ($booking && !$booking['is_archived']) ? (BOOKING_STATUS_ACTIONS[$boo
 $archiveAction = is_array($booking) ? (($booking['is_archived'] ? 'restore' : 'archive')) : '';
 $destructiveAction = is_array($booking) && $booking['is_archived'] && $booking['status'] === 'Rejected' ? 'delete' : '';
 $target = $_GET['action'] ?? '';
+$returnToList = ($_GET['return'] ?? '') === 'bookings';
 $confirmation = is_string($target) ? ($actions[$target] ?? null) : null;
 $archiveConfirmation = is_string($target) && in_array($target, array_filter([$archiveAction, $destructiveAction]), true) ? $target : '';
 if ($booking !== null && $target !== '' && $confirmation === null && $archiveConfirmation === '') {
@@ -54,7 +55,7 @@ require __DIR__ . '/../../src/includes/admin_header.php';
                 <?php if (!$confirmation && !$archiveConfirmation && ($actions || $archiveAction)): ?>
                     <div class="d-flex flex-wrap gap-2" data-booking-detail-actions>
                         <?php foreach ($actions as $status => $label): ?>
-                            <a class="btn <?= in_array($status, ['Confirmed', 'Completed'], true) ? 'admin-primary' : 'admin-danger' ?>" href="booking.php?<?= adminEscape(http_build_query(['id' => $id, 'action' => $status])) ?>"><?= adminEscape(adminActionLabel($status, $label)) ?></a>
+                            <a class="btn <?= in_array($status, ['Confirmed', 'Completed'], true) ? 'admin-primary' : 'admin-danger' ?>" href="booking.php?<?= adminEscape(http_build_query(['id' => $id, 'action' => $status, 'return' => $returnToList ? 'bookings' : null])) ?>"><?= adminEscape(adminActionLabel($status, $label)) ?></a>
                         <?php endforeach; ?>
                         <?php if ($booking['status'] === 'Pending' && !$booking['is_archived']): ?><a class="btn admin-secondary" href="edit-booking.php?id=<?= $id ?>">Edit</a><?php endif; ?>
                         <a class="btn <?= $archiveAction === 'archive' ? 'admin-danger' : 'admin-primary' ?>" href="booking.php?id=<?= $id ?>&amp;action=<?= $archiveAction ?>"><?= $archiveAction === 'archive' ? 'Archive booking' : 'Restore booking' ?></a>
@@ -78,6 +79,7 @@ require __DIR__ . '/../../src/includes/admin_header.php';
                         <input type="hidden" name="id" value="<?= $id ?>">
                         <input type="hidden" name="expected_status" value="<?= adminEscape($booking['status']) ?>">
                         <input type="hidden" name="target_status" value="<?= adminEscape($target) ?>">
+                        <?php if ($returnToList): ?><input type="hidden" name="return_to" value="bookings"><?php endif; ?>
                         <button class="btn <?= in_array($target, ['Confirmed', 'Completed'], true) ? 'admin-primary' : 'admin-danger' ?>" type="submit"><?= adminEscape(adminActionLabel($target, $confirmation)) ?></button>
                         <a class="btn admin-secondary" href="booking.php?id=<?= $id ?>" data-admin-cancel autofocus>Keep current status</a>
                     </form>

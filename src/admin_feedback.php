@@ -10,8 +10,8 @@ const FEEDBACK_TYPES = [
 function findAdminFeedback(PDO $db, bool $archived, string $type = ''): array
 {
     $sql = 'SELECT f.feedback_id, f.customer_name, f.feedback_type, f.rating, f.message, f.submitted_at, f.archived_at, p.name AS package_name
-        FROM feedback f LEFT JOIN packages p ON p.id = f.package_id WHERE f.is_archived = ?';
-    $values = [$archived];
+        FROM feedback f LEFT JOIN packages p ON p.id = f.package_id WHERE f.is_archived = ' . ($archived ? 'TRUE' : 'FALSE');
+    $values = [];
     if ($type !== '') { $sql .= ' AND f.feedback_type = ?'; $values[] = $type; }
     $query = $db->prepare($sql . ' ORDER BY f.submitted_at DESC, f.feedback_id DESC');
     $query->execute($values);
@@ -21,7 +21,7 @@ function findAdminFeedback(PDO $db, bool $archived, string $type = ''): array
 function findAdminFeedbackById(PDO $db, int $id): ?array
 {
     $query = $db->prepare('SELECT f.feedback_id, f.customer_name, f.customer_email, f.feedback_type, f.rating, f.message, f.booking_id, f.package_id,
-        p.name AS package_name, f.submitted_at, CASE WHEN f.is_archived THEN 1 ELSE 0 END AS is_archived, f.archived_at, a.full_name AS archived_by_name
+        p.name AS package_name, f.submitted_at, CASE WHEN f.is_archived THEN 1 ELSE 0 END AS is_archived, f.archived_at, a.username AS archived_by_name
         FROM feedback f LEFT JOIN admins a ON a.admin_id = f.archived_by LEFT JOIN packages p ON p.id = f.package_id WHERE f.feedback_id = ?');
     $query->execute([$id]);
     return $query->fetch() ?: null;
