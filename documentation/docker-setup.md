@@ -1,0 +1,39 @@
+# Docker setup
+
+Use Docker Desktop with Docker Compose enabled. These steps create a new local PostgreSQL volume; they do not use the Windows PostgreSQL database.
+
+1. Clone the repository and open PowerShell in the project folder.
+2. Create a private local environment file:
+
+   ```powershell
+   Copy-Item .env.docker.example .env.docker
+   ```
+
+3. Open `.env.docker` and replace every placeholder password. Keep this file private; it is ignored by Git.
+4. Start the application:
+
+   ```powershell
+   docker compose --env-file .env.docker up --build -d
+   ```
+
+5. Open [http://localhost:8090/public/](http://localhost:8090/public/) in a browser. The administrator login is [http://localhost:8090/public/admin/login.php](http://localhost:8090/public/admin/login.php), using `ADMIN_SEED_USERNAME` and `ADMIN_SEED_PASSWORD` from your local `.env.docker`.
+
+The first startup initializes a fresh `postgres_data` volume. It creates the administrators, packages, bookings, feedback, and audit-log tables; booking/feedback procedures; booking triggers; least-privilege roles; and the seeded administrator account. The three party packages are seeded as active and bookable.
+
+For routine stops and starts, use:
+
+```powershell
+docker compose --env-file .env.docker stop
+docker compose --env-file .env.docker start
+```
+
+Do not use `docker compose down -v` unless everyone agrees to permanently remove that laptop's local Docker database.
+
+## Quick checks
+
+```powershell
+docker compose --env-file .env.docker ps
+docker compose --env-file .env.docker logs db --tail 50
+```
+
+`db` should be healthy and the database log should include `Dine-N-Brew database initialization completed.` On later starts, initialization scripts do not run again because PostgreSQL retains the named volume.

@@ -32,6 +32,10 @@ PHP renders HTML and handles form submissions. The frontend uses locally hosted 
 
 Use PHP 8.0 or later with PDO, `pdo_sqlite`, and session support. The CLI and web process need write access to `storage/` when using the default database. Use a terminal for the administrator password prompt and a browser for local review. The application serves its dependencies directly from the repository and requires no frontend build.
 
+## Docker installation
+
+For the shared PHP, PostgreSQL 17, and Docker Compose setup, follow [the Docker setup guide](documentation/docker-setup.md). It uses the Git-ignored `.env.docker` file created from `.env.docker.example` and initializes a separate local Docker database.
+
 ### Environment configuration
 
 Start in the project root. With `DB_DSN` unset, PHP opens `storage/dine-n-brew.sqlite`. PHP reads the following variables from its process environment. The repository provides an example file for reference. [`.env.example`](.env.example) · [Connection configuration](config/database.php)

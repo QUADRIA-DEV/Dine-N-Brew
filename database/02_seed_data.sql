@@ -31,7 +31,7 @@ VALUES (
     ),
     15000.00,
     TRUE,
-    FALSE
+    TRUE
 )
 ON CONFLICT (name) DO UPDATE SET
     description = EXCLUDED.description,
@@ -69,7 +69,7 @@ VALUES (
     ),
     12500.00,
     TRUE,
-    FALSE
+    TRUE
 )
 ON CONFLICT (name) DO UPDATE SET
     description = EXCLUDED.description,
@@ -108,7 +108,7 @@ VALUES (
     ),
     13500.00,
     TRUE,
-    FALSE
+    TRUE
 )
 ON CONFLICT (name) DO UPDATE SET
     description = EXCLUDED.description,
