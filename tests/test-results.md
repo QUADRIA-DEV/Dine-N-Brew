@@ -41,3 +41,18 @@ Confirmed production package data has since been supplied and imported by the Of
 Verified the three exact client quotations: A PHP 15,000 (50/50 preparation), B PHP 12,500 (70/30), C PHP 13,500 (60/40); all 100 cups, specified cup size, exact flavor inclusions, three service hours, and two baristas. Confirmed additional-hour rates, payment terms, and 48-hour cancellation policy are displayed as supplied.
 
 Catalog tests pass for an older schema, repeated imports, preserved package records/IDs, accurate data, and shared booking eligibility. Browser checks pass at 320, 390, 768, 1024, 1440, and 1920 pixels, including hero scroll, all expandable package sections, policies, all three booking redirects, exact package preselection, editable selection, working booking submission availability, shared navigation, loaded images, and no horizontal overflow or JavaScript errors. Existing backend booking regression tests also pass. Live database contains the three confirmed packages and no test bookings.
+
+
+## PostgreSQL setup
+
+Environment: pgAdmin Query Tool, `dine_n_brew`, connected as `postgres`. The main database was created manually. The run stopped after the permissions failure.
+
+| ID | Status | Actual result / evidence |
+| --- | --- | --- |
+| DB-01 | Code review finding | `00_create_database.sql` specifies `dine_n_brew_db`. `run_all.sql` expects `dine_n_brew`. The exact `00` to `run_all` path was not executed in this run. |
+| DB-02 | Passed | The tester reported that scripts `01` through `05` completed. |
+| DB-03 | Not run | The verification script was outside the run, which stopped at `06`. |
+| DB-04 | Failed | pgAdmin reported `ERROR: role "dnb_app" does not exist` (`SQLSTATE 42704`) in `06_roles_and_permissions.sql`. Evidence: tester screenshot. |
+| DB-05–DB-14 | Not run | Permissions, procedures, app sign-in, benchmark, and recovery still need testing against the original setup. |
+
+See [bug-reports.md](bug-reports.md) for the PostgreSQL findings and [test-cases.md](test-cases.md) for the full test suite.
