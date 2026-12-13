@@ -50,6 +50,13 @@
             </div>
             <div class="admin-nav-group" role="group" aria-labelledby="admin-nav-activity">
                 <p class="admin-nav-label" id="admin-nav-activity">Activity</p>
+                <a href="feedback.php"<?= $activePage === 'feedback' ? ' aria-current="page"' : '' ?>>
+                    <svg class="admin-nav-icon" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 11.5a8.4 8.4 0 0 1-9 8.5 9.7 9.7 0 0 1-4.5-1.2L3 20l1.3-3.8A8.5 8.5 0 1 1 21 11.5Z"/>
+                        <path d="M8 12h.01M12 12h.01M16 12h.01"/>
+                    </svg>
+                    Feedback Management
+                </a>
                 <a href="audit-logs.php"<?= $activePage === 'audit-logs' ? ' aria-current="page"' : '' ?>>
                     <svg class="admin-nav-icon" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
                         <rect x="5" y="3" width="14" height="18" rx="2"/>

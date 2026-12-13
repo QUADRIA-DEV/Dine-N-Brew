@@ -66,7 +66,7 @@ TO dnb_public, dnb_admin;
 
 GRANT USAGE ON SCHEMA public TO dnb_routine_owner;
 
-GRANT SELECT ON public.admins, public.packages
+GRANT SELECT ON public.admins, public.packages, public.feedback
 TO dnb_routine_owner;
 
 GRANT SELECT, INSERT, UPDATE, DELETE
@@ -91,7 +91,7 @@ FROM dnb_public, dnb_admin;
 
 
 REVOKE INSERT, UPDATE, DELETE, TRUNCATE
-ON admins, packages, bookings, audit_logs
+ON admins, packages, bookings, audit_logs, feedback
 FROM dnb_public, dnb_admin;
 
 
@@ -132,7 +132,7 @@ TO dnb_public;
 
 
 GRANT SELECT
-ON public.packages, public.bookings
+ON public.packages, public.bookings, public.feedback
 TO dnb_admin;
 
 
@@ -205,6 +205,9 @@ GRANT EXECUTE
 ON PROCEDURE public.sp_update_booking(
     BIGINT,
     INTEGER,
+    VARCHAR,
+    VARCHAR,
+    VARCHAR,
     INTEGER,
     VARCHAR,
     DATE,
@@ -216,10 +219,23 @@ ON PROCEDURE public.sp_update_booking(
 )
 TO dnb_admin;
 
+GRANT EXECUTE ON PROCEDURE public.sp_archive_booking(BIGINT, INTEGER) TO dnb_admin;
+GRANT EXECUTE ON PROCEDURE public.sp_restore_booking(BIGINT, INTEGER) TO dnb_admin;
+
 GRANT EXECUTE
 ON PROCEDURE public.sp_delete_booking(
     BIGINT,
     INTEGER
 )
 TO dnb_admin;
+
+GRANT EXECUTE
+ON PROCEDURE public.sp_archive_feedback(BIGINT, INTEGER)
+TO dnb_admin;
+
+-- sp_submit_feedback is deliberately not granted to dnb_public until a public
+-- feedback interface has its own authentication and abuse controls.
+REVOKE EXECUTE
+ON PROCEDURE public.sp_submit_feedback(VARCHAR, VARCHAR, VARCHAR, SMALLINT, TEXT, BIGINT, INTEGER, BIGINT)
+FROM dnb_public, dnb_admin;
 COMMIT;

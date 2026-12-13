@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/bookings.php';
+require_once __DIR__ . '/validation.php';
 
 const BOOKING_STATUSES = ['Pending', 'Confirmed', 'Rejected', 'Cancelled', 'Completed'];
 const BOOKING_STATUS_ACTIONS = [
@@ -47,7 +48,7 @@ function adminBookingFilters(array $input): array
 
 function findAdminBookings(PDO $db, array $filters, int $page): array
 {
-    $conditions = [];
+    $conditions = ['b.is_archived = FALSE'];
     $values = [];
     if ($filters['status'] === 'Rejected') {
         $conditions[] = "b.status IN ('Rejected', 'Declined')";
@@ -91,7 +92,7 @@ function findAdminBookings(PDO $db, array $filters, int $page): array
     $page = min(max(1, $page), $pages);
     $offset = ($page - 1) * $perPage;
 
-    $query = $db->prepare('SELECT b.id, b.full_name, b.contact_number, b.preferred_date, b.preferred_time, b.guest_count,
+    $query = $db->prepare('SELECT b.id, b.booking_reference, b.full_name, b.contact_number, b.preferred_date, b.preferred_time, b.guest_count,
         b.booking_purpose, b.status, b.created_at, p.name AS package_name
         FROM bookings b JOIN packages p ON p.id = b.package_id' . $where . ' ORDER BY b.created_at DESC, b.id DESC LIMIT ? OFFSET ?');
     $values = [...$values, $perPage, $offset];
@@ -104,12 +105,42 @@ function findAdminBookings(PDO $db, array $filters, int $page): array
 
 function findAdminBooking(PDO $db, int $id): ?array
 {
-    $query = $db->prepare('SELECT b.id, b.full_name, b.contact_number, b.email, b.booking_purpose, b.preferred_date, b.preferred_time,
-        b.guest_count, b.special_requests, b.status, b.created_at, p.name AS package_name, p.description AS package_description,
-        p.details_json AS package_details FROM bookings b JOIN packages p ON p.id = b.package_id WHERE b.id = ?');
+    $query = $db->prepare('SELECT b.id, b.package_id, b.full_name, b.contact_number, b.email, b.booking_purpose, b.preferred_date, b.preferred_time,
+        b.event_end_time, b.event_location, b.guest_count, b.special_requests, b.status, b.created_at, b.booking_reference,
+        CASE WHEN b.is_archived THEN 1 ELSE 0 END AS is_archived, b.archived_at, a.full_name AS archived_by_name, p.name AS package_name, p.description AS package_description,
+        p.details_json AS package_details FROM bookings b JOIN packages p ON p.id = b.package_id
+        LEFT JOIN admins a ON a.admin_id = b.archived_by WHERE b.id = ?');
     $query->execute([$id]);
     return $query->fetch() ?: null;
 }
+
+function findArchivedBookings(PDO $db): array
+{
+    return $db->query('SELECT b.id, b.booking_reference, b.full_name, b.contact_number, b.preferred_date, b.preferred_time,
+        b.guest_count, b.status, b.created_at, b.archived_at, p.name AS package_name
+        FROM bookings b JOIN packages p ON p.id = b.package_id WHERE b.is_archived = TRUE ORDER BY b.archived_at DESC, b.id DESC')->fetchAll();
+}
+
+function adminEditableBookingValues(array $input): array
+{
+    [$values, $errors] = validateBooking($input);
+    $values['event_end_time'] = isset($input['event_end_time']) && is_scalar($input['event_end_time']) ? trim((string) $input['event_end_time']) : '';
+    $values['event_location'] = isset($input['event_location']) && is_scalar($input['event_location']) ? trim((string) $input['event_location']) : '';
+    if ($values['event_end_time'] !== '' && !preg_match('/^(?:[01]\d|2[0-3]):[0-5]\d$/', $values['event_end_time'])) $errors['event_end_time'] = 'Choose a valid end time.';
+    if ($values['event_end_time'] !== '' && $values['preferred_time'] !== '' && $values['event_end_time'] <= $values['preferred_time']) $errors['event_end_time'] = 'End time must be after the start time.';
+    if (strlen($values['event_location']) > 255) $errors['event_location'] = 'Keep the location within 255 characters.';
+    return [$values, $errors];
+}
+
+function updateAdminBooking(PDO $db, int $id, int $adminId, array $values): void
+{
+    $statement = $db->prepare('CALL public.sp_update_booking(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
+    $statement->execute([$id, $adminId, $values['full_name'], $values['contact_number'], $values['email'], (int) $values['package_id'], $values['booking_purpose'], $values['preferred_date'], $values['preferred_time'], $values['event_end_time'] ?: null, $values['event_location'] ?: null, (int) $values['guest_count'], $values['special_requests']]);
+}
+
+function archiveAdminBooking(PDO $db, int $id, int $adminId): void { $db->prepare('CALL public.sp_archive_booking(?, ?)')->execute([$id, $adminId]); }
+function restoreAdminBooking(PDO $db, int $id, int $adminId): void { $db->prepare('CALL public.sp_restore_booking(?, ?)')->execute([$id, $adminId]); }
+function deleteAdminBooking(PDO $db, int $id, int $adminId): void { $db->prepare('CALL public.sp_delete_booking(?, ?)')->execute([$id, $adminId]); }
 
 function changeBookingStatus(PDO $db, int $id, string $expected, string $target, int $adminId): bool
 {

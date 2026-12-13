@@ -16,6 +16,12 @@
         confirmation.showModal();
     }
 
+    const archiveConfirmation = document.querySelector('#feedback-archive-confirmation');
+    if (typeof archiveConfirmation?.showModal === 'function') {
+        archiveConfirmation.close();
+        archiveConfirmation.showModal();
+    }
+
     function enhanceLogin(form) {
         const username = form.querySelector('#username');
         const password = form.querySelector('#password');

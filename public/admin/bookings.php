@@ -106,8 +106,10 @@ require __DIR__ . '/../../src/includes/admin_header.php';
     </section>
     <div data-admin-bookings-list>
     <header class="admin-page-heading">
-        <h1 class="admin-title">Booking Management</h1>
-        <p class="admin-page-description">Review booking requests and manage their status.</p>
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+            <div><h1 class="admin-title mb-1">Booking Management</h1><p class="admin-page-description mb-0">Review booking requests and manage their status.</p></div>
+            <a class="btn admin-secondary" href="archived-bookings.php">Archived bookings</a>
+        </div>
     </header>
     <form class="admin-panel admin-filter-panel admin-workspace-filters mb-3" action="bookings.php" method="get" aria-labelledby="booking-filters-title">
         <h2 id="booking-filters-title" class="visually-hidden">Filter bookings</h2>
@@ -180,7 +182,7 @@ require __DIR__ . '/../../src/includes/admin_header.php';
                 <tbody>
                     <?php foreach ($result['rows'] as $booking): ?>
                         <tr data-calendar-booking data-calendar-status="<?= adminEscape($booking['status']) ?>" data-calendar-date="<?= adminEscape($booking['preferred_date']) ?>">
-                            <th scope="row" class="admin-reference">#<?= (int) $booking['id'] ?></th>
+                            <th scope="row" class="admin-reference"><?= adminEscape($booking['booking_reference']) ?></th>
                             <td>
                                 <strong data-calendar-name><?= adminEscape($booking['full_name']) ?></strong><br>
                                 <span class="admin-muted"><?= adminEscape($booking['contact_number']) ?></span>

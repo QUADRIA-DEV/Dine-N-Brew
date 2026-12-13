@@ -40,6 +40,7 @@ function adminBookingRowActions(array $booking): void
             <div class="d-flex flex-wrap gap-1">
                 <a class="admin-row-action" href="booking.php?id=<?= $id ?>&amp;action=Confirmed" aria-label="Approve booking #<?= $id ?>">Approve</a>
                 <a class="admin-row-action admin-text-danger" href="booking.php?id=<?= $id ?>&amp;action=Rejected" aria-label="Decline booking #<?= $id ?>">Decline</a>
+            <a class="admin-text-link" href="edit-booking.php?id=<?= $id ?>">Edit booking</a>
             </div>
         <?php endif; ?>
     </div>

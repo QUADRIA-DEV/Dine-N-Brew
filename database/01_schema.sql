@@ -58,6 +58,9 @@ CREATE TABLE bookings (
     booking_reference VARCHAR(50) NOT NULL,
     record_source VARCHAR(10) NOT NULL DEFAULT 'actual',
     handled_by INTEGER,
+    is_archived BOOLEAN NOT NULL DEFAULT FALSE,
+    archived_at TIMESTAMPTZ,
+    archived_by INTEGER,
     updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT pk_bookings PRIMARY KEY (id),
@@ -65,6 +68,8 @@ CREATE TABLE bookings (
         FOREIGN KEY (package_id) REFERENCES packages(id) ON DELETE RESTRICT,
     CONSTRAINT fk_bookings_admin
         FOREIGN KEY (handled_by) REFERENCES admins(admin_id) ON DELETE SET NULL,
+    CONSTRAINT fk_bookings_archived_by
+        FOREIGN KEY (archived_by) REFERENCES admins(admin_id) ON DELETE SET NULL,
     CONSTRAINT uq_bookings_reference UNIQUE (booking_reference),
     CONSTRAINT uq_bookings_submission_key UNIQUE (submission_key),
     CONSTRAINT chk_bookings_full_name CHECK (LENGTH(BTRIM(full_name)) >= 2),
@@ -80,7 +85,11 @@ CREATE TABLE bookings (
     CONSTRAINT chk_bookings_record_source
         CHECK (record_source IN ('actual', 'generated')),
     CONSTRAINT chk_bookings_event_location
-        CHECK (event_location IS NULL OR LENGTH(BTRIM(event_location)) > 0)
+        CHECK (event_location IS NULL OR LENGTH(BTRIM(event_location)) > 0),
+    CONSTRAINT chk_bookings_archive_state CHECK (
+        (is_archived = FALSE AND archived_at IS NULL AND archived_by IS NULL)
+        OR (is_archived = TRUE AND archived_at IS NOT NULL AND archived_by IS NOT NULL)
+    )
 );
 
 CREATE OR REPLACE FUNCTION fn_generate_booking_reference()
@@ -98,9 +107,50 @@ BEFORE INSERT ON bookings
 FOR EACH ROW
 EXECUTE FUNCTION fn_generate_booking_reference();
 
+CREATE TABLE feedback (
+    feedback_id BIGINT GENERATED ALWAYS AS IDENTITY,
+    customer_name VARCHAR(160) NOT NULL,
+    customer_email VARCHAR(254),
+    feedback_type VARCHAR(32) NOT NULL,
+    rating SMALLINT NOT NULL,
+    message TEXT NOT NULL,
+    booking_id BIGINT,
+    package_id INTEGER,
+    submitted_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    is_archived BOOLEAN NOT NULL DEFAULT FALSE,
+    archived_at TIMESTAMPTZ,
+    archived_by INTEGER,
+
+    CONSTRAINT pk_feedback PRIMARY KEY (feedback_id),
+    CONSTRAINT fk_feedback_booking
+        FOREIGN KEY (booking_id) REFERENCES bookings(id) ON DELETE SET NULL,
+    CONSTRAINT fk_feedback_package
+        FOREIGN KEY (package_id) REFERENCES packages(id) ON DELETE RESTRICT,
+    CONSTRAINT fk_feedback_archived_by
+        FOREIGN KEY (archived_by) REFERENCES admins(admin_id) ON DELETE SET NULL,
+    CONSTRAINT chk_feedback_customer_name CHECK (LENGTH(BTRIM(customer_name)) BETWEEN 2 AND 160),
+    CONSTRAINT chk_feedback_customer_email CHECK (
+        customer_email IS NULL OR LENGTH(BTRIM(customer_email)) BETWEEN 3 AND 254
+    ),
+    CONSTRAINT chk_feedback_type CHECK (
+        feedback_type IN ('user_experience', 'party_package_experience')
+    ),
+    CONSTRAINT chk_feedback_package_type CHECK (
+        (feedback_type = 'user_experience' AND package_id IS NULL)
+        OR (feedback_type = 'party_package_experience' AND package_id IS NOT NULL)
+    ),
+    CONSTRAINT chk_feedback_rating CHECK (rating BETWEEN 1 AND 5),
+    CONSTRAINT chk_feedback_message CHECK (LENGTH(BTRIM(message)) BETWEEN 1 AND 3000),
+    CONSTRAINT chk_feedback_archive_state CHECK (
+        (is_archived = FALSE AND archived_at IS NULL AND archived_by IS NULL)
+        OR (is_archived = TRUE AND archived_at IS NOT NULL AND archived_by IS NOT NULL)
+    )
+);
+
 CREATE TABLE audit_logs (
     audit_id BIGINT GENERATED ALWAYS AS IDENTITY,
     booking_id BIGINT,
+    feedback_id BIGINT,
     booking_reference VARCHAR(50) NOT NULL,
     admin_id INTEGER,
     actor_type VARCHAR(20) NOT NULL,
@@ -112,6 +162,8 @@ CREATE TABLE audit_logs (
     CONSTRAINT pk_audit_logs PRIMARY KEY (audit_id),
     CONSTRAINT fk_audit_logs_booking
         FOREIGN KEY (booking_id) REFERENCES bookings(id) ON DELETE SET NULL,
+    CONSTRAINT fk_audit_logs_feedback
+        FOREIGN KEY (feedback_id) REFERENCES feedback(feedback_id) ON DELETE SET NULL,
     CONSTRAINT fk_audit_logs_admin
         FOREIGN KEY (admin_id) REFERENCES admins(admin_id) ON DELETE SET NULL,
     CONSTRAINT chk_audit_logs_reference

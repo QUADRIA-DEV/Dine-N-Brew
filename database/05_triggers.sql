@@ -99,7 +99,9 @@ BEGIN
                 'status', NEW.status,
                 'package_id', NEW.package_id,
                 'preferred_date', NEW.preferred_date,
-                'preferred_time', NEW.preferred_time
+                'preferred_time', NEW.preferred_time,
+                'is_archived', NEW.is_archived,
+                'archived_at', NEW.archived_at
             )
         );
 
@@ -133,13 +135,17 @@ BEGIN
                 'status', OLD.status,
                 'package_id', OLD.package_id,
                 'preferred_date', OLD.preferred_date,
-                'preferred_time', OLD.preferred_time
+                'preferred_time', OLD.preferred_time,
+                'is_archived', OLD.is_archived,
+                'archived_at', OLD.archived_at
             ),
             jsonb_build_object(
                 'status', NEW.status,
                 'package_id', NEW.package_id,
                 'preferred_date', NEW.preferred_date,
-                'preferred_time', NEW.preferred_time
+                'preferred_time', NEW.preferred_time,
+                'is_archived', NEW.is_archived,
+                'archived_at', NEW.archived_at
             )
         );
 
@@ -173,7 +179,9 @@ BEGIN
                 'status', OLD.status,
                 'package_id', OLD.package_id,
                 'preferred_date', OLD.preferred_date,
-                'preferred_time', OLD.preferred_time
+                'preferred_time', OLD.preferred_time,
+                'is_archived', OLD.is_archived,
+                'archived_at', OLD.archived_at
             ),
             NULL
         );

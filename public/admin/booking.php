@@ -25,10 +25,13 @@ if (($feedback['id'] ?? null) === $id) {
 } else {
     $feedback = null;
 }
-$actions = BOOKING_STATUS_ACTIONS[$booking['status'] ?? ''] ?? [];
+$actions = ($booking && !$booking['is_archived']) ? (BOOKING_STATUS_ACTIONS[$booking['status'] ?? ''] ?? []) : [];
+$archiveAction = is_array($booking) ? (($booking['is_archived'] ? 'restore' : 'archive')) : '';
+$destructiveAction = is_array($booking) && $booking['is_archived'] && $booking['status'] === 'Rejected' ? 'delete' : '';
 $target = $_GET['action'] ?? '';
 $confirmation = is_string($target) ? ($actions[$target] ?? null) : null;
-if ($booking !== null && $target !== '' && $confirmation === null) {
+$archiveConfirmation = is_string($target) && in_array($target, array_filter([$archiveAction, $destructiveAction]), true) ? $target : '';
+if ($booking !== null && $target !== '' && $confirmation === null && $archiveConfirmation === '') {
     http_response_code(409);
     $feedback = ['success' => false, 'message' => 'That action is no longer available for this booking.'];
 }
@@ -48,17 +51,20 @@ require __DIR__ . '/../../src/includes/admin_header.php';
                     <h1 class="admin-title"><?= adminEscape($pageTitle) ?></h1>
                     <?php if ($booking) adminStatusBadge($booking['status']); ?>
                 </div>
-                <?php if (!$confirmation && $actions): ?>
+                <?php if (!$confirmation && !$archiveConfirmation && ($actions || $archiveAction)): ?>
                     <div class="d-flex flex-wrap gap-2" data-booking-detail-actions>
                         <?php foreach ($actions as $status => $label): ?>
                             <a class="btn <?= in_array($status, ['Confirmed', 'Completed'], true) ? 'admin-primary' : 'admin-danger' ?>" href="booking.php?<?= adminEscape(http_build_query(['id' => $id, 'action' => $status])) ?>"><?= adminEscape(adminActionLabel($status, $label)) ?></a>
                         <?php endforeach; ?>
+                        <?php if ($booking['status'] === 'Pending' && !$booking['is_archived']): ?><a class="btn admin-secondary" href="edit-booking.php?id=<?= $id ?>">Edit</a><?php endif; ?>
+                        <a class="btn <?= $archiveAction === 'archive' ? 'admin-danger' : 'admin-primary' ?>" href="booking.php?id=<?= $id ?>&amp;action=<?= $archiveAction ?>"><?= $archiveAction === 'archive' ? 'Archive booking' : 'Restore booking' ?></a>
+                        <?php if ($destructiveAction): ?><a class="btn admin-danger" href="booking.php?id=<?= $id ?>&amp;action=delete">Delete permanently</a><?php endif; ?>
                     </div>
                 <?php endif; ?>
             </div>
         </header>
         <?php if ($feedback): ?>
-            <p class="alert <?= $feedback['success'] ? 'alert-success' : 'alert-danger' ?>" role="<?= $feedback['success'] ? 'status' : 'alert' ?>"><?= $feedback['success'] ? 'Booking status updated.' : adminEscape($feedback['message']) ?></p>
+            <p class="alert <?= $feedback['success'] ? 'alert-success' : 'alert-danger' ?>" role="<?= $feedback['success'] ? 'status' : 'alert' ?>"><?= adminEscape($feedback['message']) ?></p>
         <?php endif; ?>
         <?php if ($error !== ''): ?>
             <p class="alert alert-danger" role="alert" data-booking-detail-error><?= adminEscape($error) ?></p>
@@ -77,6 +83,9 @@ require __DIR__ . '/../../src/includes/admin_header.php';
                     </form>
                 </dialog>
             <?php endif; ?>
+            <?php if ($archiveConfirmation): ?>
+                <dialog open id="status-confirmation" class="admin-panel admin-confirm p-3 p-md-4"><h2 class="admin-subtitle"><?= $archiveConfirmation === 'delete' ? 'Delete this booking permanently?' : ucfirst($archiveConfirmation) . ' this booking?' ?></h2><p><?= $archiveConfirmation === 'delete' ? 'This is irreversible. Only the booking record will be removed; audit history is retained.' : ($archiveConfirmation === 'archive' ? 'The booking will be removed from the active list but retained with its history.' : 'The booking will return to the active list with its original status.') ?></p><form action="../api/manage_booking_archive.php" method="post" class="d-flex flex-wrap gap-2"><input type="hidden" name="csrf_token" value="<?= adminEscape($_SESSION['admin_csrf']) ?>"><input type="hidden" name="id" value="<?= $id ?>"><input type="hidden" name="action" value="<?= adminEscape($archiveConfirmation) ?>"><button class="btn <?= $archiveConfirmation === 'restore' ? 'admin-primary' : 'admin-danger' ?>" type="submit"><?= $archiveConfirmation === 'delete' ? 'Delete permanently' : ucfirst($archiveConfirmation) ?></button><a class="btn admin-secondary" href="booking.php?id=<?= $id ?>">Cancel</a></form></dialog>
+            <?php endif; ?>
             <div class="row g-3" data-booking-detail-sections>
                 <section class="col-12 col-md-6" aria-labelledby="booking-info">
                     <div class="admin-panel h-100 p-3 p-md-4">
@@ -87,6 +96,7 @@ require __DIR__ . '/../../src/includes/admin_header.php';
                             <dt>Guests</dt><dd><?= number_format((int) $booking['guest_count']) ?></dd>
                             <dt>Purpose</dt><dd><?= adminEscape($booking['booking_purpose']) ?></dd>
                             <dt>Submitted</dt><dd><?= adminDateTime($booking['created_at'], 'M j, Y · g:i A', true) ?> PHT</dd>
+                            <?php if ($booking['is_archived']): ?><dt>Archived</dt><dd><?= adminDateTime($booking['archived_at'], 'M j, Y g:i A', true) ?> PHT<?= $booking['archived_by_name'] ? ' by ' . adminEscape($booking['archived_by_name']) : '' ?></dd><?php endif; ?>
                         </dl>
                     </div>
                 </section>
