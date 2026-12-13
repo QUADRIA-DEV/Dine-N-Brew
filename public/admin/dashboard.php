@@ -6,7 +6,7 @@ require_once __DIR__ . '/../../src/includes/admin_view.php';
 $administrator = requireAdministrator();
 $counts = null;
 try {
-    $counts = bookingStatusCounts(database());
+    $counts = bookingStatusCounts(adminDatabase());
 } catch (Throwable $exception) {
     error_log('Administrator dashboard could not read booking counts.');
     http_response_code(503);

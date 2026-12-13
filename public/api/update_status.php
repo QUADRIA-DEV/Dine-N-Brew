@@ -27,7 +27,13 @@ if ($id === false || !is_string($expected) || !is_string($target) || !isset(BOOK
 }
 
 try {
-    $success = changeBookingStatus(database(), $id, $expected, $target);
+    $success = changeBookingStatus(
+    adminDatabase(),
+    $id,
+    $expected,
+    $target,
+    (int) $_SESSION['administrator']['id']
+);
     $message = $success
         ? 'Booking updated to ' . $target . '.'
         : 'The booking status has changed or the request is unavailable. Review the current details and try again.';

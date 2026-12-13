@@ -111,12 +111,36 @@ function findAdminBooking(PDO $db, int $id): ?array
     return $query->fetch() ?: null;
 }
 
-function changeBookingStatus(PDO $db, int $id, string $expected, string $target): bool
+function changeBookingStatus(PDO $db, int $id, string $expected, string $target, int $adminId): bool
 {
     if (!isset(BOOKING_STATUS_ACTIONS[$expected][$target])) {
         throw new InvalidArgumentException('That status change is unavailable.');
     }
-    $update = $db->prepare('UPDATE bookings SET status = ? WHERE id = ? AND status = ?');
-    $update->execute([$target, $id, $expected]);
-    return $update->rowCount() === 1;
+
+    $db->beginTransaction();
+
+    try {
+        $check = $db->prepare(
+            'SELECT status FROM bookings WHERE id = ? AND record_source = ?'
+        );
+        $check->execute([$id, 'actual']);
+
+        if ($check->fetchColumn() !== $expected) {
+            $db->rollBack();
+            return false;
+        }
+
+        $update = $db->prepare(
+            'CALL public.sp_update_booking_status(?, ?, ?)'
+        );
+        $update->execute([$id, $target, $adminId]);
+
+        $db->commit();
+        return true;
+    } catch (Throwable $exception) {
+        if ($db->inTransaction()) {
+            $db->rollBack();
+        }
+        throw $exception;
+    }
 }

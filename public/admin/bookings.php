@@ -10,7 +10,7 @@ $error = '';
 try {
     $filters = adminBookingFilters($_GET);
     $page = filter_var($_GET['page'] ?? 1, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
-    $result = findAdminBookings(database(), $filters, $page ?: 1);
+    $result = findAdminBookings(adminDatabase(), $filters, $page ?: 1);
 } catch (InvalidArgumentException $exception) {
     http_response_code(400);
     $error = $exception->getMessage();

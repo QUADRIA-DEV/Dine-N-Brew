@@ -8,7 +8,7 @@ $id = filter_var($_GET['id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_r
 $booking = null;
 $error = '';
 try {
-    $booking = $id === false ? null : findAdminBooking(database(), $id);
+    $booking = $id === false ? null : findAdminBooking(adminDatabase(), $id);
     if ($booking === null) {
         http_response_code(404);
         $error = 'This booking request could not be found.';

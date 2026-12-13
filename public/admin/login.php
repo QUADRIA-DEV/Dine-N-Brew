@@ -26,7 +26,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $error = 'Unable to sign in with those credentials.';
     } else {
         try {
-            if (authenticateAdministrator(database(), $identifier, $password)) {
+            if (authenticateAdministrator(adminDatabase(), $identifier, $password)) {
                 header('Location: dashboard.php', true, 303);
                 exit;
             }

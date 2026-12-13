@@ -25,6 +25,15 @@ BEGIN
     ) THEN
         CREATE ROLE dnb_owner NOLOGIN;
     END IF;
+
+    IF NOT EXISTS (
+    SELECT 1
+    FROM pg_roles
+    WHERE rolname = 'dnb_routine_owner'
+) THEN
+    CREATE ROLE dnb_routine_owner NOLOGIN;
+END IF;
+
 END;
 $$;
 
@@ -37,6 +46,14 @@ GRANT CONNECT
 ON DATABASE dine_n_brew
 TO dnb_public, dnb_admin;
 
+GRANT CONNECT
+ON DATABASE dine_n_brew
+TO dnb_app;
+
+GRANT USAGE
+ON SCHEMA public
+TO dnb_app;
+
 
 REVOKE CREATE
 ON SCHEMA public
@@ -46,6 +63,22 @@ FROM PUBLIC;
 GRANT USAGE
 ON SCHEMA public
 TO dnb_public, dnb_admin;
+
+GRANT USAGE ON SCHEMA public TO dnb_routine_owner;
+
+GRANT SELECT ON public.admins, public.packages
+TO dnb_routine_owner;
+
+GRANT SELECT, INSERT, UPDATE, DELETE
+ON public.bookings
+TO dnb_routine_owner;
+
+GRANT INSERT ON public.audit_logs
+TO dnb_routine_owner;
+
+GRANT USAGE, SELECT
+ON ALL SEQUENCES IN SCHEMA public
+TO dnb_routine_owner;
 
 
 REVOKE ALL PRIVILEGES

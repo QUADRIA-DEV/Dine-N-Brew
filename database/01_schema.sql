@@ -72,7 +72,8 @@ CREATE TABLE bookings (
     CONSTRAINT chk_bookings_purpose CHECK (LENGTH(BTRIM(booking_purpose)) > 0),
     CONSTRAINT chk_bookings_guest_count CHECK (guest_count > 0),
     CONSTRAINT chk_bookings_status
-        CHECK (status IN ('Pending', 'Confirmed', 'Rejected', 'Cancelled', 'Completed'))    CONSTRAINT chk_bookings_submission_key
+        CHECK (status IN ('Pending', 'Confirmed', 'Rejected', 'Cancelled', 'Completed')),
+    CONSTRAINT chk_bookings_submission_key
         CHECK (submission_key ~ '^[a-f0-9]{64}$'),
     CONSTRAINT chk_bookings_request_hash
         CHECK (request_hash ~ '^[a-f0-9]{64}$'),

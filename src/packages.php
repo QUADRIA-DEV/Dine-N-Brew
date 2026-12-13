@@ -3,7 +3,7 @@ require_once __DIR__ . '/../config/database.php';
 
 function publishedPackages(PDO $db): array
 {
-    $rows = $db->query('SELECT id, name, description, is_bookable, details_json FROM packages WHERE is_active = 1 ORDER BY id')->fetchAll();
+    $rows = $db->query('SELECT id, name, description, is_bookable, details_json FROM packages WHERE is_active = TRUE ORDER BY id')->fetchAll();
     $catalog = ['party' => [], 'cafe' => []];
     foreach ($rows as $row) {
         $details = json_decode($row['details_json'], true);

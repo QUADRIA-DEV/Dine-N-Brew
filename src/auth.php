@@ -49,7 +49,7 @@ function normalizeAdminUsername(mixed $value): string
 
 function authenticateAdministrator(PDO $db, string $username, string $password): bool
 {
-    $query = $db->prepare('SELECT id, username, password_hash, failed_attempts, failure_window_until FROM administrators WHERE username = ?');
+    $query = $db->prepare('SELECT admin_id, username, password_hash, failed_attempts, failure_window_until FROM admins WHERE username = ? AND is_active = TRUE');
     $query->execute([$username]);
     $account = $query->fetch();
     $now = time();
@@ -59,18 +59,18 @@ function authenticateAdministrator(PDO $db, string $username, string $password):
     $validPassword = password_verify($password, $account && !$locked ? $account['password_hash'] : $fallbackHash);
     if (!$account || $locked) return false;
     if (!$validPassword) {
-        $failure = $db->prepare('UPDATE administrators SET
+        $failure = $db->prepare('UPDATE admins SET
             failed_attempts = CASE WHEN failure_window_until <= ? THEN 1 ELSE failed_attempts + 1 END,
             failure_window_until = CASE WHEN failure_window_until <= ? THEN ? ELSE failure_window_until END
-            WHERE id = ?');
-        $failure->execute([$now, $now, $now + 900, $account['id']]);
+            WHERE admin_id = ?');
+        $failure->execute([$now, $now, $now + 900, $account['admin_id']]);
         return false;
     }
-    $reset = $db->prepare('UPDATE administrators SET failed_attempts = 0, failure_window_until = 0 WHERE id = ?');
-    $reset->execute([$account['id']]);
+    $reset = $db->prepare('UPDATE admins SET failed_attempts = 0, failure_window_until = 0 WHERE admin_id = ?');
+    $reset->execute([$account['admin_id']]);
     if (!session_regenerate_id(true)) throw new RuntimeException('Could not rotate the administrator session.');
     $_SESSION = [
-        'administrator' => ['id' => (int) $account['id'], 'username' => $account['username']],
+        'administrator' => ['id' => (int) $account['admin_id'], 'username' => $account['username']],
         'signed_in' => $now,
         'last_active' => $now,
         'admin_csrf' => bin2hex(random_bytes(32)),
