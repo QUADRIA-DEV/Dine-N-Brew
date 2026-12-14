@@ -198,6 +198,14 @@ require __DIR__ . '/../src/includes/navbar.php';
                         <p>Submitting a request does not confirm a booking.</p>
                     </div>
                 </form>
+                <?php
+                $feedbackExperience = 'user_experience';
+                $feedbackTitle = 'Your website experience';
+                $feedbackQuestion = 'How easy was it to submit your booking request?';
+                $feedbackVisible = $success;
+                $feedbackToken = $result['feedback_token'] ?? '';
+                require __DIR__ . '/../src/includes/experience_feedback.php';
+                ?>
             </div>
         </div>
     </section>

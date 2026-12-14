@@ -1,4 +1,5 @@
 import { enhanceBookingCalendar } from './calendar.js';
+import { showWebsiteFeedback } from './experience-feedback.js?v=feedback';
 
 const requiredMessages = {
     full_name: 'Enter your full name.',
@@ -168,6 +169,7 @@ function enhanceBookingForm(form) {
         if (response.ok && result?.id) {
             form.hidden = true;
             showFeedback('success', 'Our team will review your preferred schedule and contact you.', result.id);
+            showWebsiteFeedback(result.feedback_token);
             feedback.focus();
             return;
         }

@@ -1,0 +1,54 @@
+.experience-feedback-page {
+    max-width: 42rem;
+}
+
+.experience-feedback {
+    border: 1px solid var(--section-divider);
+    border-radius: .5rem;
+    background: var(--cream);
+}
+
+.experience-feedback h2 {
+    font-size: clamp(1.5rem, 4vw, 2rem);
+}
+
+[data-feedback-status]:empty {
+    display: none;
+}
+
+.experience-feedback legend {
+    font-family: inherit;
+    text-transform: none;
+}
+
+.experience-rating {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .25rem;
+}
+
+.experience-star {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    margin: 0;
+    border-radius: .375rem;
+    color: var(--brown);
+    cursor: pointer;
+}
+
+.experience-star:hover {
+    background: #ffde5940;
+}
+
+.experience-star:has(input:focus-visible) {
+    outline: 2px solid var(--brown);
+    outline-offset: 1px;
+}
+
+.experience-star:has(input:checked) svg,
+.experience-star:has(~ .experience-star input:checked) svg {
+    fill: var(--yellow);
+}

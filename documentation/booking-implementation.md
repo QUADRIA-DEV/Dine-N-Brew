@@ -23,3 +23,17 @@ The browser disables the submit button while saving and retains values when savi
 ## Verification
 
 Run the [two PHP checks](../README.md#testing) to exercise validation, persistence, retries, package import, and catalog eligibility on SQLite. The [traceability matrix](requirements-traceability.md) maps those checks and the recorded browser observations to the booking requirements.
+
+## Customer feedback integration
+
+The booking page displays the website-experience form after the existing booking submission succeeds. The catering invitation page is `/feedback.php#token=<opaque-invitation>`. The catering rating stays hidden until the server verifies that the invitation belongs to a completed booking.
+
+The frontend uses the existing feedback types `user_experience` and `party_package_experience`. To connect the public forms, the backend needs to provide these contracts:
+
+- Return a short-lived, booking-scoped `feedback_token` on a successful booking response for both HTML and JSON submission paths.
+- After a booking is marked Completed, issue or activate a unique opaque catering invitation scoped to that booking and deliver the link through the contact channel on file. Opening the link does not require login or consume the invitation.
+- Configure `data-feedback-eligibility-url` on the catering container with a same-origin POST URL accepting JSON with `token` and `feedback_type`. Respond with `{"eligible":true,"status":"Completed","submitted":false}` only when the invitation is valid, the event is Completed, and no catering response has been saved. Otherwise return a JSON `code` of `event_not_completed`, `invalid_invitation` (including expiration), or `already_submitted`. This check must not change eligibility.
+- Configure `data-feedback-submit-url` on the shared container with a same-origin POST URL accepting JSON with `token`, `feedback_type`, `rating` (integer 1–5), and `message` (empty string or a comment). Derive the booking, package, and customer from the token. Recheck eligibility and save one response per booking and feedback category atomically, so simultaneous requests and retries cannot create a duplicate. Return `{"success":true}` only after persistence, or HTTP 409 with `{"code":"already_submitted"}` when a response already exists. Return the relevant code for invalid invitations and bookings that are no longer eligible. The frontend shows a retry message for unexpected errors.
+- Both endpoints should return non-cacheable JSON. The existing validator requires a non-empty message and needs to be reconciled with the optional-comment requirement by the backend developer.
+
+Both URLs are intentionally unconfigured until public endpoints exist. The frontend does not persist ratings or display a submission confirmation in the meantime.

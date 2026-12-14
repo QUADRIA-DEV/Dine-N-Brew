@@ -16,7 +16,13 @@
     <link rel="stylesheet" href="assets/css/footer.css">
     <?php if (!empty($bookingPage)): ?>
         <link rel="stylesheet" href="assets/css/booking.css">
-        <script type="module" src="assets/js/booking.js"></script>
+        <script type="module" src="assets/js/booking.js?v=feedback"></script>
+    <?php endif; ?>
+    <?php if (!empty($bookingPage) || !empty($feedbackPage)): ?>
+        <link rel="stylesheet" href="assets/css/experience-feedback.css">
+        <?php if (!empty($feedbackPage)): ?>
+            <script type="module" src="assets/js/experience-feedback.js?v=feedback"></script>
+        <?php endif; ?>
     <?php endif; ?>
     <?php if (!empty($offersPage)): ?>
         <link rel="stylesheet" href="assets/css/offers.css">
@@ -27,5 +33,5 @@
     <script src="assets/vendor/bootstrap/bootstrap.min.js" defer></script>
     <script src="assets/js/main.js" defer></script>
 </head>
-<body id="top" class="<?= !empty($bookingPage) ? 'booking-page' : (!empty($offersPage) ? 'offers-page' : 'homepage') ?>">
+<body id="top" class="<?= (!empty($bookingPage) || !empty($feedbackPage)) ? 'booking-page' : (!empty($offersPage) ? 'offers-page' : 'homepage') ?>">
 <a class="skip-link" href="#main">Skip to content</a>
