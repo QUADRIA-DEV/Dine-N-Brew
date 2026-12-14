@@ -17,6 +17,19 @@ BEGIN
         RAISE EXCEPTION 'Contact number is required.';
     END IF;
 
+    -- Preserve historical records while requiring valid email addresses for
+    -- every new actual booking and for any later email correction.
+    IF NEW.record_source = 'actual'
+       AND (TG_OP = 'INSERT' OR NEW.email IS DISTINCT FROM OLD.email) THEN
+        IF NEW.email IS NULL OR LENGTH(BTRIM(NEW.email)) = 0 THEN
+            RAISE EXCEPTION 'Email address is required to submit a booking request.';
+        END IF;
+        IF LENGTH(BTRIM(NEW.email)) > 254
+           OR BTRIM(NEW.email) !~ '^[^@[:space:]]+@[^@[:space:]]+\.[^@[:space:]]+$' THEN
+            RAISE EXCEPTION 'Please enter a valid email address.';
+        END IF;
+    END IF;
+
     IF NEW.guest_count IS NULL
        OR NEW.guest_count <= 0 THEN
         RAISE EXCEPTION

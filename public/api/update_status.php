@@ -27,16 +27,36 @@ if ($id === false || !is_string($expected) || !is_string($target) || !isset(BOOK
 }
 
 try {
-    $success = changeBookingStatus(
-    adminDatabase(),
-    $id,
-    $expected,
-    $target,
-    (int) $_SESSION['administrator']['id']
-);
+    $statusChange = changeBookingStatus(
+        adminDatabase(),
+        $id,
+        $expected,
+        $target,
+        (int) $_SESSION['administrator']['id']
+    );
+    $success = $statusChange['updated'];
+    if ($success && $expected === 'Pending' && $target === 'Confirmed' && is_array($statusChange['booking'])) {
+        attemptBookingApproval($statusChange['booking']);
+        foreach ($statusChange['rejected_bookings'] as $rejectedBooking) {
+            attemptBookingDateUnavailable($rejectedBooking);
+        }
+    }
+    if ($success && $expected === 'Confirmed' && $target === 'Completed' && is_array($statusChange['booking'])) {
+        attemptPostEventFeedbackInvitation($statusChange['booking']);
+    }
     $message = $success
         ? 'Booking updated to ' . $target . '.'
         : 'The booking status has changed or the request is unavailable. Review the current details and try again.';
+} catch (PDOException $exception) {
+    $detail = $exception->getMessage() . "\n" . (string) ($exception->errorInfo[2] ?? '');
+    if ((string) $exception->getCode() === '23505' && str_contains($detail, 'uq_bookings_active_confirmed_date')) {
+        $success = false;
+        $message = 'Another booking is already confirmed for this event date. Please choose a different date.';
+    } else {
+        error_log('Administrator could not update a booking status.');
+        $success = false;
+        $message = 'Could not save the status change. Please try again.';
+    }
 } catch (Throwable $exception) {
     error_log('Administrator could not update a booking status.');
     $success = false;

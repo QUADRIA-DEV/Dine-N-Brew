@@ -74,6 +74,13 @@ CREATE TABLE bookings (
     CONSTRAINT uq_bookings_submission_key UNIQUE (submission_key),
     CONSTRAINT chk_bookings_full_name CHECK (LENGTH(BTRIM(full_name)) >= 2),
     CONSTRAINT chk_bookings_contact CHECK (LENGTH(BTRIM(contact_number)) > 0),
+    CONSTRAINT chk_bookings_actual_email CHECK (
+        record_source <> 'actual'
+        OR (
+            LENGTH(BTRIM(email)) BETWEEN 3 AND 254
+            AND BTRIM(email) ~ '^[^@[:space:]]+@[^@[:space:]]+\.[^@[:space:]]+$'
+        )
+    ),
     CONSTRAINT chk_bookings_purpose CHECK (LENGTH(BTRIM(booking_purpose)) > 0),
     CONSTRAINT chk_bookings_guest_count CHECK (guest_count > 0),
     CONSTRAINT chk_bookings_status
@@ -91,6 +98,14 @@ CREATE TABLE bookings (
         OR (is_archived = TRUE AND archived_at IS NOT NULL AND archived_by IS NOT NULL)
     )
 );
+
+-- Pending requests do not reserve a date. A single active, actual confirmed
+-- booking does; this also serializes simultaneous confirmation attempts.
+CREATE UNIQUE INDEX uq_bookings_active_confirmed_date
+    ON bookings (preferred_date)
+    WHERE record_source = 'actual'
+      AND is_archived = FALSE
+      AND status = 'Confirmed';
 
 CREATE OR REPLACE FUNCTION fn_generate_booking_reference()
 RETURNS TRIGGER

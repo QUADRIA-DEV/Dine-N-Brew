@@ -142,7 +142,7 @@ function archiveAdminBooking(PDO $db, int $id, int $adminId): void { $db->prepar
 function restoreAdminBooking(PDO $db, int $id, int $adminId): void { $db->prepare('CALL public.sp_restore_booking(?, ?)')->execute([$id, $adminId]); }
 function deleteAdminBooking(PDO $db, int $id, int $adminId): void { $db->prepare('CALL public.sp_delete_booking(?, ?)')->execute([$id, $adminId]); }
 
-function changeBookingStatus(PDO $db, int $id, string $expected, string $target, int $adminId): bool
+function changeBookingStatus(PDO $db, int $id, string $expected, string $target, int $adminId): array
 {
     if (!isset(BOOKING_STATUS_ACTIONS[$expected][$target])) {
         throw new InvalidArgumentException('That status change is unavailable.');
@@ -158,7 +158,7 @@ function changeBookingStatus(PDO $db, int $id, string $expected, string $target,
 
         if ($check->fetchColumn() !== $expected) {
             $db->rollBack();
-            return false;
+            return ['updated' => false, 'booking' => null, 'rejected_bookings' => []];
         }
 
         $update = $db->prepare(
@@ -166,8 +166,47 @@ function changeBookingStatus(PDO $db, int $id, string $expected, string $target,
         );
         $update->execute([$id, $target, $adminId]);
 
+        $booking = null;
+        $sendsBookingEmail = ($expected === 'Pending' && $target === 'Confirmed')
+            || ($expected === 'Confirmed' && $target === 'Completed');
+        if ($sendsBookingEmail) {
+            $details = $db->prepare(
+                'SELECT b.full_name, b.email, b.booking_reference, b.submission_key AS feedback_token,
+                        b.preferred_date, p.name AS package_name
+                 FROM bookings AS b
+                 JOIN packages AS p ON p.id = b.package_id
+                 WHERE b.id = ?
+                   AND b.status = ?
+                   AND b.record_source = ?
+                   AND b.is_archived = FALSE'
+            );
+            $details->execute([$id, $target, 'actual']);
+            $booking = $details->fetch() ?: null;
+        }
+
+        $rejectedBookings = [];
+        if ($expected === 'Pending' && $target === 'Confirmed') {
+            $rejections = $db->prepare(
+                "SELECT b.full_name, b.email, b.booking_reference, b.preferred_date,
+                        p.name AS package_name
+                 FROM bookings AS b
+                 JOIN packages AS p ON p.id = b.package_id
+                 WHERE b.id <> ?
+                   AND b.preferred_date = (
+                       SELECT preferred_date FROM bookings WHERE id = ?
+                   )
+                   AND b.status = 'Rejected'
+                   AND b.record_source = 'actual'
+                   AND b.is_archived = FALSE
+                   AND b.handled_by = ?
+                   AND b.updated_at = transaction_timestamp()"
+            );
+            $rejections->execute([$id, $id, $adminId]);
+            $rejectedBookings = $rejections->fetchAll();
+        }
+
         $db->commit();
-        return true;
+        return ['updated' => true, 'booking' => $booking, 'rejected_bookings' => $rejectedBookings];
     } catch (Throwable $exception) {
         if ($db->inTransaction()) {
             $db->rollBack();

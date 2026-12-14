@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/validation.php';
+require_once __DIR__ . '/booking_mail.php';
 
 function bookablePackages(PDO $db): array
 {
@@ -31,7 +32,7 @@ function submitPackageBooking(PDO $db, array $input, string $submissionKey): arr
     );
 
     $package = $db->prepare(
-        'SELECT booking_purpose
+        'SELECT name, booking_purpose
          FROM packages
          WHERE id = ?
            AND is_active = TRUE
@@ -95,6 +96,15 @@ function submitPackageBooking(PDO $db, array $input, string $submissionKey): arr
             'Unable to retrieve the booking reference.'
         );
     }
+
+    $booking = [
+        'full_name' => $values['full_name'],
+        'email' => $values['email'],
+        'booking_reference' => 'DNB-' . (int) $result['p_booking_id'],
+        'package_name' => $selected['name'],
+        'preferred_date' => $values['preferred_date'],
+    ];
+    attemptBookingAcknowledgement($booking, $submissionKey);
 
     return [
         'code' => 201,

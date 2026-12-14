@@ -4,6 +4,7 @@ import { showWebsiteFeedback } from './experience-feedback.js?v=feedback';
 const requiredMessages = {
     full_name: 'Enter your full name.',
     contact_number: 'Enter your Philippine mobile number.',
+    email: 'Email address is required to submit a booking request.',
     package_id: 'Choose a package or offer.',
     booking_purpose: 'Enter the purpose of your gathering.',
     guest_count: 'Enter the number of guests.',
@@ -211,7 +212,7 @@ function validationMessage(input) {
     if (input.name === 'contact_number' && !/^(?:09\d{9}|\+639\d{9}|639\d{9})$/.test(value.replace(/[\s().-]/g, ''))) {
         return 'Enter a Philippine mobile number such as 0917 123 4567.';
     }
-    if (input.name === 'email' && validity.typeMismatch) return 'Enter a valid email address or leave this field blank.';
+    if (input.name === 'email' && validity.typeMismatch) return 'Please enter a valid email address.';
     if (validity.tooLong) return 'Use ' + input.maxLength + ' characters or fewer.';
     return validity.valid ? '' : 'Enter a valid value for this field.';
 }

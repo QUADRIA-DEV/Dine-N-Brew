@@ -3,5 +3,6 @@
 .env
 .DS_Store
 /backups/
+/vendor/
 
 .env.docker

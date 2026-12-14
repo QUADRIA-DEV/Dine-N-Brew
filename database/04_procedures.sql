@@ -25,6 +25,13 @@ END IF;
 IF p_contact_number IS NULL
 OR LENGTH(BTRIM(p_contact_number)) = 0 THEN RAISE EXCEPTION 'Contact number is required.';
 END IF;
+IF p_email IS NULL OR LENGTH(BTRIM(p_email)) = 0 THEN
+    RAISE EXCEPTION 'Email address is required to submit a booking request.';
+END IF;
+IF LENGTH(BTRIM(p_email)) > 254
+OR BTRIM(p_email) !~ '^[^@[:space:]]+@[^@[:space:]]+\.[^@[:space:]]+$' THEN
+    RAISE EXCEPTION 'Please enter a valid email address.';
+END IF;
 IF p_booking_purpose IS NULL
 OR LENGTH(BTRIM(p_booking_purpose)) = 0 THEN RAISE EXCEPTION 'Booking purpose is required.';
 END IF;
@@ -73,7 +80,7 @@ VALUES (
         p_package_id,
         BTRIM(p_full_name),
         BTRIM(p_contact_number),
-        COALESCE(BTRIM(p_email), ''),
+        BTRIM(p_email),
         BTRIM(p_booking_purpose),
         p_preferred_date,
         p_preferred_time,
@@ -108,6 +115,7 @@ CREATE OR REPLACE PROCEDURE sp_update_booking_status(
 SET search_path = public,
     pg_temp AS $$
 DECLARE v_current_status VARCHAR(20);
+v_preferred_date DATE;
 v_admin_active BOOLEAN;
 BEGIN
 SELECT is_active INTO v_admin_active
@@ -125,7 +133,17 @@ OR p_new_status NOT IN (
     'Completed'
 ) THEN RAISE EXCEPTION 'Invalid booking status.';
 END IF;
-SELECT status INTO v_current_status
+-- Serialize confirmation decisions for a date before locking the target row.
+-- The partial unique index remains the final concurrency-safe guard.
+SELECT preferred_date INTO v_preferred_date
+FROM bookings
+WHERE id = p_booking_id
+    AND record_source = 'actual' AND is_archived = FALSE;
+IF NOT FOUND THEN RAISE EXCEPTION 'Booking not found.';
+END IF;
+PERFORM pg_advisory_xact_lock(hashtextextended(v_preferred_date::TEXT, 271828));
+
+SELECT status, preferred_date INTO v_current_status, v_preferred_date
 FROM bookings
 WHERE id = p_booking_id
     AND record_source = 'actual' AND is_archived = FALSE FOR
@@ -156,6 +174,20 @@ SET status = p_new_status,
     handled_by = p_admin_id,
     updated_at = CURRENT_TIMESTAMP
 WHERE id = p_booking_id;
+
+IF p_new_status = 'Confirmed' THEN
+    -- Pending requests do not reserve a date. Once this booking is confirmed,
+    -- reject the other active customer requests for that same date atomically.
+    UPDATE bookings
+    SET status = 'Rejected',
+        handled_by = p_admin_id,
+        updated_at = CURRENT_TIMESTAMP
+    WHERE id <> p_booking_id
+      AND preferred_date = v_preferred_date
+      AND status = 'Pending'
+      AND record_source = 'actual'
+      AND is_archived = FALSE;
+END IF;
 END;
 $$;
 CREATE OR REPLACE PROCEDURE sp_update_booking(
@@ -199,7 +231,9 @@ IF p_full_name IS NULL OR LENGTH(BTRIM(p_full_name)) NOT BETWEEN 2 AND 160 THEN 
 END IF;
 IF p_contact_number IS NULL OR LENGTH(BTRIM(p_contact_number)) = 0 THEN RAISE EXCEPTION 'Contact number is required.';
 END IF;
-IF p_email IS NOT NULL AND (LENGTH(BTRIM(p_email)) > 254 OR BTRIM(p_email) !~ '^[^@[:space:]]+@[^@[:space:]]+\.[^@[:space:]]+$') THEN RAISE EXCEPTION 'Email address is invalid.';
+IF p_email IS NULL OR LENGTH(BTRIM(p_email)) = 0 THEN RAISE EXCEPTION 'Email address is required to submit a booking request.';
+END IF;
+IF LENGTH(BTRIM(p_email)) > 254 OR BTRIM(p_email) !~ '^[^@[:space:]]+@[^@[:space:]]+\.[^@[:space:]]+$' THEN RAISE EXCEPTION 'Please enter a valid email address.';
 END IF;
 IF p_booking_purpose IS NULL
 OR LENGTH(BTRIM(p_booking_purpose)) = 0 THEN RAISE EXCEPTION 'Booking purpose is required.';
@@ -225,7 +259,7 @@ END IF;
 UPDATE bookings
 SET full_name = BTRIM(p_full_name),
     contact_number = BTRIM(p_contact_number),
-    email = COALESCE(BTRIM(p_email), ''),
+    email = BTRIM(p_email),
     package_id = p_package_id,
     booking_purpose = BTRIM(p_booking_purpose),
     preferred_date = p_preferred_date,

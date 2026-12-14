@@ -113,7 +113,7 @@ require __DIR__ . '/../src/includes/navbar.php';
                         <div class="row g-3">
                             <div class="col-12 col-md-6"><?php bookingField('full_name', 'Full name', 'text', true, 'autocomplete="name" minlength="2" maxlength="160"'); ?></div>
                             <div class="col-12 col-md-6"><?php bookingField('contact_number', 'Contact number', 'tel', true, 'autocomplete="tel" maxlength="30" placeholder="0917 123 4567"'); ?></div>
-                            <div class="col-12"><?php bookingField('email', 'Email address', 'email', false, 'autocomplete="email" maxlength="254"'); ?></div>
+                            <div class="col-12"><?php bookingField('email', 'Email address', 'email', true, 'autocomplete="email" maxlength="254"'); ?></div>
                         </div>
                     </fieldset>
                     <fieldset <?= !$packages ? 'disabled' : '' ?>>

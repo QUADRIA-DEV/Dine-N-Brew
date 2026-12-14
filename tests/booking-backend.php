@@ -18,6 +18,9 @@ try {
     $changed = $input;
     $changed['guest_count'] = '9';
     checkBookingTest(submitPackageBooking($db, $changed, str_repeat('a', 64))['code'] === 409, 'A reused key with changed data must be rejected.');
+    $missingEmail = $input;
+    $missingEmail['email'] = '   ';
+    checkBookingTest(submitPackageBooking($db, $missingEmail, bin2hex(random_bytes(32)))['code'] === 422, 'Missing email must be rejected.');
     foreach (['full_name' => '', 'contact_number' => 'abc', 'email' => 'bad', 'package_id' => '999', 'guest_count' => '-2', 'preferred_date' => '2000-01-01', 'preferred_time' => '25:90', 'special_requests' => str_repeat('x', 3001)] as $field => $value) {
         $bad = $input;
         $bad[$field] = $value;
