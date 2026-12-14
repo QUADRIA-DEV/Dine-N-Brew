@@ -140,7 +140,7 @@ CREATE TABLE feedback (
         OR (feedback_type = 'party_package_experience' AND package_id IS NOT NULL)
     ),
     CONSTRAINT chk_feedback_rating CHECK (rating BETWEEN 1 AND 5),
-    CONSTRAINT chk_feedback_message CHECK (LENGTH(BTRIM(message)) BETWEEN 1 AND 3000),
+    CONSTRAINT chk_feedback_message CHECK (LENGTH(BTRIM(message)) BETWEEN 0 AND 3000),
     CONSTRAINT chk_feedback_archive_state CHECK (
         (is_archived = FALSE AND archived_at IS NULL AND archived_by IS NULL)
         OR (is_archived = TRUE AND archived_at IS NOT NULL AND archived_by IS NOT NULL)

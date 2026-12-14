@@ -106,7 +106,7 @@ function findAdminBookings(PDO $db, array $filters, int $page): array
 function findAdminBooking(PDO $db, int $id): ?array
 {
     $query = $db->prepare('SELECT b.id, b.package_id, b.full_name, b.contact_number, b.email, b.booking_purpose, b.preferred_date, b.preferred_time,
-        b.event_end_time, b.event_location, b.guest_count, b.special_requests, b.status, b.created_at, b.booking_reference,
+        b.event_end_time, b.event_location, b.guest_count, b.special_requests, b.status, b.created_at, b.booking_reference, b.submission_key,
         CASE WHEN b.is_archived THEN 1 ELSE 0 END AS is_archived, b.archived_at, a.username AS archived_by_name, p.name AS package_name, p.description AS package_description,
         p.details_json AS package_details FROM bookings b JOIN packages p ON p.id = b.package_id
         LEFT JOIN admins a ON a.admin_id = b.archived_by WHERE b.id = ?');

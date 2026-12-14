@@ -26,3 +26,6 @@ without preserving any test booking:
 ```powershell
 docker compose --env-file .env.docker exec -T db psql -U postgres -d dine_n_brew -f /database/upgrades/verify_application_roles.sql
 ```
+
+The verification creates a booking and Website Experience Feedback only inside
+a rolled-back transaction. It leaves no booking, feedback, or audit record.

@@ -72,6 +72,12 @@ ALTER TABLE public.feedback
     ADD COLUMN IF NOT EXISTS archived_at TIMESTAMPTZ,
     ADD COLUMN IF NOT EXISTS archived_by INTEGER;
 
+-- The feedback UI makes its comment optional. Keep the column non-null while
+-- allowing the empty string submitted by the validated endpoint.
+ALTER TABLE public.feedback DROP CONSTRAINT IF EXISTS chk_feedback_message;
+ALTER TABLE public.feedback ADD CONSTRAINT chk_feedback_message
+    CHECK (LENGTH(BTRIM(message)) BETWEEN 0 AND 3000) NOT VALID;
+
 ALTER TABLE public.audit_logs ADD COLUMN IF NOT EXISTS feedback_id BIGINT;
 DO $$
 BEGIN

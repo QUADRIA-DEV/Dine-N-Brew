@@ -26,6 +26,15 @@ CALL public.sp_create_booking(
     'Permission verification', CURRENT_DATE + 30, TIME '10:00', NULL, NULL,
     1, 'Transaction will be rolled back.', repeat('a', 64), repeat('b', 64), NULL
 );
+-- Website Experience Feedback accepts an empty optional comment and resolves
+-- the booking solely from the invitation token.
+CALL public.sp_submit_feedback_from_invitation(
+    repeat('a', 64)::VARCHAR,
+    'user_experience'::VARCHAR,
+    5::SMALLINT,
+    ''::TEXT,
+    NULL::BIGINT
+);
 ROLLBACK;
 RESET SESSION AUTHORIZATION;
 

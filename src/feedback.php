@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-/** Validate values for the future public feedback integration. */
+/** Validate legacy feedback values; comments are optional. */
 function validateFeedback(array $input): array
 {
     $fields = ['customer_name', 'customer_email', 'feedback_type', 'rating', 'message', 'booking_id', 'package_id'];
@@ -24,8 +24,8 @@ function validateFeedback(array $input): array
     if (!ctype_digit($values['rating']) || (int) $values['rating'] < 1 || (int) $values['rating'] > 5) {
         $errors['rating'] = 'Choose a rating from 1 to 5.';
     }
-    if (strlen($values['message']) < 1 || strlen($values['message']) > 3000) {
-        $errors['message'] = 'Enter feedback using 1 to 3,000 characters.';
+    if (strlen($values['message']) > 3000) {
+        $errors['message'] = 'Keep your comment within 3,000 characters.';
     }
     if ($values['booking_id'] !== '' && (!ctype_digit($values['booking_id']) || (int) $values['booking_id'] < 1)) {
         $errors['booking_id'] = 'The related booking is invalid.';
@@ -43,10 +43,16 @@ function validateFeedback(array $input): array
     return [$values, $errors];
 }
 
-/** Submit validated feedback through the database routine when a future endpoint is authorized. */
+/** Submit validated feedback through the database routine. */
 function submitFeedback(PDO $db, array $values): int
 {
-    $statement = $db->prepare('CALL public.sp_submit_feedback(?, ?, ?, ?, ?, ?, ?, ?)');
+    $statement = $db->prepare(
+        'CALL public.sp_submit_feedback(
+            CAST(? AS VARCHAR), CAST(? AS VARCHAR), CAST(? AS VARCHAR),
+            CAST(? AS SMALLINT), CAST(? AS TEXT), CAST(? AS BIGINT),
+            CAST(? AS INTEGER), CAST(? AS BIGINT)
+        )'
+    );
     $statement->bindValue(1, $values['customer_name']);
     $statement->bindValue(2, $values['customer_email'] === '' ? null : $values['customer_email'], $values['customer_email'] === '' ? PDO::PARAM_NULL : PDO::PARAM_STR);
     $statement->bindValue(3, $values['feedback_type']);
@@ -57,4 +63,75 @@ function submitFeedback(PDO $db, array $values): int
     $statement->bindValue(8, 0, PDO::PARAM_INT);
     $statement->execute();
     return (int) $statement->fetchColumn();
+}
+
+function validateFeedbackInvitationSubmission(array $input): array
+{
+    $token = $input['token'] ?? null;
+    $type = $input['feedback_type'] ?? null;
+    $rating = $input['rating'] ?? null;
+    $message = $input['message'] ?? null;
+    $errors = [];
+
+    if (!is_string($token) || !preg_match('/\A[a-f0-9]{64}\z/', $token)) {
+        $errors['token'] = 'invalid_invitation';
+    }
+    if (!is_string($type) || !in_array($type, ['user_experience', 'party_package_experience'], true)) {
+        $errors['feedback_type'] = 'invalid_invitation';
+    }
+    if (!is_int($rating) || $rating < 1 || $rating > 5) {
+        $errors['rating'] = 'Choose a rating from 1 to 5.';
+    }
+    if (!is_string($message) || strlen(trim($message)) > 3000) {
+        $errors['message'] = 'Keep your comment within 3,000 characters.';
+    }
+
+    return [[
+        'token' => $token,
+        'feedback_type' => $type,
+        'rating' => $rating,
+        'message' => is_string($message) ? trim($message) : '',
+    ], $errors];
+}
+
+function checkFeedbackInvitation(PDO $db, string $token, string $type): array
+{
+    $statement = $db->prepare(
+        'SELECT eligible, booking_status, submitted, result_code
+         FROM public.fn_check_feedback_invitation(CAST(? AS VARCHAR), CAST(? AS VARCHAR))'
+    );
+    $statement->execute([$token, $type]);
+    $result = $statement->fetch();
+
+    return $result ?: [
+        'eligible' => false,
+        'booking_status' => null,
+        'submitted' => false,
+        'result_code' => 'invalid_invitation',
+    ];
+}
+
+function submitFeedbackInvitation(PDO $db, array $values): int
+{
+    $statement = $db->prepare(
+        'CALL public.sp_submit_feedback_from_invitation(
+            CAST(? AS VARCHAR), CAST(? AS VARCHAR), CAST(? AS SMALLINT),
+            CAST(? AS TEXT), CAST(? AS BIGINT)
+        )'
+    );
+    $statement->execute([
+        $values['token'],
+        $values['feedback_type'],
+        $values['rating'],
+        $values['message'],
+        null,
+    ]);
+    $result = $statement->fetch(PDO::FETCH_ASSOC);
+    $statement->closeCursor();
+
+    if (!$result || !isset($result['p_feedback_id'])) {
+        throw new RuntimeException('Feedback submission did not return an identifier.');
+    }
+
+    return (int) $result['p_feedback_id'];
 }

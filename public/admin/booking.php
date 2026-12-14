@@ -98,6 +98,9 @@ require __DIR__ . '/../../src/includes/admin_header.php';
                             <dt>Guests</dt><dd><?= number_format((int) $booking['guest_count']) ?></dd>
                             <dt>Purpose</dt><dd><?= adminEscape($booking['booking_purpose']) ?></dd>
                             <dt>Submitted</dt><dd><?= adminDateTime($booking['created_at'], 'M j, Y · g:i A', true) ?> PHT</dd>
+                            <?php if ($booking['status'] === 'Completed' && !$booking['is_archived']): ?>
+                                <dt>Customer feedback</dt><dd><a class="admin-text-link" href="../feedback.php#token=<?= adminEscape($booking['submission_key']) ?>" target="_blank" rel="noopener">Open eligible catering feedback link</a></dd>
+                            <?php endif; ?>
                             <?php if ($booking['is_archived']): ?><dt>Archived</dt><dd><?= adminDateTime($booking['archived_at'], 'M j, Y g:i A', true) ?> PHT<?= $booking['archived_by_name'] ? ' by ' . adminEscape($booking['archived_by_name']) : '' ?></dd><?php endif; ?>
                         </dl>
                     </div>

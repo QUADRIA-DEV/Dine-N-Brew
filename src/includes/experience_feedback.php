@@ -1,7 +1,13 @@
-<?php $isWebsiteFeedback = $feedbackExperience === 'user_experience'; ?>
+<?php
+$isWebsiteFeedback = $feedbackExperience === 'user_experience';
+$feedbackSubmitUrl ??= 'api/submit_feedback.php';
+$feedbackEligibilityUrl ??= 'api/check_feedback_invitation.php';
+?>
 <section class="experience-feedback p-3 p-sm-4" aria-labelledby="experience-feedback-title"
     data-experience-feedback="<?= htmlspecialchars($feedbackExperience) ?>"
-    data-feedback-token="<?= htmlspecialchars(is_string($feedbackToken) ? $feedbackToken : '') ?>" <?= $feedbackVisible ? '' : 'hidden' ?>>
+    data-feedback-token="<?= htmlspecialchars(is_string($feedbackToken) ? $feedbackToken : '') ?>"
+    data-feedback-submit-url="<?= htmlspecialchars($feedbackSubmitUrl) ?>"
+    data-feedback-eligibility-url="<?= htmlspecialchars($feedbackEligibilityUrl) ?>" <?= $feedbackVisible ? '' : 'hidden' ?>>
     <h2 id="experience-feedback-title"><?= htmlspecialchars($feedbackTitle) ?></h2>
     <p class="mt-2" data-feedback-status role="status"><?= $isWebsiteFeedback ? 'Feedback submission is currently unavailable.' : '' ?></p>
     <form class="mt-3" data-feedback-form <?= $isWebsiteFeedback && $feedbackVisible ? '' : 'hidden' ?>>

@@ -321,8 +321,8 @@ BEGIN
     IF p_rating IS NULL OR p_rating NOT BETWEEN 1 AND 5 THEN
         RAISE EXCEPTION 'Rating must be between 1 and 5.';
     END IF;
-    IF p_message IS NULL OR LENGTH(BTRIM(p_message)) NOT BETWEEN 1 AND 3000 THEN
-        RAISE EXCEPTION 'Feedback message must contain 1 to 3,000 characters.';
+    IF p_message IS NULL OR LENGTH(BTRIM(p_message)) NOT BETWEEN 0 AND 3000 THEN
+        RAISE EXCEPTION 'Feedback comment must contain at most 3,000 characters.';
     END IF;
     IF p_booking_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM bookings WHERE id = p_booking_id) THEN
         RAISE EXCEPTION 'The related booking was not found.';
@@ -337,9 +337,118 @@ BEGIN
         RAISE EXCEPTION 'The related package was not found.';
     END IF;
 
+    IF p_booking_id IS NOT NULL THEN
+        PERFORM pg_advisory_xact_lock(p_booking_id);
+        IF EXISTS (
+            SELECT 1 FROM feedback
+            WHERE booking_id = p_booking_id
+              AND feedback_type = p_feedback_type
+        ) THEN
+            RAISE EXCEPTION 'feedback_already_submitted';
+        END IF;
+    END IF;
+
     INSERT INTO feedback (customer_name, customer_email, feedback_type, rating, message, booking_id, package_id)
     VALUES (BTRIM(p_customer_name), NULLIF(BTRIM(p_customer_email), ''), p_feedback_type, p_rating, BTRIM(p_message), p_booking_id, p_package_id)
     RETURNING feedback_id INTO p_feedback_id;
+END;
+$$;
+
+CREATE OR REPLACE FUNCTION fn_check_feedback_invitation(
+    p_token VARCHAR(64),
+    p_feedback_type VARCHAR(32)
+)
+RETURNS TABLE (
+    eligible BOOLEAN,
+    booking_status VARCHAR(20),
+    submitted BOOLEAN,
+    result_code VARCHAR(32)
+)
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, pg_temp AS $$
+DECLARE
+    v_booking RECORD;
+    v_submitted BOOLEAN;
+BEGIN
+    IF p_token IS NULL OR p_token !~ '^[a-f0-9]{64}$'
+       OR p_feedback_type NOT IN ('user_experience', 'party_package_experience') THEN
+        RETURN QUERY SELECT FALSE, NULL::VARCHAR(20), FALSE, 'invalid_invitation'::VARCHAR(32);
+        RETURN;
+    END IF;
+
+    SELECT b.id, b.status
+    INTO v_booking
+    FROM bookings AS b
+    WHERE b.submission_key = p_token
+      AND b.record_source = 'actual'
+      AND b.is_archived = FALSE;
+
+    IF NOT FOUND THEN
+        RETURN QUERY SELECT FALSE, NULL::VARCHAR(20), FALSE, 'invalid_invitation'::VARCHAR(32);
+        RETURN;
+    END IF;
+
+    SELECT EXISTS (
+        SELECT 1 FROM feedback AS f
+        WHERE f.booking_id = v_booking.id
+          AND f.feedback_type = p_feedback_type
+    ) INTO v_submitted;
+
+    IF v_submitted THEN
+        RETURN QUERY SELECT FALSE, v_booking.status, TRUE, 'already_submitted'::VARCHAR(32);
+    ELSIF p_feedback_type = 'party_package_experience'
+          AND v_booking.status <> 'Completed' THEN
+        RETURN QUERY SELECT FALSE, v_booking.status, FALSE, 'event_not_completed'::VARCHAR(32);
+    END IF;
+
+    RETURN QUERY SELECT TRUE, v_booking.status, FALSE, 'eligible'::VARCHAR(32);
+END;
+$$;
+
+CREATE OR REPLACE PROCEDURE sp_submit_feedback_from_invitation(
+    IN p_token VARCHAR(64),
+    IN p_feedback_type VARCHAR(32),
+    IN p_rating SMALLINT,
+    IN p_message TEXT,
+    INOUT p_feedback_id BIGINT
+)
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, pg_temp AS $$
+DECLARE
+    v_booking RECORD;
+BEGIN
+    IF p_token IS NULL OR p_token !~ '^[a-f0-9]{64}$'
+       OR p_feedback_type NOT IN ('user_experience', 'party_package_experience') THEN
+        RAISE EXCEPTION 'invalid_invitation';
+    END IF;
+
+    SELECT b.id, b.full_name, b.email, b.package_id, b.status
+    INTO v_booking
+    FROM bookings AS b
+    WHERE b.submission_key = p_token
+      AND b.record_source = 'actual'
+      AND b.is_archived = FALSE;
+
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'invalid_invitation';
+    END IF;
+    IF p_feedback_type = 'party_package_experience'
+       AND v_booking.status <> 'Completed' THEN
+        RAISE EXCEPTION 'event_not_completed';
+    END IF;
+
+    CALL sp_submit_feedback(
+        v_booking.full_name,
+        NULLIF(v_booking.email, ''),
+        p_feedback_type,
+        p_rating,
+        COALESCE(p_message, ''),
+        v_booking.id,
+        CASE WHEN p_feedback_type = 'party_package_experience' THEN v_booking.package_id ELSE NULL END,
+        p_feedback_id
+    );
 END;
 $$;
 

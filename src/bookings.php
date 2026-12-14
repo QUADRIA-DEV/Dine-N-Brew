@@ -99,7 +99,10 @@ function submitPackageBooking(PDO $db, array $input, string $submissionKey): arr
     return [
         'code' => 201,
         'id' => (int) $result['p_booking_id'],
-        'status' => 'Pending'
+        'status' => 'Pending',
+        // submission_key is an unguessable 256-bit value already persisted
+        // with this booking. It is used only as a feedback invitation token.
+        'feedback_token' => $submissionKey,
     ];
 }
 

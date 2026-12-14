@@ -237,11 +237,18 @@ GRANT EXECUTE
 ON PROCEDURE public.sp_archive_feedback(BIGINT, INTEGER)
 TO dnb_admin;
 
--- sp_submit_feedback is deliberately not granted to dnb_public until a public
--- feedback interface has its own authentication and abuse controls.
+-- The base procedure is never exposed to public pages. The invitation wrapper
+-- below resolves booking identity server-side before it calls this procedure.
 REVOKE EXECUTE
 ON PROCEDURE public.sp_submit_feedback(VARCHAR, VARCHAR, VARCHAR, SMALLINT, TEXT, BIGINT, INTEGER, BIGINT)
 FROM dnb_public, dnb_admin;
+
+GRANT EXECUTE ON FUNCTION public.fn_check_feedback_invitation(VARCHAR, VARCHAR)
+TO dnb_public;
+
+GRANT EXECUTE ON PROCEDURE public.sp_submit_feedback_from_invitation(
+    VARCHAR, VARCHAR, SMALLINT, TEXT, BIGINT
+) TO dnb_public;
 
 -- Keep procedure ownership consistent on both fresh and already-initialized
 -- Docker volumes. The script must be run as postgres or another superuser.
@@ -259,7 +266,8 @@ BEGIN
               'sp_create_booking', 'sp_update_booking_status',
               'sp_update_booking', 'sp_archive_booking',
               'sp_restore_booking', 'sp_delete_booking',
-              'sp_submit_feedback', 'sp_archive_feedback'
+              'sp_submit_feedback', 'sp_submit_feedback_from_invitation',
+              'sp_archive_feedback'
           )
     LOOP
         EXECUTE format(
@@ -269,4 +277,7 @@ BEGIN
     END LOOP;
 END;
 $$;
+
+ALTER FUNCTION public.fn_check_feedback_invitation(VARCHAR, VARCHAR)
+OWNER TO dnb_routine_owner;
 COMMIT;
