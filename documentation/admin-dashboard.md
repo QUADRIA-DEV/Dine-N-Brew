@@ -12,6 +12,33 @@ Follow the Docker setup to initialize a new database with the catalog and a loca
 
 Preferred schedules and displayed submission times use Philippine time. Submission date filters match a Philippine calendar day. The application interprets stored creation timestamps as UTC. [Database connectivity](technical-documentation.md#database-connectivity)
 
+## Booking reports
+
+`/admin/reports.php` is administrator-only and read-only. By default it includes
+all event dates and statuses, including archived actual bookings, and excludes
+generated records. Start/end dates filter `preferred_date` inclusively. Applying
+filters resets pagination; Reset restores all dates and statuses. Records are
+ordered by event date/time and ID, with 20 per page.
+
+Counts, financial cards, status bars and records use the same filtered SQL source
+in a read-only repeatable-read snapshot. All five statuses are filterable; legacy
+`Declined` records count as `Rejected`. The chart shows Confirmed, Pending and
+Cancelled as shares of all matching bookings, with other statuses identified.
+
+Financial values sum the linked package's current `base_price` once per booking.
+The schema has no booking-price snapshot or payment records, so these values are
+neither historical agreed charges nor collected revenue. Unknown prices display
+as unavailable and are excluded from sums with explicit counts. Zero matching
+bookings display zero value. No price is inferred from JSON, guest counts or
+missing relationships.
+
+Run `php tests/booking-reports.php` for database-free filter/currency checks.
+Its optional `verifyBookingReportDatabase(PDO)` and
+`verifyBookingReportFixtures(PDO)` functions use read-only transactions to check
+actual records and SELECT-only fixtures respectively; neither initializes a
+database, inserts records, or executes migrations. Write operations are not part
+of report verification.
+
 ## Change a status
 
 Open **View details**, choose an available action, and review the confirmation panel before saving.

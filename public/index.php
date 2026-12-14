@@ -57,7 +57,7 @@
                         <h3>PARTY<br>PACKAGES</h3>
                         <p>Make room for your next get-together.</p>
                     </div>
-                    <img src="assets/img/cafe/cafe-seating-and-green-wall.jpg" alt="Friends gathering at the café" width="5712" height="4284" loading="lazy">
+                    <img src="assets/img/offers/raw/event-raw-02.JPG" alt="Dine N’ Brew party package drinks and coffee station at an event" width="1600" height="1600" loading="lazy">
                 </a>
             </div>
         </div>
@@ -72,8 +72,8 @@
             </div>
             <div class="col-12 col-lg-5">
                 <div class="party-photos mt-4 mt-lg-0">
-                    <img src="assets/img/cafe/friends-around-table.jpg" alt="A table shared with friends" width="5712" height="4284" loading="lazy">
-                    <img src="assets/img/cafe/drinks-at-counter.jpg" alt="Raising a drink together at Dine N’ Brew" width="5712" height="4284" loading="lazy">
+                    <img src="assets/img/offers/edited/event-02.jpg" alt="Dine N’ Brew coffee and snack service at a client event" width="3375" height="6000" loading="lazy">
+                    <img src="assets/img/offers/edited/event-01.jpg" alt="Customers and Dine N’ Brew staff enjoying a client event" width="3375" height="6000" loading="lazy">
                 </div>
             </div>
         </div>

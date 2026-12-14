@@ -1,4 +1,9 @@
-<?php $brandAssetPath = '../assets/img/home'; ?>
+<?php
+$brandAssetPath = '../assets/img/home';
+$bookingCalendarActive = $activePage === 'bookings'
+    && basename($_SERVER['SCRIPT_NAME'] ?? '') === 'bookings.php'
+    && ($_GET['view'] ?? '') === 'calendar';
+?>
 <header class="admin-bar admin-mobile-bar sticky-top d-xl-none px-3 px-md-4">
     <a class="admin-brand-lockup" href="dashboard.php">
         <?php require __DIR__ . '/brand_badge.php'; ?>
@@ -22,8 +27,8 @@
             <button class="btn-close btn-close-white d-xl-none flex-shrink-0" type="button" data-bs-dismiss="offcanvas" data-bs-target="#admin-sidebar" aria-label="Close admin menu"></button>
         </div>
         <nav class="admin-nav" aria-label="Administration">
-            <div class="admin-nav-group" role="group" aria-labelledby="admin-nav-main">
-                <p class="admin-nav-label" id="admin-nav-main">Main</p>
+            <div class="admin-nav-group" role="group" aria-labelledby="admin-nav-overview">
+                <p class="admin-nav-label" id="admin-nav-overview">Overview</p>
                 <a href="dashboard.php"<?= $activePage === 'dashboard' ? ' aria-current="page"' : '' ?>>
                     <svg class="admin-nav-icon" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round">
                         <rect x="3" y="3" width="7" height="7" rx="1"/>
@@ -33,25 +38,37 @@
                     </svg>
                     Dashboard
                 </a>
-                <a href="bookings.php"<?= $activePage === 'bookings' ? ' aria-current="page"' : '' ?>>
+            </div>
+            <div class="admin-nav-group" role="group" aria-labelledby="admin-nav-booking-operations">
+                <p class="admin-nav-label" id="admin-nav-booking-operations">Booking Operations</p>
+                <a href="bookings.php"<?= $activePage === 'bookings' && !$bookingCalendarActive ? ' aria-current="page"' : '' ?>>
                     <svg class="admin-nav-icon" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
                         <rect x="3" y="5" width="18" height="16" rx="2"/>
                         <path d="M7 3v4m10-4v4M3 10h18m-14 5h4m-4 3h7"/>
                     </svg>
                     Booking Management
                 </a>
-                <a href="packages.php"<?= $activePage === 'packages' ? ' aria-current="page"' : '' ?>>
-                    <svg class="admin-nav-icon" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Zm0 9 8-4.5M12 12 4 7.5M12 12v9M8 5.25l8 4.5"/>
-                    </svg>
-                    Package Management
-                </a>
-                <a href="bookings.php?view=calendar" data-admin-calendar-link>
+                <a href="bookings.php?view=calendar" data-admin-calendar-link<?= $bookingCalendarActive ? ' aria-current="page"' : '' ?>>
                     <svg class="admin-nav-icon" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
                         <rect x="3" y="5" width="18" height="16" rx="2"/>
                         <path d="M7 3v4m10-4v4M3 10h18M7 14h2m3 0h2m3 0h1M7 17h2m3 0h2"/>
                     </svg>
                     Booking Calendar
+                </a>
+                <a href="reports.php"<?= $activePage === 'reports' ? ' aria-current="page"' : '' ?>>
+                    <svg class="admin-nav-icon" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M4 3v18h16M8 16v-4m4 4V8m4 8v-6"/>
+                    </svg>
+                    Booking Reports
+                </a>
+            </div>
+            <div class="admin-nav-group" role="group" aria-labelledby="admin-nav-management">
+                <p class="admin-nav-label" id="admin-nav-management">Management</p>
+                <a href="packages.php"<?= $activePage === 'packages' ? ' aria-current="page"' : '' ?>>
+                    <svg class="admin-nav-icon" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Zm0 9 8-4.5M12 12 4 7.5M12 12v9M8 5.25l8 4.5"/>
+                    </svg>
+                    Package Management
                 </a>
             </div>
             <div class="admin-nav-group" role="group" aria-labelledby="admin-nav-activity">
