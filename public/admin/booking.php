@@ -46,7 +46,7 @@ require __DIR__ . '/../../src/includes/admin_header.php';
     <?php require __DIR__ . '/../../src/includes/admin_navbar.php'; ?>
     <main id="main" class="admin-main container-fluid px-3 px-md-4 px-xxl-5 py-3 py-md-4">
         <header class="admin-page-heading">
-            <a class="admin-text-link d-inline-block mb-2" href="bookings.php">Back to bookings</a>
+            <a class="admin-back-link mb-3" href="bookings.php"><?= adminIcon('arrow-left') ?> Back to bookings</a>
             <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
                 <div class="d-flex align-items-center flex-wrap gap-2" data-booking-detail-heading>
                     <h1 class="admin-title"><?= adminEscape($pageTitle) ?></h1>
@@ -54,12 +54,7 @@ require __DIR__ . '/../../src/includes/admin_header.php';
                 </div>
                 <?php if (!$confirmation && !$archiveConfirmation && ($actions || $archiveAction)): ?>
                     <div class="d-flex flex-wrap gap-2" data-booking-detail-actions>
-                        <?php foreach ($actions as $status => $label): ?>
-                            <a class="btn <?= in_array($status, ['Confirmed', 'Completed'], true) ? 'admin-primary' : 'admin-danger' ?>" href="booking.php?<?= adminEscape(http_build_query(['id' => $id, 'action' => $status, 'return' => $returnToList ? 'bookings' : null])) ?>"><?= adminEscape(adminActionLabel($status, $label)) ?></a>
-                        <?php endforeach; ?>
-                        <?php if ($booking['status'] === 'Pending' && !$booking['is_archived']): ?><a class="btn admin-secondary" href="edit-booking.php?id=<?= $id ?>">Edit</a><?php endif; ?>
-                        <a class="btn <?= $archiveAction === 'archive' ? 'admin-danger' : 'admin-primary' ?>" href="booking.php?id=<?= $id ?>&amp;action=<?= $archiveAction ?>"><?= $archiveAction === 'archive' ? 'Archive booking' : 'Restore booking' ?></a>
-                        <?php if ($destructiveAction): ?><a class="btn admin-danger" href="booking.php?id=<?= $id ?>&amp;action=delete">Delete permanently</a><?php endif; ?>
+                        <?php adminBookingActions($booking, detail: true, returnToList: $returnToList); ?>
                     </div>
                 <?php endif; ?>
             </div>
@@ -88,9 +83,9 @@ require __DIR__ . '/../../src/includes/admin_header.php';
             <?php if ($archiveConfirmation): ?>
                 <dialog open id="status-confirmation" class="admin-panel admin-confirm p-3 p-md-4"><h2 class="admin-subtitle"><?= $archiveConfirmation === 'delete' ? 'Delete this booking permanently?' : ucfirst($archiveConfirmation) . ' this booking?' ?></h2><p><?= $archiveConfirmation === 'delete' ? 'This is irreversible. Only the booking record will be removed; audit history is retained.' : ($archiveConfirmation === 'archive' ? 'The booking will be removed from the active list but retained with its history.' : 'The booking will return to the active list with its original status.') ?></p><form action="../api/manage_booking_archive.php" method="post" class="d-flex flex-wrap gap-2"><input type="hidden" name="csrf_token" value="<?= adminEscape($_SESSION['admin_csrf']) ?>"><input type="hidden" name="id" value="<?= $id ?>"><input type="hidden" name="action" value="<?= adminEscape($archiveConfirmation) ?>"><button class="btn <?= $archiveConfirmation === 'restore' ? 'admin-primary' : 'admin-danger' ?>" type="submit"><?= $archiveConfirmation === 'delete' ? 'Delete permanently' : ucfirst($archiveConfirmation) ?></button><a class="btn admin-secondary" href="booking.php?id=<?= $id ?>">Cancel</a></form></dialog>
             <?php endif; ?>
-            <div class="row g-3" data-booking-detail-sections>
+            <div class="admin-panel row g-0" data-booking-detail-sections>
                 <section class="col-12 col-md-6" aria-labelledby="booking-info">
-                    <div class="admin-panel h-100 p-3 p-md-4">
+                    <div class="admin-booking-detail-content p-3 p-md-4">
                         <h2 id="booking-info" class="admin-subtitle mb-3">Booking information</h2>
                         <dl class="admin-fields admin-detail-fields mb-0">
                             <dt>Preferred schedule</dt>
@@ -114,7 +109,7 @@ require __DIR__ . '/../../src/includes/admin_header.php';
                     </div>
                 </section>
                 <section class="col-12 col-md-6" aria-labelledby="customer-info">
-                    <div class="admin-panel h-100 p-3 p-md-4">
+                    <div class="admin-booking-detail-content p-3 p-md-4">
                         <h2 id="customer-info" class="admin-subtitle mb-3">Customer information</h2>
                         <dl class="admin-fields admin-detail-fields mb-0">
                             <dt>Full name</dt><dd><?= adminEscape($booking['full_name']) ?></dd>
@@ -126,7 +121,7 @@ require __DIR__ . '/../../src/includes/admin_header.php';
                     </div>
                 </section>
                 <section class="col-12<?= $booking['special_requests'] !== '' ? ' col-md-6' : '' ?>" aria-labelledby="package-info">
-                    <div class="admin-panel h-100 p-3 p-md-4">
+                    <div class="admin-booking-detail-content p-3 p-md-4">
                         <h2 id="package-info" class="admin-subtitle mb-3">Package</h2>
                         <p class="fw-bold mb-2"><?= adminEscape($booking['package_name']) ?></p>
                         <?php if ($booking['package_description'] !== ''): ?>
@@ -152,7 +147,7 @@ require __DIR__ . '/../../src/includes/admin_header.php';
                 </section>
                 <?php if ($booking['special_requests'] !== ''): ?>
                     <section class="col-12 col-md-6" aria-labelledby="special-requests">
-                        <div class="admin-panel h-100 p-3 p-md-4">
+                        <div class="admin-booking-detail-content p-3 p-md-4">
                             <h2 id="special-requests" class="admin-subtitle mb-3">Special requests</h2>
                             <p class="admin-preserve-lines"><?= adminEscape($booking['special_requests']) ?></p>
                         </div>

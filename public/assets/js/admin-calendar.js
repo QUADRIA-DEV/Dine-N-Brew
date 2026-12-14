@@ -1,7 +1,7 @@
 import { createAvailabilityManager } from './admin-availability.js';
 import { createElement } from './dom.js';
 import { dateKey, monthDates, parseDate, startOfMonth } from './calendar-dates.js';
-import { createBookingDrawer, enableLiveBookingDrawer } from './admin-booking-drawer.js';
+import { createBookingDrawer, enableLiveBookingDrawer } from './admin-booking-drawer.js?v=compact-actions';
 import { renderBookingStatusStrip } from './admin-booking-list.js';
 
 const calendar = document.querySelector('.admin-calendar');

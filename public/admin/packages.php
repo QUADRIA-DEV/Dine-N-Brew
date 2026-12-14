@@ -89,11 +89,12 @@ require __DIR__ . '/../../src/includes/admin_header.php';
 ?>
 <div class="d-xl-flex align-items-xl-start">
     <?php require __DIR__ . '/../../src/includes/admin_navbar.php'; ?>
-    <main id="main" class="admin-main container-fluid px-3 px-md-4 px-xxl-5 py-3 py-md-4">
+    <main id="main" class="admin-main admin-package-workspace container-fluid px-3 px-md-4 px-xxl-5 py-3 py-md-4">
         <header class="admin-page-heading d-flex flex-wrap align-items-center justify-content-between gap-3">
             <div>
                 <?php if ($creating || $editing): ?><a class="admin-text-link" href="packages.php">Back to packages</a><?php endif; ?>
                 <h1 class="admin-title"><?= adminEscape($pageTitle) ?></h1>
+                <?php if (!$creating && !$editing && $error === ''): ?><p class="admin-muted small mt-2"><?= count($packages) ?> party <?= count($packages) === 1 ? 'package' : 'packages' ?></p><?php endif; ?>
             </div>
             <?php if (!$creating && !$editing): ?><a class="btn admin-primary" href="packages.php?add=1">Add party package</a><?php endif; ?>
         </header>
@@ -144,33 +145,38 @@ require __DIR__ . '/../../src/includes/admin_header.php';
                 </form>
             <?php endif; ?>
         <?php elseif ($packages): ?>
-            <div class="row row-cols-1 row-cols-lg-2 row-cols-xxl-3 g-3">
+            <div class="admin-panel admin-package-catalog">
                 <?php foreach ($packages as $package):
                     $details = json_decode($package['details_json'], true);
                     $active = (bool) $package['is_active'];
                     $packageId = (int) $package['id'];
                 ?>
-                    <div class="col">
-                        <article class="admin-panel h-100 p-3 p-md-4 d-flex flex-column">
-                            <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
-                                <h2 class="admin-subtitle text-break"><?= adminEscape($package['name']) ?></h2>
-                                <span class="badge <?= $active ? 'text-bg-success' : 'text-bg-secondary' ?>"><?= $active ? 'Active' : 'Inactive' ?></span>
+                    <article class="admin-package-entry" aria-labelledby="package-title-<?= $packageId ?>">
+                        <div class="row g-4 align-items-start">
+                            <div class="col-12 col-xl-5">
+                                <h2 class="admin-subtitle admin-package-title" id="package-title-<?= $packageId ?>"><?= adminEscape($package['name']) ?></h2>
+                                <span class="admin-badge admin-package-status mt-3" data-state="<?= $active ? 'active' : 'inactive' ?>"><?= $active ? 'Active' : 'Inactive' ?></span>
+                                <p class="admin-package-description mt-3"><?= adminEscape($package['description']) ?></p>
                             </div>
-                            <p class="fw-bold mb-2">PHP <?= number_format((float) $package['base_price'], 2) ?></p>
-                            <p class="text-break"><?= adminEscape($package['description']) ?></p>
-                            <ul class="text-break">
-                                <?php foreach (packageInclusions($details) as $inclusion): ?><li><?= adminEscape($inclusion) ?></li><?php endforeach; ?>
-                            </ul>
-                            <div class="d-flex flex-wrap gap-2 mt-auto">
-                                <a class="btn admin-secondary" href="packages.php?id=<?= $packageId ?>">Edit<span class="visually-hidden"> <?= adminEscape($package['name']) ?></span></a>
-                                <form method="post">
-                                    <input type="hidden" name="csrf_token" value="<?= adminEscape($_SESSION['admin_csrf']) ?>">
-                                    <input type="hidden" name="id" value="<?= $packageId ?>">
-                                    <button class="btn admin-secondary" name="action" value="<?= $active ? 'deactivate' : 'activate' ?>"><?= $active ? 'Deactivate' : 'Reactivate' ?><span class="visually-hidden"> <?= adminEscape($package['name']) ?></span></button>
-                                </form>
+                            <div class="col-12 col-md-7 col-xl-4">
+                                <h3 class="admin-package-inclusions-title">Inclusions</h3>
+                                <ul class="list-unstyled admin-package-inclusions mb-0 mt-3">
+                                    <?php foreach (packageInclusions($details) as $inclusion): ?><li><?= adminEscape($inclusion) ?></li><?php endforeach; ?>
+                                </ul>
                             </div>
-                        </article>
-                    </div>
+                            <div class="col-12 col-md-5 col-xl-3 text-md-end">
+                                <p class="admin-package-price"><span class="admin-package-currency">PHP</span> <?= number_format((float) $package['base_price'], 2) ?></p>
+                                <div class="d-flex flex-wrap align-items-center justify-content-md-end gap-3 mt-3">
+                                    <a class="btn admin-primary" href="packages.php?id=<?= $packageId ?>">Edit package<span class="visually-hidden"> <?= adminEscape($package['name']) ?></span></a>
+                                    <form method="post">
+                                        <input type="hidden" name="csrf_token" value="<?= adminEscape($_SESSION['admin_csrf']) ?>">
+                                        <input type="hidden" name="id" value="<?= $packageId ?>">
+                                        <button class="admin-row-action" name="action" value="<?= $active ? 'deactivate' : 'activate' ?>"><?= $active ? 'Deactivate' : 'Reactivate' ?><span class="visually-hidden"> <?= adminEscape($package['name']) ?></span></button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </article>
                 <?php endforeach; ?>
             </div>
         <?php elseif ($error === ''): ?>

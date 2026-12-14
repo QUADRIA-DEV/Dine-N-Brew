@@ -2,6 +2,41 @@
     document.querySelector('.admin-sidebar-panel')?.classList.add('pt-xl-3');
     document.querySelector('.admin-main')?.classList.add('flex-xl-fill');
 
+    document.addEventListener('click', event => {
+        const activeMenu = event.target.closest('[data-booking-action-menu]');
+        for (const menu of document.querySelectorAll('[data-booking-action-menu][open]')) {
+            if (menu !== activeMenu || event.target.closest('a')) menu.open = false;
+        }
+    });
+    document.addEventListener('toggle', event => {
+        const menu = event.target;
+        if (!menu.matches?.('[data-booking-action-menu]') || !menu.open) return;
+        menu.classList.remove('admin-action-menu-up');
+        menu.style.setProperty('--admin-menu-shift', '0px');
+        const items = menu.querySelector('.admin-action-menu-items');
+        const drawer = menu.closest('.offcanvas-body')?.getBoundingClientRect();
+        const left = drawer ? drawer.left + 8 : 16;
+        const right = drawer ? drawer.right - 8 : innerWidth - 16;
+        items.style.maxWidth = (right - left) + 'px';
+        const bounds = items.getBoundingClientRect();
+        const shift = bounds.left < left ? left - bounds.left : Math.min(0, right - bounds.right);
+        menu.style.setProperty('--admin-menu-shift', shift + 'px');
+        menu.classList.toggle('admin-action-menu-up', bounds.bottom > innerHeight - 16);
+    }, true);
+    document.addEventListener('keydown', event => {
+        if (event.key !== 'Escape') return;
+        const menu = event.target.closest('[data-booking-action-menu][open]');
+        if (!menu) return;
+        event.preventDefault();
+        event.stopPropagation();
+        menu.open = false;
+        menu.querySelector('summary').focus();
+    }, true);
+
+    window.addEventListener('resize', () => {
+        for (const menu of document.querySelectorAll('[data-booking-action-menu][open]')) menu.open = false;
+    });
+
     const loginForm = document.querySelector('[data-admin-login]');
     if (loginForm) enhanceLogin(loginForm);
 

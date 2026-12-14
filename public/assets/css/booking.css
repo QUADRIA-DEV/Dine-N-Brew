@@ -201,11 +201,10 @@
 }
 
 #booking-form {
-    --booking-field-border: #8b7368;
+    --booking-field-border: var(--control-border);
     --booking-field-muted: #71584d;
-    --booking-field-radius: .375rem;
+    --booking-field-radius: var(--control-radius);
     --booking-field-height: 3.125rem;
-    --booking-option-hover: #fff2d5;
 }
 
 #booking-form .form-label {
@@ -368,7 +367,7 @@
     height: 44px;
     flex-shrink: 0;
     border: 1px solid var(--schedule-border);
-    border-radius: 6px;
+    border-radius: var(--control-radius);
     background: var(--white);
     color: var(--brown);
 }
@@ -551,57 +550,6 @@
 
 .schedule-time-select:invalid {
     color: var(--schedule-muted);
-}
-
-@supports (appearance: base-select) {
-    #booking-form .form-select,
-    #booking-form .form-select::picker(select) {
-        appearance: base-select;
-    }
-
-    #booking-form .form-select {
-        display: flex;
-        gap: 4px;
-        align-items: center;
-        padding-inline-end: .5rem;
-        background-image: none;
-    }
-
-    #booking-form .form-select::picker-icon {
-        font-size: .75rem;
-        margin-inline-start: auto;
-    }
-
-    #booking-form .form-select::picker(select) {
-        max-height: min(16rem, 45vh);
-        max-width: calc(100vw - 2rem);
-        font: inherit;
-        margin-block: 4px;
-        padding: 4px;
-        border: 1px solid var(--booking-field-border);
-        border-radius: var(--booking-field-radius);
-        background: var(--cream);
-        color: var(--brown);
-    }
-
-    #booking-form .form-select option {
-        min-height: 36px;
-        padding: 4px;
-        border-radius: 3px;
-        white-space: normal;
-        overflow-wrap: anywhere;
-        font-variant-numeric: tabular-nums;
-    }
-
-    #booking-form .form-select option:disabled {
-        display: none;
-    }
-
-    #booking-form .form-select option:checked,
-    #booking-form .form-select option:hover,
-    #booking-form .form-select option:focus-visible {
-        background: var(--booking-option-hover);
-    }
 }
 
 .booking-calendar :focus-visible,

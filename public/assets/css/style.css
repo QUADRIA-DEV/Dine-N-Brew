@@ -28,6 +28,10 @@
 }
 
 :root {
+    --control-radius: .375rem;
+    --button-radius: 3px;
+    --control-border: #8b7368;
+    --control-hover: #fff2d5;
     --gold: #b16601;
     --yellow: #ffde59;
     --orange: #e76d3b;
@@ -152,7 +156,7 @@ button {
     background: var(--red);
     color: var(--white);
     border: 1px solid transparent;
-    border-radius: 3px;
+    border-radius: var(--button-radius);
     font-size: 16px;
     font-weight: 700;
     line-height: 1.3;
@@ -696,4 +700,55 @@ a.location-card:hover {
 
 .modal-title {
     font-size: 24px;
+}
+
+@supports (appearance: base-select) {
+    :is(#booking-form, .admin-body) .form-select,
+    :is(#booking-form, .admin-body) .form-select::picker(select) {
+        appearance: base-select;
+    }
+
+    :is(#booking-form, .admin-body) .form-select {
+        display: flex;
+        gap: 4px;
+        align-items: center;
+        padding-inline-end: .5rem;
+        background-image: none;
+    }
+
+    :is(#booking-form, .admin-body) .form-select::picker-icon {
+        font-size: .75rem;
+        margin-inline-start: auto;
+    }
+
+    :is(#booking-form, .admin-body) .form-select::picker(select) {
+        max-height: min(16rem, 45vh);
+        max-width: calc(100vw - 2rem);
+        font: inherit;
+        margin-block: 4px;
+        padding: 4px;
+        border: 1px solid var(--control-border);
+        border-radius: var(--control-radius);
+        background: var(--cream);
+        color: var(--brown);
+    }
+
+    :is(#booking-form, .admin-body) .form-select option {
+        min-height: 36px;
+        padding: 4px;
+        border-radius: 3px;
+        white-space: normal;
+        overflow-wrap: anywhere;
+        font-variant-numeric: tabular-nums;
+    }
+
+    #booking-form .form-select option:disabled {
+        display: none;
+    }
+
+    :is(#booking-form, .admin-body) .form-select option:checked,
+    :is(#booking-form, .admin-body) .form-select option:hover,
+    :is(#booking-form, .admin-body) .form-select option:focus-visible {
+        background: var(--control-hover);
+    }
 }

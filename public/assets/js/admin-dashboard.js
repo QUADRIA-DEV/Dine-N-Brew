@@ -1,7 +1,7 @@
 import { loadBookingAvailability } from './booking-availability.js';
 import { createElement } from './dom.js';
 import { dateKey, monthDates, parseDate, startOfMonth } from './calendar-dates.js';
-import { createBookingDrawer, enableLiveBookingDrawer } from './admin-booking-drawer.js';
+import { createBookingDrawer, enableLiveBookingDrawer } from './admin-booking-drawer.js?v=compact-actions';
 
 const monthFormat = new Intl.DateTimeFormat('en-PH', { month: 'long', year: 'numeric' });
 const dayFormat = new Intl.DateTimeFormat('en-PH', { dateStyle: 'full' });

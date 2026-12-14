@@ -64,14 +64,14 @@ function showBooking(drawer, heading, sections, actions) {
         summary.append(badge);
         drawer.body.append(summary);
     }
+    if (actions) {
+        actions.classList.add('admin-booking-drawer-actions');
+        drawer.body.append(actions);
+    }
     for (const section of [...sections.children]) {
         section.className = 'admin-booking-drawer-section';
         section.replaceChildren(...section.firstElementChild.childNodes);
         drawer.body.append(section);
-    }
-    if (actions) {
-        actions.classList.add('admin-booking-drawer-actions');
-        drawer.body.append(actions);
     }
 }
 
