@@ -111,16 +111,26 @@ require __DIR__ . '/../src/includes/navbar.php';
                     <fieldset <?= !$packages ? 'disabled' : '' ?>>
                         <legend>Your details</legend>
                         <div class="row g-3">
-                            <div class="col-12 col-md-6"><?php bookingField('full_name', 'Full name', 'text', true, 'autocomplete="name" minlength="2" maxlength="160"'); ?></div>
-                            <div class="col-12 col-md-6"><?php bookingField('contact_number', 'Contact number', 'tel', true, 'autocomplete="tel" maxlength="30" placeholder="0917 123 4567"'); ?></div>
-                            <div class="col-12"><?php bookingField('email', 'Email address', 'email', false, 'autocomplete="email" maxlength="254"'); ?></div>
+                            <div class="col-12 col-xl-7"><?php bookingField('full_name', 'Full name', 'text', true, 'autocomplete="name" minlength="2" maxlength="160" placeholder="e.g., Juan D. Santos" pattern="(?=.*\p{L})[\p{L}\p{M} .’&#39;\x2d]+" title="Use letters, spaces, hyphens, apostrophes, and periods."'); ?></div>
+                            <div class="col-12 col-xl-5">
+                                <label class="form-label" for="contact_number">Phone Number <span aria-hidden="true">*</span></label>
+                                <div class="input-group has-validation">
+                                    <span class="input-group-text booking-phone-prefix d-none" id="booking-phone-prefix">+63</span>
+                                    <input class="form-control<?= isset($errors['contact_number']) ? ' is-invalid' : '' ?>" id="contact_number" name="contact_number" type="tel"
+                                        value="<?= bookingEscape($_POST['contact_number'] ?? '') ?>" required inputmode="numeric" autocomplete="tel" maxlength="30" placeholder="09XX XXX XXXX"
+                                        aria-describedby="booking-phone-help contact_number-error" <?= isset($errors['contact_number']) ? 'aria-invalid="true"' : '' ?>>
+                                    <div class="invalid-feedback" id="contact_number-error"><?= bookingEscape($errors['contact_number'] ?? '') ?></div>
+                                </div>
+                                <p class="form-text" id="booking-phone-help">Enter an 11-digit Philippine mobile number starting with 09.</p>
+                            </div>
+                            <div class="col-12"><?php bookingField('email', 'Email Address', 'email', true, 'autocomplete="email" maxlength="254" placeholder="e.g., juan.santos@example.com" pattern="[^@\s]+@[^@\s]+\.[^@\s]+"'); ?></div>
                         </div>
                     </fieldset>
                     <fieldset <?= !$packages ? 'disabled' : '' ?>>
                         <legend>Choose your package</legend>
                         <label class="form-label" for="package_id">Package or offer <span aria-hidden="true">*</span></label>
                         <select class="form-select <?= isset($errors['package_id']) ? 'is-invalid' : '' ?>" id="package_id" name="package_id" required aria-describedby="package_id-error package-description" <?= isset($errors['package_id']) ? 'aria-invalid="true"' : '' ?>>
-                            <option value="">Choose an available package</option>
+                            <option value="">Select a package or offer</option>
                             <?php foreach ($packages as $package): ?>
                                 <option value="<?= (int) $package['id'] ?>" data-purpose="<?= bookingEscape($package['booking_purpose']) ?>" data-description="<?= bookingEscape($package['description']) ?>" <?= $selectedId === (string) $package['id'] ? 'selected' : '' ?>><?= bookingEscape($package['name']) ?></option>
                             <?php endforeach; ?>
@@ -128,8 +138,8 @@ require __DIR__ . '/../src/includes/navbar.php';
                         <div class="invalid-feedback" id="package_id-error"><?= bookingEscape($errors['package_id'] ?? '') ?></div>
                         <p class="form-text" id="package-description"></p>
                         <div class="row g-3 mt-1">
-                            <div class="col-12 col-md-7"><?php bookingField('booking_purpose', 'Purpose of gathering', 'text', false, 'maxlength="160"'); ?><p class="form-text" id="purpose-note">Required when the package does not specify a purpose.</p></div>
-                            <div class="col-12 col-md-5"><?php bookingField('guest_count', 'Number of guests', 'number', true, 'min="1" max="2147483647" step="1" inputmode="numeric"'); ?></div>
+                            <div class="col-12 col-md-8"><?php bookingField('booking_purpose', 'Purpose of gathering', 'text', false, 'maxlength="160" placeholder="e.g., Birthday celebration"'); ?><p class="form-text" id="purpose-note">Required when the package does not specify a purpose.</p></div>
+                            <div class="col-12 col-md-4"><?php bookingField('guest_count', 'Number of guests', 'number', true, 'min="1" max="2147483647" step="1" inputmode="numeric" placeholder="e.g., 30"'); ?></div>
                         </div>
                     </fieldset>
                     <fieldset class="booking-schedule" <?= !$packages ? 'disabled' : '' ?>>
@@ -137,19 +147,20 @@ require __DIR__ . '/../src/includes/navbar.php';
                         <p class="schedule-note">Select your preferred date and time. Our team will confirm availability after reviewing your request.</p>
                         <div class="schedule-layout">
                             <div class="booking-calendar" id="booking-calendar" hidden>
+                                <p class="form-label" id="schedule-date-label">Preferred date <span aria-hidden="true">*</span></p>
                                 <div class="calendar-toolbar">
                                     <button class="calendar-nav" type="button" id="calendar-previous" aria-label="Previous month"><?= homepageIcon('arrow-up') ?></button>
                                     <h3 id="calendar-month" aria-live="polite"></h3>
                                     <button class="calendar-nav" type="button" id="calendar-next" aria-label="Next month"><?= homepageIcon('arrow-up') ?></button>
                                 </div>
                                 <div class="calendar-weekdays" aria-hidden="true"><span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span></div>
-                                <div class="calendar-days" id="calendar-days" role="group" aria-labelledby="calendar-month" aria-describedby="preferred_date-error" tabindex="-1"></div>
+                                <div class="calendar-days" id="calendar-days" role="group" aria-labelledby="schedule-date-label calendar-month" aria-describedby="preferred_date-error" tabindex="-1"></div>
                                 <p class="calendar-note">Past dates are crossed out.</p>
                             </div>
                             <div class="schedule-details">
                                 <div class="schedule-field">
-                                    <div class="schedule-date <?= isset($errors['preferred_date']) ? 'is-invalid' : '' ?>" id="schedule-date" role="group" aria-labelledby="schedule-date-label" aria-describedby="preferred_date-error" tabindex="-1" hidden>
-                                        <span class="form-label" id="schedule-date-label">Preferred date <span aria-hidden="true">*</span></span>
+                                    <div class="schedule-date" id="schedule-date" hidden>
+                                        <span class="form-label">Selected date</span>
                                         <p class="schedule-date-value" id="calendar-selection" aria-live="polite">Select your preferred date.</p>
                                     </div>
                                     <label class="form-label" for="preferred_date">Preferred date <span aria-hidden="true">*</span></label>
@@ -160,22 +171,31 @@ require __DIR__ . '/../src/includes/navbar.php';
                                     <div class="schedule-time <?= isset($errors['preferred_time']) ? 'is-invalid' : '' ?>" id="schedule-time" role="group" aria-labelledby="schedule-time-label" aria-describedby="preferred_time-error" tabindex="-1" hidden>
                                         <span class="form-label" id="schedule-time-label">Preferred time <span aria-hidden="true">*</span></span>
                                         <div class="schedule-time-controls">
-                                            <select class="schedule-time-select" id="schedule-hour" aria-label="Hour" aria-describedby="preferred_time-error">
-                                                <option value="" selected disabled>HH</option>
-                                                <?php for ($hour = 1; $hour <= 12; $hour++): ?>
-                                                    <option><?= sprintf('%02d', $hour) ?></option>
-                                                <?php endfor; ?>
-                                            </select>
-                                            <select class="schedule-time-select" id="schedule-minute" aria-label="Minute" aria-describedby="preferred_time-error">
-                                                <option value="" selected disabled>MM</option>
-                                                <?php for ($minute = 0; $minute < 60; $minute++): ?>
-                                                    <option><?= sprintf('%02d', $minute) ?></option>
-                                                <?php endfor; ?>
-                                            </select>
-                                            <select class="schedule-time-select" id="schedule-period" aria-label="AM or PM" aria-describedby="preferred_time-error">
-                                                <option>AM</option>
-                                                <option>PM</option>
-                                            </select>
+                                            <div>
+                                                <label class="schedule-time-label" for="schedule-hour">Hour</label>
+                                                <select class="form-select schedule-time-select" id="schedule-hour" aria-describedby="preferred_time-error">
+                                                    <option value="" selected disabled>—</option>
+                                                    <?php for ($hour = 1; $hour <= 12; $hour++): ?>
+                                                        <option><?= sprintf('%02d', $hour) ?></option>
+                                                    <?php endfor; ?>
+                                                </select>
+                                            </div>
+                                            <div>
+                                                <label class="schedule-time-label" for="schedule-minute">Minute</label>
+                                                <select class="form-select schedule-time-select" id="schedule-minute" aria-describedby="preferred_time-error">
+                                                    <option value="" selected disabled>—</option>
+                                                    <?php for ($minute = 0; $minute < 60; $minute++): ?>
+                                                        <option><?= sprintf('%02d', $minute) ?></option>
+                                                    <?php endfor; ?>
+                                                </select>
+                                            </div>
+                                            <div>
+                                                <label class="schedule-time-label" for="schedule-period">AM or PM</label>
+                                                <select class="form-select schedule-time-select" id="schedule-period" aria-describedby="preferred_time-error">
+                                                    <option>AM</option>
+                                                    <option>PM</option>
+                                                </select>
+                                            </div>
                                         </div>
                                     </div>
                                     <label class="form-label" for="preferred_time">Preferred time <span aria-hidden="true">*</span></label>
@@ -188,10 +208,10 @@ require __DIR__ . '/../src/includes/navbar.php';
                     </fieldset>
                     <fieldset <?= !$packages ? 'disabled' : '' ?>>
                         <legend>Additional information</legend>
-                        <label class="form-label" for="special_requests">Special requests or instructions (optional)</label>
+                        <label class="form-label" for="special_requests">Special requests (optional)</label>
                         <textarea class="form-control <?= isset($errors['special_requests']) ? 'is-invalid' : '' ?>" id="special_requests" name="special_requests" rows="4" maxlength="3000" aria-describedby="special_requests-error requests-help" <?= isset($errors['special_requests']) ? 'aria-invalid="true"' : '' ?>><?= bookingEscape($_POST['special_requests'] ?? '') ?></textarea>
                         <div class="invalid-feedback" id="special_requests-error"><?= bookingEscape($errors['special_requests'] ?? '') ?></div>
-                        <p class="form-text" id="requests-help">Share relevant details about your gathering or any requests you’d like us to consider.</p>
+                        <p class="form-text" id="requests-help">Share any notes about your gathering that we should review.</p>
                     </fieldset>
                     <div class="booking-submit-row">
                         <button class="btn button" id="booking-submit" type="submit" <?= !$packages ? 'disabled' : '' ?>>SUBMIT BOOKING REQUEST</button>

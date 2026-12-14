@@ -24,7 +24,7 @@ $cafeMapQuery = rawurlencode('Dine N’ Brew ' . $cafeAddress);
 $directionsUrl = 'https://www.google.com/maps/search/?api=1&query=' . $cafeMapQuery;
 $instagramUrl = 'https://www.instagram.com/dine_n_brew.stotomas/';
 $threadsUrl = 'https://www.threads.com/@dine_n_brew.stotomas';
-$facebookUrl = 'https://www.facebook.com/search/top?q=' . rawurlencode('Dine N’ Brew Santo Tomas Batangas');
+$facebookUrl = 'https://www.facebook.com/profile.php?id=61573843198174';
 
 $menuPages = [
     'coffee-menu' => 'Coffee',

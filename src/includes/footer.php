@@ -4,9 +4,9 @@
             <a href="<?= $homePrefix ?>#top">DINE N’ BREW</a>
             <p>Your neighborhood stop for coffee, milk tea, and a meal with friends in Santo Tomas, Batangas.</p>
             <div class="social-links">
-                <a href="<?= $facebookUrl ?>" target="_blank" rel="noopener noreferrer" aria-label="Find Dine N’ Brew on Facebook"><img src="assets/img/home/facebook.svg" width="19" height="19" alt=""></a>
+                <a href="<?= $facebookUrl ?>" target="_blank" rel="noopener noreferrer" aria-label="Dine N’ Brew on Facebook"><img src="assets/img/home/facebook.svg" width="19" height="19" alt=""></a>
                 <a href="<?= $instagramUrl ?>" target="_blank" rel="noopener noreferrer" aria-label="Dine N’ Brew on Instagram"><img src="assets/img/home/instagram.svg" width="19" height="19" alt=""></a>
-                <a class="w-auto px-3" href="<?= $threadsUrl ?>" target="_blank" rel="noopener noreferrer" aria-label="Dine N’ Brew on Threads">Threads</a>
+                <a href="<?= $threadsUrl ?>" target="_blank" rel="noopener noreferrer" aria-label="Dine N’ Brew on Threads"><span class="social-icon-threads" aria-hidden="true"></span></a>
             </div>
         </div>
         <nav class="footer-links col-6 col-lg-2" aria-label="Footer menu navigation">

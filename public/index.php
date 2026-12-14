@@ -27,11 +27,8 @@
         <div class="section-heading text-center">
             <p class="section-kicker">Explore</p>
             <h2 id="explore-title">A little more Dine N’ Brew</h2>
-            <div class="cafe-story d-grid gap-3 mx-auto mt-3 text-start">
-                <p>Welcome to Dine N’ Brew, a family-owned cafe built on a shared dream, passion, and the joy of bringing together. Our name represents what we offer: Dine for delicious meals and snacks, and Brew for coffee and non-coffee drinks. But there’s a little more to our name!</p>
-                <p>Inspired by the familiar Batangueño expression 'Dine na, Brew!'—a playful take on inviting someone to stay, eat, and enjoy—we want to create a welcoming space where everyone feels comfortable, valued, and treated like family.</p>
-                <p>We believe great taste and quality should be accessible to everyone. That’s why we serve delicious, satisfying food and great-tasting drinks at affordable prices, especially for students, working professionals, and our local community in the province of Batangas.</p>
-            </div>
+            <p class="mt-3">A family-owned café built on shared dreams, passion, and the joy of bringing people together.</p>
+            <a class="cafe-story-link d-inline-flex align-items-center gap-1 mt-2" href="#cafe-about" data-bs-toggle="modal" aria-haspopup="dialog">Learn More About Us <?= homepageIcon('arrow-up-right') ?></a>
         </div>
         <div class="row g-4">
             <div class="col-12 col-md-4">
@@ -88,10 +85,12 @@
                 <a class="btn button social-button" href="<?= $instagramUrl ?>" target="_blank" rel="noopener noreferrer" aria-label="View Dine N’ Brew on Instagram">
                     <img src="assets/img/home/instagram.svg" width="19" height="19" alt=""> Instagram
                 </a>
-                <a class="btn button button-outline social-button" href="<?= $facebookUrl ?>" target="_blank" rel="noopener noreferrer" aria-label="Find Dine N’ Brew on Facebook">
+                <a class="btn button button-outline social-button" href="<?= $facebookUrl ?>" target="_blank" rel="noopener noreferrer" aria-label="View Dine N’ Brew on Facebook">
                     <span class="social-icon-facebook" aria-hidden="true"></span> Facebook
                 </a>
-                <a class="btn button button-outline social-button" href="<?= $threadsUrl ?>" target="_blank" rel="noopener noreferrer" aria-label="View Dine N’ Brew on Threads">Threads</a>
+                <a class="btn button button-outline social-button" href="<?= $threadsUrl ?>" target="_blank" rel="noopener noreferrer" aria-label="View Dine N’ Brew on Threads">
+                    <span class="social-icon-threads" aria-hidden="true"></span> Threads
+                </a>
             </div>
         </div>
         <div class="moments-gallery">
@@ -146,6 +145,21 @@
         </div>
     </section>
 </main>
+<div class="modal fade about-modal" id="cafe-about" tabindex="-1" aria-labelledby="cafe-about-title" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title" id="cafe-about-title">About Us</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close About Us"></button>
+            </div>
+            <div class="modal-body p-3 p-sm-4">
+                <p class="mb-3">Welcome to Dine N’ Brew, a family-owned cafe built on a shared dream, passion, and the joy of bringing together. Our name represents what we offer: Dine for delicious meals and snacks, and Brew for coffee and non-coffee drinks. But there’s a little more to our name!</p>
+                <p class="mb-3">Inspired by the familiar Batangueño expression 'Dine na, Brew!'—a playful take on inviting someone to stay, eat, and enjoy—we want to create a welcoming space where everyone feels comfortable, valued, and treated like family.</p>
+                <p>We believe great taste and quality should be accessible to everyone. That’s why we serve delicious, satisfying food and great-tasting drinks at affordable prices, especially for students, working professionals, and our local community in the province of Batangas.</p>
+            </div>
+        </div>
+    </div>
+</div>
 <div class="modal fade menu-modal" id="cafe-menu" tabindex="-1" aria-labelledby="cafe-menu-title" aria-hidden="true">
     <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
         <div class="modal-content">

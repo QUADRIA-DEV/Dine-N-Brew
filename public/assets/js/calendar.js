@@ -3,6 +3,7 @@ import { dateKey, daysInMonth, parseDate, startOfMonth } from './calendar-dates.
 export function enhanceBookingCalendar(form) {
     const dateInput = form.querySelector('#preferred_date');
     const dateLabel = dateInput?.labels?.[0];
+    const dateError = form.querySelector('#preferred_date-error');
     const calendar = form.querySelector('#booking-calendar');
     const days = calendar?.querySelector('#calendar-days');
     const monthLabel = calendar?.querySelector('#calendar-month');
@@ -10,7 +11,7 @@ export function enhanceBookingCalendar(form) {
     const next = calendar?.querySelector('#calendar-next');
     const summary = form.querySelector('#schedule-date');
     const selection = summary?.querySelector('#calendar-selection');
-    if (!dateInput?.min || !dateInput.max || !dateLabel || !days || !monthLabel || !previous || !next || !selection) return null;
+    if (!dateInput?.min || !dateInput.max || !dateLabel || !dateError || !days || !monthLabel || !previous || !next || !selection) return null;
 
     const today = dateInput.min;
     const lastDate = dateInput.max;
@@ -23,6 +24,12 @@ export function enhanceBookingCalendar(form) {
 
     function selectedDate() {
         return dateInput.validity.valid ? dateInput.value : '';
+    }
+
+    function describeDateError(button = days.querySelector('[tabindex="0"]')) {
+        if (!button) return;
+        if (dateError.textContent) button.setAttribute('aria-describedby', dateError.id);
+        else button.removeAttribute('aria-describedby');
     }
 
     function renderCalendar(focusDate) {
@@ -66,7 +73,10 @@ export function enhanceBookingCalendar(form) {
             days.append(button);
         }
 
-        if (active) active.tabIndex = 0;
+        if (active) {
+            active.tabIndex = 0;
+            describeDateError(active);
+        }
         return active;
     }
 
@@ -97,7 +107,9 @@ export function enhanceBookingCalendar(form) {
         if (!(button instanceof HTMLButtonElement) || !button.dataset.date || button.disabled) return;
         dateInput.value = button.dataset.date;
         dateInput.dispatchEvent(new Event('input', { bubbles: true }));
-        days.querySelector('[aria-pressed="true"]')?.focus();
+        const selected = days.querySelector('[aria-pressed="true"]');
+        describeDateError(selected);
+        selected?.focus();
     });
 
     days.addEventListener('keydown', event => {
@@ -112,12 +124,20 @@ export function enhanceBookingCalendar(form) {
         month = startOfMonth(key);
         renderCalendar(key)?.focus();
     });
+    days.addEventListener('focus', () => {
+        const active = days.querySelector('[tabindex="0"]');
+        describeDateError(active);
+        active?.focus();
+    });
 
     dateLabel.hidden = true;
     dateInput.hidden = true;
+    days.removeAttribute('aria-describedby');
+    new MutationObserver(() => describeDateError()).observe(dateError, { childList: true, characterData: true, subtree: true });
+    calendar.append(dateError);
     calendar.hidden = false;
     summary.hidden = false;
     updateSummary();
     renderCalendar();
-    return { target: summary, focusTarget: days };
+    return { target: calendar, focusTarget: days, describedControls: [days] };
 }

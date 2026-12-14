@@ -129,9 +129,94 @@
     background: #ffde5926;
 }
 
+#booking-form {
+    --booking-field-border: #8b7368;
+    --booking-field-muted: #71584d;
+    --booking-field-radius: .375rem;
+    --booking-field-height: 3.125rem;
+}
+
+#booking-form .form-label {
+    margin-bottom: .375rem;
+}
+
+#booking-form :is(.form-control, .form-select) {
+    min-height: var(--booking-field-height);
+    border-color: var(--booking-field-border);
+    border-radius: var(--booking-field-radius);
+}
+
+#booking-form .form-select {
+    padding-inline-end: 2.25rem;
+}
+
+#booking-form .form-control::placeholder {
+    color: var(--booking-field-muted);
+    opacity: 1;
+}
+
+#booking-form :is(.form-control, .form-select):focus {
+    border-color: var(--gold);
+    box-shadow: none;
+    outline: 2px solid var(--gold);
+    outline-offset: 1px;
+}
+
+#booking-form :is(.form-control, .form-select).is-invalid {
+    border-color: var(--red);
+}
+
+#booking-form :is(.form-control, .form-select):disabled {
+    background-color: #f4eee7;
+    color: var(--booking-field-muted);
+    cursor: not-allowed;
+}
+
+#booking-form textarea.form-control {
+    min-height: 7.5rem;
+    resize: vertical;
+}
+
+.booking-phone-prefix {
+    color: var(--brown);
+    background: var(--cream);
+    border-color: var(--booking-field-border);
+    border-radius: var(--booking-field-radius);
+    font-weight: 600;
+}
+
+#booking-form .booking-phone-prefix:not(.d-none) + .form-control {
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
+}
+
+#booking-form .booking-phone-prefix.d-none + .form-control {
+    margin-left: 0;
+    border-start-start-radius: var(--booking-field-radius);
+    border-end-start-radius: var(--booking-field-radius);
+}
+
 .invalid-feedback {
     color: var(--red);
     font-size: 15px;
+}
+
+#booking-form .form-text {
+    color: var(--booking-field-muted);
+    line-height: 1.4;
+}
+
+#booking-form .form-text:empty:not([role="status"]),
+#booking-form .invalid-feedback:not(:empty) + .form-text,
+#booking-form .input-group:has(.is-invalid) + .form-text,
+.booking-calendar.is-invalid .calendar-note {
+    display: none;
+}
+
+#booking-form .invalid-feedback:not(:empty) {
+    display: block;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
 }
 
 #booking-form .booking-schedule {
@@ -169,6 +254,10 @@
 
 .booking-calendar {
     background: var(--schedule-paper);
+}
+
+.booking-calendar.is-invalid {
+    border-color: var(--red);
 }
 
 .booking-schedule [hidden] {
@@ -307,10 +396,6 @@
     font-weight: 700;
 }
 
-.schedule-date.is-invalid .schedule-date-value {
-    color: var(--red);
-}
-
 .schedule-time-controls {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -318,14 +403,17 @@
     max-width: 16rem;
 }
 
-.schedule-time-select {
-    min-width: 0;
-    min-height: 44px;
-    padding: 6px;
-    border: 1px solid var(--schedule-border);
-    border-radius: 5px;
-    background: var(--white);
-    color: var(--brown);
+.schedule-time-label {
+    display: block;
+    margin-bottom: .25rem;
+    color: var(--booking-field-muted);
+    font-size: .875rem;
+}
+
+#booking-form .schedule-time-select {
+    padding: .5rem 1.5rem .5rem .5rem;
+    background-position: right .375rem center;
+    background-size: .75rem .625rem;
     font-weight: 600;
     font-variant-numeric: tabular-nums;
 }
@@ -334,33 +422,23 @@
     color: var(--schedule-muted);
 }
 
-.schedule-time-select:enabled:hover,
-.schedule-time-select:focus-visible {
-    border-color: var(--gold);
-}
-
-.schedule-time.is-invalid .schedule-time-select {
-    border-color: var(--red);
-}
-
-.schedule-time-select:disabled {
-    opacity: .6;
-    cursor: not-allowed;
-}
-
 @supports (appearance: base-select) {
     .schedule-time-select,
     .schedule-time-select::picker(select) {
         appearance: base-select;
     }
 
-    .schedule-time-select {
+    #booking-form .schedule-time-select {
+        display: flex;
         gap: 4px;
         align-items: center;
+        padding-inline-end: .5rem;
+        background-image: none;
     }
 
     .schedule-time-select::picker-icon {
         font-size: .75rem;
+        margin-inline-start: auto;
     }
 
     .schedule-time-select::picker(select) {
