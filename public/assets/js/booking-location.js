@@ -42,9 +42,11 @@ export function enhanceBookingLocation(form, reportError) {
         const barangay = barangays().find(row => row[0] === controls.barangay.value);
         const venue = controls.venue.value.trim().replace(/\s+/gu, ' ');
         const street = controls.street.value.trim().replace(/\s+/gu, ' ');
-        address.value = selectedRegion && city && barangay && (venue || street)
+        address.value = selectedRegion && city && barangay && street
             ? [venue, street, barangay[1], barangay[2], city.name, province?.name, selectedRegion.name, 'Philippines']
-                .filter(Boolean).join(', ')
+                .filter(Boolean)
+                .filter((part, index, parts) => parts.findIndex(value => value.toLowerCase() === part.toLowerCase()) === index)
+                .join(', ')
             : '';
         address.dispatchEvent(new Event('input', { bubbles: true }));
         if ([...address.value].length > 255) {

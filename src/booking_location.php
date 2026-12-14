@@ -42,13 +42,19 @@ function formatBookingLocation(array $input): array
             $errors['location_' . $part] = 'Use up to ' . $limit . ' characters for this address detail.';
         }
     }
-    if ($parts['venue'] === '' && $parts['street'] === '') {
-        $errors['event_location'] = 'Add a venue name or street/building details for your event.';
+    if ($parts['street'] === '') {
+        $errors['location_street'] = 'Enter street, building, or landmark details for your event.';
     }
-    $formatted = implode(', ', array_filter([
+    $segments = [];
+    foreach ([
         $parts['venue'], $parts['street'], $barangay[1] ?? '', $barangay[2] ?? '', $city['name'] ?? '',
         $province['name'] ?? '', $region['name'] ?? '', 'Philippines',
-    ], fn ($value) => $value !== ''));
+    ] as $segment) {
+        if ($segment !== '' && !preg_grep('/\A' . preg_quote($segment, '/') . '\z/iu', $segments)) {
+            $segments[] = $segment;
+        }
+    }
+    $formatted = implode(', ', $segments);
     if (!preg_match('/^.{1,255}$/us', $formatted)) {
         $errors['event_location'] = 'Shorten the venue or street details so the complete address is within 255 characters.';
     }

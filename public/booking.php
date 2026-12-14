@@ -52,6 +52,9 @@ function bookingField(string $name, string $label, string $type = 'text', bool $
     $requiredAttribute = $required ? 'required' : '';
     $labelNote = $required ? ' <span aria-hidden="true">*</span>' : ' (optional)';
     $description = $name . '-error';
+    if ($name === 'location_street') {
+        $description .= ' location-street-help';
+    }
     if ($name === 'booking_purpose') {
         $description .= ' purpose-note';
     }
@@ -164,9 +167,8 @@ require __DIR__ . '/../src/includes/navbar.php';
                     </fieldset>
                     <fieldset id="booking-location" <?= !$packages ? 'disabled' : '' ?>>
                         <legend>Event Location <span aria-hidden="true">*</span></legend>
-                        <p class="form-text mt-0">Choose your event address and add a venue name or street/building details.</p>
                         <div class="row g-3">
-                            <div class="col-12"><?php bookingField('location_venue', 'Event Venue / Establishment Name', 'text', false, 'maxlength="120" autocomplete="organization" placeholder="e.g., Santos Events Place"'); ?></div>
+                            <div class="col-12"><?php bookingField('location_venue', 'Event Venue / Establishment Name', 'text', false, 'maxlength="120" autocomplete="organization" placeholder="e.g. Function Hall, Café, or Establishment"'); ?></div>
                             <?php foreach (['region' => 'Region', 'province' => 'Province (where applicable)', 'city' => 'City / Municipality', 'barangay' => 'Barangay'] as $part => $label): ?>
                                 <?php $locationField = 'location_' . $part; ?>
                                 <div class="col-12 col-md-6">
@@ -179,7 +181,10 @@ require __DIR__ . '/../src/includes/navbar.php';
                                     <div class="invalid-feedback" id="<?= $locationField ?>-error"><?= bookingEscape($errors[$locationField] ?? '') ?></div>
                                 </div>
                             <?php endforeach; ?>
-                            <div class="col-12"><?php bookingField('location_street', 'Street / Building / Additional Address', 'text', false, 'maxlength="160" autocomplete="street-address" placeholder="e.g., 12 Malvar Street, Building A"'); ?></div>
+                            <div class="col-12">
+                                <?php bookingField('location_street', 'Street, Building, or Landmark', 'text', true, 'maxlength="160" autocomplete="street-address" placeholder="House/lot number, street, building, subdivision, or nearby landmark"'); ?>
+                                <p class="form-text mb-0" id="location-street-help">Provide specific details to help our team locate your event venue.</p>
+                            </div>
                             <div class="col-12">
                                 <?php bookingField('event_location', 'Complete Event Address', 'text', true, 'readonly placeholder="Your complete address will appear here"'); ?>
                                 <p class="form-text mb-0" id="location-length-note">Complete address must fit within 255 characters.</p>
@@ -188,7 +193,6 @@ require __DIR__ . '/../src/includes/navbar.php';
                         <p class="form-text mb-0" id="location-load-status" role="status">Loading Philippine location options…</p>
                         <button class="btn button button-outline mt-2" id="location-retry" type="button" hidden>Retry loading locations</button>
                         <noscript><p class="form-text">Enable JavaScript to choose the event location.</p></noscript>
-                        <p class="form-text mb-0">Location names from the Philippine Statistics Authority PSGC, June 2026.</p>
                     </fieldset>
                     <fieldset class="booking-schedule" <?= !$packages ? 'disabled' : '' ?>>
                         <legend>Preferred Schedule</legend>

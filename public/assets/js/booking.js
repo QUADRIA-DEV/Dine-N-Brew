@@ -2,7 +2,7 @@ import { enhanceBookingCalendar } from './calendar.js';
 import { bookingHoliday } from './calendar-dates.js';
 import { enhanceBookingPhone, localMobileDigits, validateBookingPhone } from './booking-phone.js';
 import { showWebsiteFeedback } from './experience-feedback.js?v=feedback';
-import { enhanceBookingLocation } from './booking-location.js';
+import { enhanceBookingLocation } from './booking-location.js?v=required-street';
 
 const requiredMessages = {
     full_name: 'Enter your full name.',
@@ -13,7 +13,8 @@ const requiredMessages = {
     guest_count: 'Enter the number of guests.',
     preferred_date: 'Select your preferred date.',
     preferred_time: 'Select an hour and minute for your preferred time.',
-    event_location: 'Complete the event location, including a venue name or street/building details.',
+    event_location: 'Complete the event location, including street, building, or landmark details.',
+    location_street: 'Enter street, building, or landmark details for your event.',
     location_region: 'Select a region.',
     location_province: 'Select a province or an independent city area.',
     location_city: 'Select a city or municipality.',

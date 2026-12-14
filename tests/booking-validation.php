@@ -100,8 +100,46 @@ foreach ($data['regions'] as $region) {
     break;
 }
 $public = $input + ['location_region' => $region['code'], 'location_province' => $province['code'],
-    'location_city' => $city['code'], 'location_barangay' => $barangay[0], 'location_venue' => 'Test venue'];
+    'location_city' => $city['code'], 'location_barangay' => $barangay[0], 'location_venue' => 'Test venue', 'location_street' => '12 Test Street'];
 $result = submitPackageBooking($db, $public, str_repeat('a', 64));
 checkValidation($result['code'] === 201 && $db->lastStatement->parameters[4] === $input['booking_purpose'], 'Submission must use the customer purpose independently of package defaults.');
 checkValidation($db->lastStatement->parameters[7] === '02:30', 'Public submission must calculate overnight end time.');
 echo "PASS: SQL parameter contracts, retained schedule seconds, independent purpose and calculated end time using an in-memory PDO double; no database writes.\n";
+
+foreach (['', '   ', "\t\n", "\u{00a0}\u{3000}"] as $street) {
+    [$address, $errors] = formatBookingLocation(array_replace($public, ['location_street' => $street]));
+    checkValidation($address === '' && isset($errors['location_street']), 'Missing or whitespace-only street details must fail, even with a venue.');
+    $result = submitPackageBooking($db, array_replace($public, ['location_street' => $street]), str_repeat('b', 64));
+    checkValidation($result['code'] === 422 && isset($result['errors']['location_street']), 'Submission must reject empty street details.');
+}
+[$address, $errors] = formatBookingLocation(array_replace($public, ['location_venue' => '', 'location_street' => '  12   Main Street  ']));
+checkValidation(!$errors && str_starts_with($address, '12 Main Street, '), 'Street details must be normalized and work without a venue.');
+[$address, $errors] = formatBookingLocation(array_replace($public, ['location_venue' => 'Main Street', 'location_street' => 'main street']));
+checkValidation(!$errors && substr_count(strtolower($address), 'main street') === 1, 'Duplicate address segments must appear once.');
+foreach ($data['regions'] as $caseRegion) {
+    if (!$caseRegion['independent']) continue;
+    $caseCity = $caseRegion['independent'][0];
+    $caseBarangay = $data['areas'][$caseCity['code']]['cities'][0]['barangays'][0];
+    $case = array_replace($public, ['location_region' => $caseRegion['code'], 'location_province' => 'independent',
+        'location_city' => $caseCity['code'], 'location_barangay' => $caseBarangay[0], 'location_venue' => '']);
+    [$address, $errors] = formatBookingLocation($case);
+    checkValidation(!$errors && str_contains($address, $caseCity['name']) && str_contains($address, $caseRegion['name']), 'Independent locations must not require a province.');
+    if (!$caseRegion['provinces']) {
+        [$address, $errors] = formatBookingLocation(array_replace($case, ['location_province' => '']));
+        checkValidation(!$errors, 'Regions without provinces must also accept an omitted province.');
+    }
+}
+$boundary = array_replace($public, ['location_venue' => 'V', 'location_street' => 'S']);
+[$address, $errors] = formatBookingLocation($boundary);
+$padding = 255 - preg_match_all('/./us', $address);
+$venuePadding = min(119, $padding);
+$boundary['location_venue'] .= str_repeat('V', $venuePadding);
+$boundary['location_street'] .= str_repeat('S', $padding - $venuePadding);
+[$address, $errors] = formatBookingLocation($boundary);
+checkValidation(!$errors && preg_match_all('/./us', $address) === 255, 'Exactly 255 address characters must pass.');
+$boundary['location_street'] .= 'S';
+[$address, $errors] = formatBookingLocation($boundary);
+checkValidation($address === '' && isset($errors['event_location']), 'An address over 255 characters must fail without truncation.');
+$result = submitPackageBooking($db, array_replace($public, ['location_venue' => '', 'location_street' => '  12   Main Street  ']), str_repeat('c', 64));
+checkValidation($result['code'] === 201 && str_starts_with($db->lastStatement->parameters[8], '12 Main Street, '), 'A valid street with no venue must preserve the successful submission contract and normalized stored address.');
+echo "PASS: required street details, whitespace rejection, optional venue, segment deduplication, independent/province-free locations, and 255-character boundary; no database writes.\n";
