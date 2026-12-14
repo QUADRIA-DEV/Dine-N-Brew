@@ -5,6 +5,7 @@ function homepageIcon(string $name, int $size = 16): string
         'arrow-up-right' => '<path d="M4 12 12 4M4 4h8v8"/>',
         'arrow-up' => '<path d="M8 13V3M3 8l5-5 5 5"/>',
         'menu' => '<path d="M2 4h12M2 8h12M2 12h12"/>',
+        'close' => '<path d="m3 3 10 10M13 3 3 13"/>',
     ];
 
     return '<svg class="icon" width="' . $size . '" height="' . $size

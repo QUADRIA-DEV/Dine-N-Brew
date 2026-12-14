@@ -502,8 +502,8 @@ button {
     display: grid;
     grid-template-rows: auto minmax(0, 1fr);
     gap: clamp(16px, 3vh, 28px);
-    block-size: min(44rem, calc(100vh - var(--moments-scroll-offset)));
-    block-size: min(44rem, calc(100svh - var(--moments-scroll-offset)));
+    block-size: min(44rem, calc(100vh - var(--site-header-height, 6rem) - var(--moments-scroll-offset)));
+    block-size: min(44rem, calc(100svh - var(--site-header-height, 6rem) - var(--moments-scroll-offset)));
     padding-block: clamp(16px, 4vh, 36px);
     scroll-margin-top: var(--moments-scroll-offset);
     container-type: inline-size;

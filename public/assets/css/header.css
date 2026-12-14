@@ -1,3 +1,7 @@
+html {
+    scroll-padding-top: var(--site-header-height, 6rem);
+}
+
 .skip-link {
     position: absolute;
     top: -100px;
@@ -12,17 +16,15 @@
 }
 
 .site-header {
-    top: 0;
-    left: 0;
-    right: 0;
     background: #fff9e9ed;
-    padding-block: 26px;
-    position: absolute;
-    z-index: 2;
+}
+
+.homepage .hero {
+    margin-top: calc(-1 * var(--site-header-height, 6rem));
 }
 
 .primary-nav {
-    gap: 16px 28px;
+    gap: .75rem clamp(1.25rem, 3vw, 2.5rem);
     min-height: 44px;
 }
 
@@ -36,30 +38,66 @@
     white-space: nowrap;
 }
 
+.site-navigation {
+    --bs-offcanvas-width: min(22rem, calc(100% - 2rem));
+    --bs-offcanvas-bg: var(--cream);
+    --bs-offcanvas-color: var(--brown);
+    --bs-offcanvas-padding-x: 1.25rem;
+    --bs-offcanvas-padding-y: 1rem;
+}
+
+.site-navigation .offcanvas-header {
+    justify-content: space-between;
+    gap: .75rem;
+    border-bottom: 1px solid var(--border-subtle);
+}
+
+.site-navigation .offcanvas-body {
+    overscroll-behavior: contain;
+}
+
 .page-links {
-    gap: clamp(18px, 2.2vw, 32px);
     font-weight: 700;
-    align-items: flex-start;
 }
 
-.page-links a:hover {
+.page-links > a:not(.nav-booking) {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding-block: .5rem;
+    white-space: nowrap;
+}
+
+.page-links > a:not(.nav-booking):hover {
     color: var(--red);
+    text-decoration: underline;
 }
 
-.nav-toggle {
-    border: 1px solid var(--brown);
+.nav-icon-button {
+    display: inline-grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    flex: none;
+    padding: 0;
+    border: 1px solid var(--border-subtle);
     border-radius: 3px;
-    padding: 10px 14px;
-    font-size: 14px;
-    font-weight: 700;
+    background: transparent;
+    color: var(--brown);
+}
+
+.nav-icon-button:hover {
+    background: var(--cream);
+    border-color: var(--brown);
+}
+
+.nav-toggle[aria-expanded="false"] .nav-close-icon,
+.nav-toggle[aria-expanded="true"] .nav-menu-icon {
+    display: none;
 }
 
 .nav-booking {
+    min-height: 44px;
     padding: 10px 20px;
-}
-
-.booking-page .site-header,
-.offers-page .site-header {
-    position: relative;
-    background: var(--white);
+    white-space: nowrap;
 }
