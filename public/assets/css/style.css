@@ -262,73 +262,78 @@ button {
 }
 
 .menu-section {
-    --menu-divider: #fff9e952;
     background: #8f3028;
     color: var(--cream);
     padding-block: clamp(40px, 5vw, 72px);
-}
-
-.menu-spread {
-    --bs-gutter-x: clamp(32px, 6vw, 86px);
-}
-
-.menu-eyebrow {
-    font-size: 14px;
-    font-weight: 600;
-    letter-spacing: .1em;
-    margin-bottom: 14px;
+    text-align: center;
 }
 
 .menu-section h2 {
-    font-size: clamp(48px, 5.625vw, 81px);
+    font-size: clamp(2.625rem, 5.35vw, 4.5rem);
     line-height: 1.07;
     letter-spacing: -.006em;
-    margin-bottom: 18px;
+    margin-bottom: .75rem;
 }
 
-.menu-index {
-    border-top: 1px solid var(--menu-divider);
+.menu-section p {
+    font-size: 1.125rem;
 }
 
-.menu-index a {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    padding-block: 8px;
-    border-bottom: 1px solid var(--menu-divider);
-    font-size: 22px;
+.menu-open {
+    background: var(--cream);
+    color: var(--brown);
+}
+
+.menu-open:hover,
+.menu-open:active,
+.menu-open:focus-visible {
+    background: var(--yellow);
+    color: var(--brown);
+}
+
+.menu-modal.fade .modal-dialog {
+    transform: none;
+}
+
+.menu-modal .modal-content {
+    background: var(--cream);
+    color: var(--brown);
+}
+
+.menu-modal .btn-close {
+    width: 2.75rem;
+    height: 2.75rem;
+    box-sizing: border-box;
+}
+
+.menu-photo {
+    display: block;
+    width: min(100%, 26rem);
+    margin-inline: auto;
+    color: inherit;
     font-weight: 600;
-    line-height: 27px;
+    cursor: zoom-in;
 }
 
-.menu-index a:hover, .menu-full-link:hover {
-    color: var(--yellow);
+.menu-photo:hover span {
+    text-decoration: underline;
 }
 
-.menu-index a span:last-child {
-    font-size: 13px;
-    letter-spacing: .08em;
-}
-
-.menu-full-link {
-    display: inline-block;
-    margin-top: 14px;
-    font-size: 16px;
-}
-
-.menu-counter img {
+.menu-gallery-image {
     width: 100%;
     height: auto;
-    aspect-ratio: 650 / 420;
-    object-fit: cover;
-    border: 7px solid var(--cream);
+    object-fit: contain;
+    border: 1px solid var(--border-subtle);
 }
 
-.menu-counter figcaption {
-    margin-top: 9px;
-    font-size: 15px;
-    line-height: 21px;
+.menu-photo span {
+    display: block;
+    margin-top: .375rem;
+}
+
+.menu-image-enlarged {
+    width: min(100%, 37.5rem);
+    margin-inline: auto;
 }
 
 .explore-section {

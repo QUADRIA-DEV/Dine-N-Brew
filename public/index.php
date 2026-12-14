@@ -19,29 +19,9 @@
         </div>
     </section>
     <section class="menu-section page-gutter" id="menu" aria-labelledby="menu-title">
-        <div class="row align-items-center gy-4 menu-spread">
-            <div class="col-12 col-lg-5">
-                <p class="menu-eyebrow">02 / WHAT WE SERVE</p>
-                <h2 id="menu-title">GOOD FOOD.<br>GOOD BREWS.</h2>
-                <div class="menu-index">
-                    <?php foreach ($menuCategories as $index => $name): ?>
-                        <a href="#cafe-menu" data-bs-toggle="modal" aria-label="View <?= $name ?> on the café menu">
-                            <span><?= $name ?></span>
-                            <span><?= sprintf('%02d', $index + 1) ?></span>
-                        </a>
-                    <?php endforeach; ?>
-                </div>
-                <a class="menu-full-link" href="#cafe-menu" data-bs-toggle="modal">View the photographed menu <?= homepageIcon('arrow-up-right') ?></a>
-            </div>
-            <div class="col-12 col-lg-7">
-                <figure class="menu-counter">
-                    <a href="#cafe-menu" data-bs-toggle="modal" aria-label="Open the café menu photograph">
-                        <img src="assets/img/cafe/food-and-drinks-menu.jpg" alt="Dine N’ Brew’s menu boards and snack menu at the Sto. Tomas counter" width="4032" height="3024" loading="lazy">
-                    </a>
-                    <figcaption>The menu, as seen at our Sto. Tomas counter.</figcaption>
-                </figure>
-            </div>
-        </div>
+        <h2 id="menu-title"><span class="d-inline-block">GOOD FOOD.</span> <span class="d-inline-block">GOOD BREWS.</span></h2>
+        <p>Explore our coffee, milk tea, rice meals, and snacks.</p>
+        <button class="btn button menu-open mt-3" type="button" data-bs-toggle="modal" data-bs-target="#cafe-menu" aria-haspopup="dialog">View Our Menu <?= homepageIcon('arrow-up-right') ?></button>
     </section>
     <section class="explore-section page-gutter" id="our-cafe" aria-labelledby="explore-title">
         <div class="section-heading text-center">
@@ -160,15 +140,33 @@
         </div>
     </section>
 </main>
-<div class="modal" id="cafe-menu" tabindex="-1" aria-labelledby="cafe-menu-title" aria-hidden="true">
+<div class="modal fade menu-modal" id="cafe-menu" tabindex="-1" aria-labelledby="cafe-menu-title" aria-hidden="true">
     <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
         <div class="modal-content">
             <div class="modal-header">
-                <h2 class="modal-title" id="cafe-menu-title">The Dine N’ Brew menu</h2>
+                <h2 class="modal-title" id="cafe-menu-title">Our Menu</h2>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close menu"></button>
             </div>
-            <div class="modal-body"><img class="w-100" src="assets/img/cafe/food-and-drinks-menu.jpg" width="4032" height="3024" alt="The café’s photographed menu with drinks, rice meals, and snacks"></div>
+            <div class="modal-body p-3 p-md-4">
+                <div data-menu-gallery>
+                    <div class="row row-cols-1 row-cols-md-3 g-3 g-lg-4">
+                        <?php foreach ($menuPages as $menuFile => $menuName): ?>
+                            <div class="col">
+                                <a class="menu-photo" href="assets/img/menu/<?= $menuFile ?>.jpg" aria-label="Enlarge <?= htmlspecialchars($menuName) ?> menu">
+                                    <img class="menu-gallery-image" src="assets/img/menu/<?= $menuFile ?>-preview.webp" alt="<?= htmlspecialchars($menuName) ?> menu" width="900" height="1600" loading="lazy">
+                                    <span><?= htmlspecialchars($menuName) ?></span>
+                                </a>
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
+                </div>
+                <div data-menu-enlarged hidden>
+                    <button class="btn button button-outline mb-3" type="button" data-menu-back>Back to menu</button>
+                    <img class="menu-gallery-image menu-image-enlarged" alt="" width="3375" height="6000">
+                </div>
+            </div>
         </div>
     </div>
 </div>
+<script src="assets/js/menu-gallery.js" defer></script>
 <?php require __DIR__ . '/../src/includes/footer.php'; ?>

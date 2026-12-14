@@ -20,4 +20,8 @@ $directionsUrl = 'https://www.google.com/maps/search/?api=1&query=Dine+N+Brew+6+
 $instagramUrl = 'https://www.instagram.com/dine_n_brew.stotomas/';
 $facebookUrl = 'https://www.facebook.com/search/top?q=Dine%20N%E2%80%99%20Brew%20Sto.%20Tomas';
 
-$menuCategories = ['Coffee', 'Milk tea', 'Rice meals', 'Bites'];
+$menuPages = [
+    'coffee-menu' => 'Coffee',
+    'milktea-menu' => 'Milk Tea',
+    'ricemeal-menu' => 'Rice Meals & Snacks',
+];
