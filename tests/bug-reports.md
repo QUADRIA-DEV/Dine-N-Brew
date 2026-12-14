@@ -72,11 +72,11 @@ In the original run, `Jen 000` was accepted and created a Pending booking. The u
 - [x] Add the accepted-character rule to the browser form.
 - [ ] Apply the same rule to direct booking requests on the backend.
 
-## PHP accepts a blank booking email
+## Blank booking email passed the original PHP validation
 
-**Status** Open. Related test cases `VAL-03` and `EMAIL-05`.
+**Status** Fixed in the PHP validator. The direct HTTP regression is pending. Related test cases `VAL-03` and `EMAIL-05`.
 
-The browser requires an email address and rejects malformed addresses. A direct validator check with a blank email returned no email error. PHP should reject omitted, blank, and whitespace-only email values before saving the booking. Booking email delivery is tracked separately in the [email test cases](test-cases.md#planned-booking-emails).
+The original validator check accepted a blank email. The current PHP validator requires an email address. The direct HTTP regression for omitted, blank, and whitespace-only email remains pending. [Booking email cases](test-cases.md#booking-emails)
 
 ---
 
@@ -84,7 +84,7 @@ The browser requires an email address and rejects malformed addresses. A direct 
 
 ## Customers can book a date that already has a confirmed booking
 
-**Status** Open. Related test cases `BOOK-04`, `BOOK-05`, and `BOOK-11`. **Suggested priority: High.**
+**Status** Calendar fix verified in local Docker on December 15, 2026. Isolated Playwright also verified a stale submission with a different start time. The original-start-time variant and concurrent approval remain for regression. Related cases `BOOK-04`, `BOOK-05`, and `BOOK-11`.
 
 ### Description
 
@@ -103,7 +103,7 @@ The agreed rule is one client per day. A confirmed booking reserves the full eve
 5. Try selecting the confirmed date in the calendar. Submit another request for that date if it is still selectable.
 6. Check the second request in the Admin Dashboard.
 
-### Actual result
+### Original result
 
 The confirmed date remains selectable. In the reproduced case, a second request for the same date and time was saved as Pending.
 
@@ -118,12 +118,31 @@ The customer calendar should gray out the entire confirmed date and prevent sele
 
 ### Checklist
 
-- [ ] Gray out and disable dates with a confirmed booking in the customer calendar.
-- [ ] Reject a new booking on the same date even when it uses a different start time.
-- [ ] Prevent concurrent confirmations from reserving the same date twice.
-- [ ] Retest `BOOK-04`, `BOOK-05`, and `BOOK-11`.
+- [x] Verify that confirmed dates are disabled and skipped by keyboard navigation.
+- [x] Verify that a stale request with a different start time receives a date conflict.
+- [ ] Retest a stale request with the original start time and concurrent approvals from separate sessions.
 
 **Suggested assignment:** Frontend for the calendar and availability message. Backend/Database for enforcement and concurrent confirmations.
+
+## Same-date pending requests stayed pending after approval
+
+**Status** Verified for new approvals on December 15, 2026. Related cases `BOOK-12` and `EMAIL-07`.
+
+In the original local run, the Dec 16 booking was approved before the auto-rejection routine was installed. Four already-pending requests remained pending at that point. Once the routine was installed, approving one of three isolated same-date requests declined both peers. Mailpit captured exactly one date-unavailable email for each declined recipient and one approval for the confirmed recipient. The tester also confirmed the automatic email in local Docker.
+
+Automatic rejection runs during approval. Existing conflicts from before the deployment were outside the retest.
+
+## Restoring an archived Declined booking fails on a confirmed date
+
+**Status** Reproduced on `b007ffd` with managed availability installed. Related case `BOOK-15`.
+
+1. Use a test date with a Confirmed booking and a separate Declined booking.
+2. Archive the Declined booking.
+3. In Archived Bookings, open its Actions menu and confirm **Restore booking**.
+
+The app shows “That booking action could not be completed.” The Declined record stays archived. The database raised `P2701` during restore. The availability trigger rechecks the date when `is_archived` changes. An otherwise equivalent open-date control restored successfully.
+
+The Declined record should return to the active list with its original status. The confirmed booking should continue to block new requests for that date.
 
 ---
 

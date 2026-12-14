@@ -1,3 +1,45 @@
+# Quick admin CRUD Playwright check — December 15, 2026
+
+Tested `b007ffd` in the isolated Docker QA database. **2 passed, 1 failed.**
+
+| ID | Result | Evidence |
+| --- | --- | --- |
+| `PKG-04` | Passed for active-package controls and form rendering | Package Management showed Deactivate. Edit loaded populated fields and Add showed the required fields. No package changes were submitted. |
+| `BOOK-11` | Passed | The public calendar disabled a confirmed date and accepted an open date selection. |
+| `BOOK-13`–`BOOK-15` | Archive and delete confirmation passed. Confirmed-date restore failed. | The active Declined sample could be archived. The archived sample offered Delete permanently, and Cancel kept the sample. Restoring it failed with a generic error because the date also had a confirmed booking. An isolated SQL control restored a Declined sample on an open date. Its transaction was rolled back. Permanent deletion was not executed. |
+
+# Full slow Docker Playwright run — December 15, 2026
+
+The running Docker web files for administrator-managed availability matched `930c0c1`. Chromium ran headed with a 500 ms action delay on desktop and Pixel 7 emulation.
+
+| Scope | Result | Evidence |
+| --- | --- | --- |
+| Full Docker desktop and mobile run | 59 passed, 11 skipped, 1 timed out | Mobile passed all 25 cases. Desktop timed out waiting for location choices in one address case. The same case passed in a targeted desktop rerun with a longer watch-mode wait. |
+| Confirmed and stale booking dates | Passed on desktop and mobile | The public calendar disabled the existing confirmed date. The response mock for a stale form showed the date-specific error and retained the form. |
+| Signed-in admin and Mailpit | 11 skips in the full run | Ten cases needed an admin session for the regular environment. The paired inbox case needed sample references with retained acknowledgments. Separate isolated HTTP checks passed for authenticated admin pages, package forms, invalid report filters, and recorded approval and decline statuses. The regular Mailpit inbox also contained one approval for DNB-15 and one date-unavailable email for DNB-16, each addressed to its stored recipient. |
+| `AVL-01`–`AVL-05` | Targeted coverage | Isolated API checks passed for manual closures, private reasons, duplicate requests, restoration that preserves confirmed-date blocking, guest access, invalid CSRF, and past-date validation. Browser checks passed for public availability retry and admin closure and restoration. The admin panel initially stayed busy past the assertion timeout during concurrent QA runs. In the isolated rerun, it was ready about three seconds after Restore was clicked. The SQL regression covered blocked requests and approvals on closed dates. |
+
+# Booking availability and Mailpit verification — December 15, 2026
+
+The local Docker web build was based on `b82120d` with its existing booking-calendar changes. The tester confirmed that a newly approved booking blocks its full date in the public calendar and that automatic booking email works. The individual notification checks below used Playwright, a disposable Docker database, and local Mailpit.
+
+| ID | Result | Evidence |
+| --- | --- | --- |
+| `BOOK-11` | Passed in local QA and isolated Playwright | A newly confirmed date was unavailable in the public calendar even when it had a single request. In the isolated scenario, keyboard navigation skipped the blocked date and an open date remained selectable. |
+| `BOOK-04` | Passed for a stale form with a different start time | Isolated Playwright received HTTP 409 on the earlier local build. In the managed-availability build, the isolated PostgreSQL test verified the new date-conflict code and that the blocked request was not saved. The stale same-start-time browser variant remains pending. |
+| `BOOK-05` | Pending | A true concurrent approval from separate sessions still needs a regression run. |
+| `BOOK-12` | Passed in isolated Playwright | One Dec 22 request became Approved while both same-date peers became Declined. A separate isolated run showed that an unrelated date's request stayed Pending. |
+| `EMAIL-01`, `EMAIL-03`, `EMAIL-07` | Delivery passed in isolated Mailpit | DNB-4 received one acknowledgment and one approval. DNB-5 and DNB-6 each received one acknowledgment and one date-unavailable email. Playwright verified the recipient and exact subject for each message. |
+| `EMAIL-08` | Passed in isolated Playwright and Mailpit | Completing past-event fixture DNB-7 delivered one invitation to its original recipient. The link in that email opened the party-package rating form. |
+| `EMAIL-02`, `EMAIL-04`–`EMAIL-06` | Full regression pending | A failed-delivery and duplicate-send run, plus direct HTTP validation of omitted and blank email, still need isolated coverage. |
+| `UI-05`, `RPT-01`, `RPT-02` | Targeted browser checks passed | The new Dashboard rendered its activity chart, upcoming events, search field, and Reports link. An isolated signed-in Reports check rendered the page and applied a status filter. Dashboard search results, inverted date handling, and the full Reports browser regression remain for the next run. |
+
+The regular Docker web service captured a sample SMTP message in Mailpit on port `8025`. The post-event link uses the web root `http://localhost:8090`. Playwright listed 71 Docker desktop and mobile cases for the next headed slow run. This documentation update did not run those cases. Historical results follow.
+
+### Calendar retest after the managed-availability pull
+
+After pulling `930c0c1`, the calendar availability endpoint returned HTTP 503 because the existing Docker database lacked the new schema objects. The phone preview returned HTTP 404 for that endpoint. After applying the repository migration and allowing the date lookup in the phone preview, Playwright verified on both targets that confirmed Dec 22 and Dec 23 were disabled, the Dec 24 holiday was disabled, and an open date could be selected. The PostgreSQL availability test passed in the disposable QA database, including closure restoration, retry behavior, and date enforcement.
+
 # Correction verification — December 14, 2026
 
 The results below this section are historical. Their earlier SQLite integration
@@ -94,9 +136,9 @@ See [bug-reports.md](bug-reports.md) for the PostgreSQL findings and [test-cases
 
 **Status:** Retest Passed on December 14, 2026. Docker PostgreSQL 17 completed initialization, including `06_roles_and_permissions.sql`. Verified that `dnb_app` inherits `dnb_public`, can read the public package view, and can execute `sp_create_booking`. Verified that `dnb_admin_app` inherits `dnb_admin` and can read the audit log. Audit log reads are denied to `dnb_app`. The manual pgAdmin path was not rerun.
 
-## QA status update
+## December 14 QA status update
 
-December 14, 2026. These results reflect the latest local Docker checks, source review, and tester observations. The earlier runs below are historical.
+These results record the December 14 Docker checks, source review, and tester observations.
 
 | ID | Current status | Evidence |
 | --- | --- | --- |
@@ -132,7 +174,7 @@ The booking form and admin layouts were checked in Chrome with a no-database pre
 
 The customer preview also passed Home → Offers → Booking navigation, package preselection, and input editing. The remaining cases had no result in this run. The current date-availability rule and payment test scope are recorded in [test-cases.md](test-cases.md).
 
-## Booking email notifications
+## Earlier booking email review
 
 | ID | Status | Actual result / evidence |
 | --- | --- | --- |
