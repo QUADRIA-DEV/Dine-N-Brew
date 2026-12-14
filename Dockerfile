@@ -14,22 +14,7 @@ COPY composer.json composer.lock /var/www/html/
 RUN composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader
 
 COPY . /var/www/html/
-
-RUN sed -i 's|DocumentRoot /var/www/html|DocumentRoot /var/www/html/public|' /etc/apache2/sites-available/000-default.conf \
-    && printf '%s\n' \
-        '<Directory /var/www/html>' \
-        '    Require all denied' \
-        '</Directory>' \
-        '<Directory /var/www/html/public>' \
-        '    Options -Indexes' \
-        '    AllowOverride None' \
-        '    Require all granted' \
-        '</Directory>' \
-        '<FilesMatch "^[.]">' \
-        '    Require all denied' \
-        '</FilesMatch>' \
-        > /etc/apache2/conf-available/dnb-public.conf \
-    && a2enconf dnb-public
+COPY docker/apache/dine-n-brew.conf /etc/apache2/sites-available/000-default.conf
 
 RUN mkdir -p /var/www/html/storage /var/www/html/logs \
     && chown -R www-data:www-data /var/www/html/storage /var/www/html/logs
