@@ -32,6 +32,56 @@ docker compose --env-file .env.docker exec -T db psql -U postgres -d dine_n_brew
 
 See [`database/upgrades/README.md`](../database/upgrades/README.md) for the upgrade policy and safety guarantees.
 
+## Booking emails (SMTP)
+
+Booking acknowledgment, approval, and post-event feedback invitation emails are optional by default. Set
+`SMTP_ENABLED=true` in your private `.env.docker` only after configuring the
+SMTP settings below. An approval email is sent only after a successful
+`Pending` to `Confirmed` status transition, and a party-package feedback
+invitation is sent only after a successful `Confirmed` to `Completed`
+transition. `PUBLIC_BASE_URL` must be the public, absolute HTTP(S) URL of the
+web-served public root (not `feedback.php` itself); it is used to build the
+sensitive feedback-link URL. In the supplied Docker setup Apache serves the
+repository root, so local testing uses `http://localhost:8090/public`. A
+production deployment whose document root is already `public/` should use its
+site URL without appending `/public`. A mail failure is logged by the web container but never rolls back a saved booking,
+confirmation, or completion.
+
+```ini
+SMTP_ENABLED=true
+SMTP_HOST=smtp.provider.example
+SMTP_PORT=587
+SMTP_USERNAME=your-smtp-username
+SMTP_PASSWORD=your-smtp-password
+SMTP_ENCRYPTION=tls
+SMTP_FROM_ADDRESS=no-reply@your-domain.example
+SMTP_FROM_NAME=Dine N Brew
+PUBLIC_BASE_URL=https://booking.example.com
+```
+
+For safe local testing, start the bundled Mailpit profile and use these local
+settings instead (Mailpit has no username/password):
+
+```powershell
+docker compose --env-file .env.docker --profile mail-test up -d --build
+```
+
+```ini
+SMTP_ENABLED=true
+SMTP_HOST=mailpit
+SMTP_PORT=1025
+SMTP_USERNAME=
+SMTP_PASSWORD=
+SMTP_ENCRYPTION=none
+SMTP_FROM_ADDRESS=no-reply@example.test
+SMTP_FROM_NAME=Dine N Brew
+PUBLIC_BASE_URL=http://localhost:8090/public
+```
+
+Open [http://localhost:8025](http://localhost:8025) to inspect delivered local
+messages. PHPMailer is installed into the web image at build time from
+`composer.json`; no host-side PHP dependency installation is required.
+
 For routine stops and starts, use:
 
 ```powershell

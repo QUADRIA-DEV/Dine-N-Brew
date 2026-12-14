@@ -22,7 +22,7 @@ SELECT pg_has_role('dnb_app', 'dnb_public', 'member') AS public_membership,
 -- Booking submission: creates a valid row and its audit record, then rolls it
 -- back so verification never changes production data.
 CALL public.sp_create_booking(
-    :package_id, 'Role verification', '+639000000000', '',
+    :package_id, 'Role verification', '+639000000000', 'role-verification@example.test',
     'Permission verification', CURRENT_DATE + 30, TIME '10:00', NULL, NULL,
     1, 'Transaction will be rolled back.', repeat('a', 64), repeat('b', 64), NULL
 );

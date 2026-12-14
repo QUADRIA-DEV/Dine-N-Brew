@@ -6,7 +6,8 @@ import { enhanceBookingLocation } from './booking-location.js';
 
 const requiredMessages = {
     full_name: 'Enter your full name.',
-    email: 'Email address is required.',
+    contact_number: 'Enter your Philippine mobile number.',
+    email: 'Email address is required to submit a booking request.',
     package_id: 'Choose a package or offer.',
     booking_purpose: 'Enter the purpose of your gathering.',
     guest_count: 'Enter the number of guests.',

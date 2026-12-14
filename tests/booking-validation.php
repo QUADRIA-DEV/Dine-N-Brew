@@ -68,7 +68,7 @@ class BookingValidationStatement extends PDOStatement
     public function execute(?array $params = null): bool { $this->parameters = $params ?? []; return true; }
     public function fetch(int $mode = PDO::FETCH_DEFAULT, int $cursorOrientation = PDO::FETCH_ORI_NEXT, int $cursorOffset = 0): mixed
     {
-        return $this->package ? ['details_json' => '{"service_hours":3}'] : ['p_booking_id' => 1];
+        return $this->package ? ['name' => 'Integration test fixture', 'details_json' => '{"service_hours":3}'] : ['p_booking_id' => 1];
     }
     public function closeCursor(): bool { return true; }
 }

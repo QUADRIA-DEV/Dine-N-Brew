@@ -57,10 +57,12 @@ function validateBooking(array $input, bool $administrative = false): array
     $phone = preg_replace('/[\s().-]/', '', $values['contact_number']);
     if (!preg_match('/^(?:09\d{9}|\+639\d{9}|639\d{9})$/', $phone)) $errors['contact_number'] = 'Enter a Philippine mobile number, such as 0917 123 4567 or +63 917 123 4567.';
     $values['contact_number'] = $phone;
-    if ($values['email'] !== '' && (!filter_var($values['email'], FILTER_VALIDATE_EMAIL) || strlen($values['email']) > 254)) $errors['email'] = 'Enter a valid email address or leave this blank.';
-    if (!$administrative && ($values['email'] === '' || preg_match('/[^a-z0-9._+%@-]/i', $values['email'])
-        || !preg_match('/\A[^@]{1,64}@[^@]+\.(?:[a-z]{2,63}|xn--[a-z0-9-]{1,59})\z/i', $values['email']))) {
-        $errors['email'] = 'Enter a valid email address.';
+    if ($values['email'] === '') {
+        if (!$administrative) $errors['email'] = 'Email address is required to submit a booking request.';
+    } elseif (!filter_var($values['email'], FILTER_VALIDATE_EMAIL) || strlen($values['email']) > 254
+        || preg_match('/[^a-z0-9._+%@-]/i', $values['email'])
+        || !preg_match('/\A[^@]{1,64}@[^@]+\.(?:[a-z]{2,63}|xn--[a-z0-9-]{1,59})\z/i', $values['email'])) {
+        $errors['email'] = 'Please enter a valid email address.';
     }
     if (!ctype_digit($values['package_id']) || (int) $values['package_id'] < 1 || (int) $values['package_id'] > 2147483647) $errors['package_id'] = 'Choose an available package.';
     if (!ctype_digit($values['guest_count']) || (int) $values['guest_count'] < 1 || (int) $values['guest_count'] > 2147483647) $errors['guest_count'] = 'Enter a valid positive whole number of guests.';
