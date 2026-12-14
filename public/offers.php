@@ -53,9 +53,6 @@ require __DIR__ . '/../src/includes/navbar.php';
                                 <?php if ($code !== ''): ?><p>PARTY PACKAGE <?= packageEscape($code) ?></p><?php endif; ?>
                                 <h3 class="text-break"><?= packageEscape($name) ?></h3>
                             </header>
-                            <?php if (isset($details['image_type'])): ?>
-                                <img class="party-card-image" src="package-image.php?id=<?= (int) $package['id'] ?>" alt="" loading="lazy">
-                            <?php endif; ?>
                             <div class="party-card-content">
                                 <?php if (is_numeric($details['base_price'] ?? null)): ?>
                                     <div class="package-price"><span>Base price</span><strong>PHP <?= number_format((float) $details['base_price'], fmod((float) $details['base_price'], 1) === 0.0 ? 0 : 2) ?></strong></div>

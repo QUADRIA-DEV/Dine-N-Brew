@@ -1,8 +1,6 @@
 <?php
 require_once __DIR__ . '/packages.php';
 
-const PACKAGE_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
-
 function publicPackageCatalog(PDO $db): array
 {
     $catalog = publishedPackages($db);

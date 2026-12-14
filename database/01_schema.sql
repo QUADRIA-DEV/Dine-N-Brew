@@ -26,7 +26,6 @@ CREATE TABLE packages (
     description TEXT NOT NULL DEFAULT '',
     booking_purpose VARCHAR(160) NOT NULL,
     details_json JSONB NOT NULL DEFAULT '{}'::jsonb,
-    image_data BYTEA,
     base_price NUMERIC(12,2) NOT NULL,
     is_active BOOLEAN NOT NULL DEFAULT FALSE,
     is_bookable BOOLEAN NOT NULL DEFAULT FALSE,

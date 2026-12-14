@@ -7,7 +7,7 @@ function adminPartyPackages(PDO $db): array
         FROM packages WHERE details_json->>'category' = 'party' ORDER BY id")->fetchAll();
 }
 
-function validatePartyPackage(array $input, array $upload, bool $needsImage): array
+function validatePartyPackage(array $input): array
 {
     $values = [];
     foreach (['name', 'base_price', 'description', 'inclusions', 'is_active'] as $field) {
@@ -26,54 +26,32 @@ function validatePartyPackage(array $input, array $upload, bool $needsImage): ar
     if (!in_array($values['is_active'], ['0', '1'], true)) {
         $errors['is_active'] = 'Choose Active or Inactive.';
     }
-
-    $image = null;
-    $uploadError = $upload['error'] ?? UPLOAD_ERR_NO_FILE;
-    if ($uploadError === UPLOAD_ERR_NO_FILE) {
-        if ($needsImage) {
-            $errors['image'] = 'Choose a package image.';
-        }
-    } elseif ($uploadError === UPLOAD_ERR_OK && is_string($upload['tmp_name'] ?? null) &&
-        is_uploaded_file($upload['tmp_name']) && ($upload['size'] ?? 0) <= 2 * 1024 * 1024) {
-        $bytes = file_get_contents($upload['tmp_name'], false, null, 0, 2 * 1024 * 1024 + 1);
-        $info = is_string($bytes) ? @getimagesizefromstring($bytes) : false;
-        if ($info && strlen($bytes) <= 2 * 1024 * 1024 && in_array($info['mime'], PACKAGE_IMAGE_TYPES, true)) {
-            $image = ['mime' => $info['mime'], 'data' => base64_encode($bytes)];
-        }
-    }
-    if ($uploadError !== UPLOAD_ERR_NO_FILE && $image === null) {
-        $errors['image'] = 'Upload a JPG, PNG, or WebP image up to 2 MB.';
-    }
-    return [$values, $errors, $image];
+    return [$values, $errors];
 }
 
-function savePartyPackage(PDO $db, ?int $id, array $values, ?array $image): bool
+function savePartyPackage(PDO $db, ?int $id, array $values): bool
 {
     $active = $values['is_active'] === '1' ? 'true' : 'false';
     $details = [
         'inclusions' => array_values(array_filter(array_map('trim', preg_split('/\R/u', $values['inclusions'])), 'strlen')),
         'base_price' => (float) $values['base_price'],
     ];
-    if ($image !== null) {
-        $details['image_type'] = $image['mime'];
-    }
     if ($id === null) {
         $details['category'] = 'party';
         $statement = $db->prepare("INSERT INTO packages
-            (name, description, base_price, details_json, image_data, is_active, is_bookable, booking_purpose)
-            VALUES (?, ?, ?, CAST(? AS jsonb), decode(?, 'base64'), ?, ?, ?)");
+            (name, description, base_price, details_json, is_active, is_bookable, booking_purpose)
+            VALUES (?, ?, ?, CAST(? AS jsonb), ?, ?, ?)");
         return $statement->execute([
             $values['name'], $values['description'], $values['base_price'], json_encode($details, JSON_THROW_ON_ERROR),
-            $image['data'] ?? null, $active, $active, 'Party package booking',
+            $active, $active, 'Party package booking',
         ]);
     }
     $statement = $db->prepare("UPDATE packages SET name = ?, description = ?, base_price = ?,
-        details_json = details_json || CAST(? AS jsonb),
-        image_data = COALESCE(decode(?, 'base64'), image_data)
+        details_json = details_json || CAST(? AS jsonb)
         WHERE id = ? AND details_json->>'category' = 'party'");
     $statement->execute([
         $values['name'], $values['description'], $values['base_price'], json_encode($details, JSON_THROW_ON_ERROR),
-        $image['data'] ?? null, $id,
+        $id,
     ]);
     return $statement->rowCount() === 1;
 }

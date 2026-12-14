@@ -41,14 +41,14 @@ Do not use `docker compose down -v` unless everyone agrees to permanently remove
 
 ## Package Management upgrade
 
-For an existing Docker database, run the additive migration before rebuilding the web service. Fresh databases receive the package image column and grants during initialization.
+For an existing Docker database, back it up and run the migration before rebuilding the web service. Run the migration again if you applied an earlier version that added the package image column. The migration removes the column when it contains no saved photos. If the migration reports saved photos, preserve them outside the database before removing them. Fresh databases receive the package management grants during initialization.
 
 ```powershell
 docker compose --env-file .env.docker exec -T db psql -X -U postgres -d dine_n_brew -f /database/upgrades/20261214_package_management.sql
 docker compose --env-file .env.docker up -d --build --no-deps web
 ```
 
-Open **Package Management** from the Admin Dashboard. New packages are inactive by default. Activating a package publishes it on Offers and makes it selectable for booking. Deactivating it leaves the package and its existing bookings in the database. Uploaded images are stored in PostgreSQL and are included in database backups.
+Open **Package Management** from the Admin Dashboard. New packages are inactive by default. Activating a package publishes it on Offers and makes it selectable for booking. Deactivating it leaves the package and its existing bookings in the database.
 
 ## Quick checks
 

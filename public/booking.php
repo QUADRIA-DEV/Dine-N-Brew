@@ -147,9 +147,6 @@ require __DIR__ . '/../src/includes/navbar.php';
                             $inclusions = packageInclusions($details);
                         ?>
                             <div class="mb-3" data-package-preview="<?= (int) $package['id'] ?>"<?= $selectedId === (string) $package['id'] ? '' : ' hidden' ?>>
-                                <?php if (isset($details['image_type'])): ?>
-                                    <img class="img-thumbnail d-block mb-2" src="package-image.php?id=<?= (int) $package['id'] ?>" width="160" alt="" loading="lazy">
-                                <?php endif; ?>
                                 <?php if (is_numeric($details['base_price'] ?? null)): ?>
                                     <p class="mb-1"><strong>Base price</strong> PHP <?= number_format((float) $details['base_price'], 2) ?></p>
                                 <?php endif; ?>

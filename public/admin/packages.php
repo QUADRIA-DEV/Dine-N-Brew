@@ -46,10 +46,10 @@ try {
             $error = 'Your session token is invalid. Reload the page and try again.';
         } elseif (($creating || $editing) && ($_POST['action'] ?? null) === 'save') {
             $input = $editing ? array_replace($_POST, ['is_active' => $values['is_active']]) : $_POST;
-            [$values, $errors, $image] = validatePartyPackage($input, $_FILES['image'] ?? [], $creating);
+            [$values, $errors] = validatePartyPackage($input);
             if ($errors) {
                 http_response_code(422);
-            } elseif (savePartyPackage($db, $id, $values, $image)) {
+            } elseif (savePartyPackage($db, $id, $values)) {
                 $_SESSION['package_notice'] = $creating ? 'Party package added.' : 'Party package updated.';
                 header('Location: packages.php', true, 303);
                 exit;
@@ -103,8 +103,8 @@ require __DIR__ . '/../../src/includes/admin_header.php';
 
         <?php if ($creating || $editing): ?>
             <?php if ($creating || $package): ?>
-                <?php if ($errors): ?><p class="alert alert-danger" role="alert">Check the highlighted fields and choose your image again if you selected one.</p><?php endif; ?>
-                <form method="post" enctype="multipart/form-data" class="admin-panel p-3 p-md-4">
+                <?php if ($errors): ?><p class="alert alert-danger" role="alert">Check the highlighted fields.</p><?php endif; ?>
+                <form method="post" class="admin-panel p-3 p-md-4">
                     <input type="hidden" name="csrf_token" value="<?= adminEscape($_SESSION['admin_csrf']) ?>">
                     <input type="hidden" name="action" value="save">
                     <div class="row g-3">
@@ -126,15 +126,6 @@ require __DIR__ . '/../../src/includes/admin_header.php';
                                 <div class="invalid-feedback" id="<?= $field ?>-error"><?= adminEscape($errors[$field] ?? '') ?></div>
                             </div>
                         <?php endforeach; ?>
-                        <div class="col-12 col-md-6">
-                            <label class="form-label" for="image">Package image<?= $editing ? ' (optional replacement)' : '' ?></label>
-                            <?php if ($editing && isset($details['image_type'])): ?>
-                                <img class="d-block img-thumbnail mb-2" width="160" src="../package-image.php?id=<?= $id ?>&amp;preview=1" alt="Current package image">
-                            <?php endif; ?>
-                            <input type="file" class="form-control<?= isset($errors['image']) ? ' is-invalid' : '' ?>" id="image" name="image" accept="image/jpeg,image/png,image/webp" aria-describedby="image-help image-error"<?= $creating ? ' required' : '' ?>>
-                            <div class="form-text" id="image-help">JPG, PNG, or WebP, up to 2 MB.</div>
-                            <div class="invalid-feedback" id="image-error"><?= adminEscape($errors['image'] ?? '') ?></div>
-                        </div>
                         <?php if ($creating): ?>
                             <div class="col-12 col-md-6">
                                 <label class="form-label" for="is_active">Status</label>
@@ -161,9 +152,6 @@ require __DIR__ . '/../../src/includes/admin_header.php';
                 ?>
                     <div class="col">
                         <article class="admin-panel h-100 p-3 p-md-4 d-flex flex-column">
-                            <?php if (isset($details['image_type'])): ?>
-                                <img class="img-fluid rounded mb-3" width="240" src="../package-image.php?id=<?= $packageId ?>&amp;preview=1" alt="" loading="lazy">
-                            <?php endif; ?>
                             <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
                                 <h2 class="admin-subtitle text-break"><?= adminEscape($package['name']) ?></h2>
                                 <span class="badge <?= $active ? 'text-bg-success' : 'text-bg-secondary' ?>"><?= $active ? 'Active' : 'Inactive' ?></span>
