@@ -60,7 +60,22 @@ See [bug-reports.md](bug-reports.md) for the PostgreSQL findings and [test-cases
 
 **Status:** Retest Passed on December 14, 2026. Docker PostgreSQL 17 completed initialization, including `06_roles_and_permissions.sql`. Verified that `dnb_app` inherits `dnb_public`, can read the public package view, and can execute `sp_create_booking`. Verified that `dnb_admin_app` inherits `dnb_admin` and can read the audit log. Audit log reads are denied to `dnb_app`. The manual pgAdmin path was not rerun.
 
-## Booking and admin frontend smoke test
+## QA status update
+
+December 14, 2026. These results reflect the latest local Docker checks, source review, and tester observations. The earlier runs below are historical.
+
+| ID | Current status | Evidence |
+| --- | --- | --- |
+| UI-04 | Fixed, reported by tester | The public navigation stays sticky. The shared public header uses `sticky-top`. |
+| VAL-01 | Fixed in the booking form | The name field blocks digits and unsupported symbols. The PHP validator still checks name length only. |
+| VAL-02, VAL-10 | Fixed in the booking form | The updated contact field formats valid Philippine mobile numbers as they are entered and gives immediate feedback on invalid or extra digits. |
+| PKG-01–PKG-03 | Verified in local Docker | Admin can add, edit, deactivate, and reactivate packages. Inactive packages disappear from Offers and Booking while existing booking records are retained. Package creation and editing work without photos. |
+| FB-01, FB-02 | Verified in local Docker | Submitted feedback is visible to the admin. For booking #9, both the feedback list and details showed the package from the linked booking. |
+| VAL-03, EMAIL-05 | Browser check passed; server validation open | The form marks email as required. A direct PHP validator check accepts a blank email and rejects a malformed one. |
+| BOOK-04, BOOK-11 | Open | QA observed a second booking accepted on a date with a confirmed booking. The customer calendar still allows the date to be selected. The entire date should be grayed out and unavailable. |
+| BOOK-05 | Not run | Concurrent same-date confirmations still need a regression test after the one-client-per-day rule is implemented. |
+
+## Earlier booking and admin frontend smoke test
 
 The booking form and admin layouts were checked in Chrome with a no-database preview and sample packages. AUTH-05 used the application route with a fresh session. The checks below establish frontend behavior and the guest redirect.
 
@@ -81,10 +96,10 @@ The booking form and admin layouts were checked in Chrome with a no-database pre
 | BOOK-05 | Not run | Simultaneous submissions from separate sessions have not yet been tested. |
 | UI-01 | Preview passed | The dashboard showed “No booking requests yet.” The calendar and Audit Logs routes also opened. |
 
-The customer preview also passed Home → Offers → Booking navigation, package preselection, and input editing. The remaining cases have no result in this run. Slot conflicts and payment cases depend on the agreed requirements in [test-cases.md](test-cases.md). BOOK-04 records the observed conflict; the rule that a Confirmed booking exclusively blocks that slot still needs team/client confirmation. BOOK-05 remains a separate concurrency test.
+The customer preview also passed Home → Offers → Booking navigation, package preselection, and input editing. The remaining cases had no result in this run. The current date-availability rule and payment test scope are recorded in [test-cases.md](test-cases.md).
 
 ## Booking email notifications
 
 | ID | Status | Actual result / evidence |
 | --- | --- | --- |
-| EMAIL-01–EMAIL-06 | Not run | Code review found the on-screen booking acknowledgment and the admin status update. The application has no email sender connected to either action. No email delivery was tested. |
+| EMAIL-01–EMAIL-04, EMAIL-06 | Open; delivery not run | Booking acknowledgment and approval email delivery remain pending. Code review found an on-screen acknowledgment and an admin status update. No sender was found for either action, and no delivery was tested. |

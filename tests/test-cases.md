@@ -45,16 +45,16 @@ Use sample data and a disposable database for live submission, login, and admin 
 
 ### Input validation
 
-Unless specified otherwise, fill the remaining required fields with valid data. The current booking form requires full name, contact number, package, guest count, date, and time. Email and special requests are optional. Purpose is required when the selected package supplies none.
+Unless specified otherwise, fill the remaining required fields with valid data. The booking form requires full name, contact number, email, package, guest count, date, and time. Special requests are optional. Purpose is required when the selected package supplies none. See EMAIL-05 for direct-request validation of a blank email.
 
 | ID | Scenario and input | Expected result |
 | --- | --- | --- |
-| VAL-01 | Enter `Jen 000` as the full name and attempt to submit the booking with the other required fields valid. | If the team approves a rule against numeric characters in names, the form displays an inline name error and prevents submission. The observed behavior during QA was that `Jen 000` was accepted and the booking was submitted; record the result in `test-results.md`. |
-| VAL-02 | Submit with `0917ABC4567` as the contact number. | The form shows an inline contact-number error and prevents submission. |
-| VAL-03 | Enter `juanexample.com` as the email. Repeat with the email blank. | An invalid email shows an inline format error. A blank email is accepted. |
+| VAL-01 | Type or paste `Jen 000` and `Jen @ Santos` into Full name. Then try names with accents, spaces, a period, a hyphen, or an apostrophe, such as `María J. Santos` and `Anne-Marie O'Neil`. | The booking form prevents digits and unsupported symbols and accepts letters, accented letters, and the permitted punctuation. Invalid text must not pass browser validation. |
+| VAL-02 | Paste `0917ABC4567` into Contact number. | The field rejects the invalid edit and shows immediate feedback. The invalid number cannot be submitted. |
+| VAL-03 | Enter `juanexample.com` as the email and try to submit. Repeat with the email blank. | The browser blocks both submissions and identifies the invalid or missing address. |
 | VAL-04 | Leave the required fields blank and submit. | The form identifies the missing required fields and prevents submission. |
 | VAL-05 | Submit a contact number with too few digits, such as `09171234`. | The form shows an inline Philippine mobile number error and prevents submission. |
-| VAL-10 | While typing a contact number, enter more than the required 11 digits. Then attempt submission. | As a usability improvement, the field should prevent additional digits or immediately indicate the 11-digit limit while typing. Submission-level validation must still reject an invalid number. Record the current behavior separately from the expected improvement. |
+| VAL-10 | Type a mobile number in the field with the fixed `+63` prefix. Paste `09171234567` and `+639171234567` in separate attempts, then try adding another digit. | The field formats the ten local digits as `917 123 4567` during input, normalizes supported prefixes, and rejects extra digits immediately. The submitted number is `+639171234567`. |
 | VAL-06 | Enter a password below the agreed minimum in an admin account creation or password change flow. | The account form shows the applicable password requirements. Run if the team delivers that UI. |
 | VAL-07 | Enter different password and confirmation values in the account form. | The account form shows a mismatch warning and prevents saving. Run if the team delivers that UI. |
 | VAL-08 | Complete all required booking fields with valid values. | The form passes validation and proceeds to submission. Verify persistence separately in BOOK-01. |
@@ -78,25 +78,40 @@ The admin sign-in form uses a username and password. For credential and logout t
 
 ### Booking management
 
-The exclusive-slot behavior in BOOK-04, BOOK-05, and BOOK-11 must be confirmed against the agreed business rules. For the observed QA scenario, an existing `Confirmed` booking and a second request used the same date and time; the second request was nevertheless saved as `Pending`. Confirm whether a confirmed booking blocks the exact time only or an event duration, and define when `Rejected` or `Cancelled` bookings release a slot. Do not assume that `Pending` bookings hold a slot unless the team approves that rule.
+A `Confirmed` booking reserves the entire event date in Philippine time. The rule is one confirmed client booking per day, regardless of start time or package. BOOK-04 covers server enforcement, BOOK-05 covers concurrent confirmations, and BOOK-11 covers the customer calendar.
 
 | ID | Scenario | Expected result |
 | --- | --- | --- |
 | BOOK-01 | Submit a valid booking using the customer form. | One `Pending` booking is saved and the user sees its reference. |
 | BOOK-02 | Submit a booking with required information missing. | The form shows the relevant validation messages and no booking is saved. |
 | BOOK-03 | Enter a date before today in Philippine time. | The form rejects the past date and explains the allowed range. |
-| BOOK-04 | With an existing booking marked `Confirmed`, submit another customer booking request using the same date and time. Complete all other required fields with valid data. | If confirmed bookings reserve exclusive slots, the system checks availability before saving the request, displays a clear message such as `Sorry, this time slot is unavailable. Please select another date or time.`, and does not create a second booking. Verify that no new `Pending` record is saved. The backend must enforce the rule, not only the calendar UI. |
-| BOOK-05 | In two separate sessions, submit requests for the same slot and attempt to confirm both. | If exclusive slots are approved, concurrent actions cannot produce two conflicting confirmations. |
+| BOOK-04 | Open the booking page before an admin confirms a test booking. After confirmation, submit from the stale page with the same event date and a different start time. Repeat with the original start time. | The server rejects both requests, explains that the date is unavailable, and creates no new `Pending` booking for the date. |
+| BOOK-05 | Prepare two pending requests for the same date at different times. Attempt to confirm them from separate admin sessions. | At most one booking becomes `Confirmed` for that date. The second confirmation is rejected with an availability message. |
 | BOOK-06 | Confirm a `Pending` booking as admin. | The saved status becomes `Confirmed`. |
 | BOOK-07 | Reject a `Pending` booking as admin. | The saved status becomes `Rejected`. |
 | BOOK-08 | Cancel a `Confirmed` booking as admin. | The saved status becomes `Cancelled`. |
 | BOOK-09 | Retry the same submission with the same submission key after an interrupted response. | The app returns the original booking reference and saves only one record. |
 | BOOK-10 | Refresh after receiving a successful submission confirmation. | Refreshing does not create a duplicate booking. |
-| BOOK-11 | Open the customer booking calendar when a date and time already have a `Confirmed` booking. Attempt to select that occupied schedule. | If confirmed bookings reserve exclusive slots, the occupied schedule is shown as unavailable or cannot be selected. If the customer attempts to proceed through another path, BOOK-04 still verifies that the backend rejects the conflict and displays an availability message. |
+| BOOK-11 | Confirm a test booking and reopen the customer calendar. Try to choose that date with the mouse and keyboard, then select an unbooked future date. | The confirmed date is grayed out, identified as unavailable, and cannot be selected at any time. The unbooked future date remains selectable. |
+
+### Party Package Management
+
+| ID | Scenario | Expected result |
+| --- | --- | --- |
+| PKG-01 | As admin, create a party package with a name, price, description, and inclusions. Try saving with a required field blank. | Valid values are saved and shown in the admin list with the selected status. Missing required values prevent the save. |
+| PKG-02 | Edit an active package's name, price, description, and inclusions. Reload Admin, Offers, and Booking. | Admin and Offers show the saved details. Booking shows the updated package and its preview. |
+| PKG-03 | Deactivate a package that has an existing booking. Check Admin, Offers, and Booking. Then reactivate it. | The inactive package remains in Admin with its existing booking. It disappears from Offers and Booking, and direct requests using its ID are rejected. Reactivating it restores availability. |
+
+### Feedback Management
+
+| ID | Scenario | Expected result |
+| --- | --- | --- |
+| FB-01 | Submit feedback through a valid test booking's feedback invitation. Open Feedback Management and its detail page. | The submission is saved and the admin can view its category, rating, and message. |
+| FB-02 | Open User Experience feedback linked to a booking. Check the list and details, and compare the package with the booking. | Both views show the booking's package. Feedback with neither a package nor a linked booking continues to show the applicable empty label. |
 
 ### Planned booking emails
 
-Use a test inbox and a disposable database once the backend sender is available. The booking form currently allows a blank email address. Confirm whether that stays optional before running EMAIL-05. The café handles the contract and signing separately.
+Use a test inbox and a disposable database for delivery cases once the backend sender is available. EMAIL-05 can be run independently of email delivery. The café handles the contract and signing separately.
 
 | ID | Scenario | Expected result |
 | --- | --- | --- |
@@ -104,7 +119,7 @@ Use a test inbox and a disposable database once the backend sender is available.
 | EMAIL-02 | Retry the same booking submission, then try a separate submission with invalid data. | The retry sends no duplicate acknowledgment. The invalid submission sends no email. |
 | EMAIL-03 | Confirm a pending booking as admin. | After the status is saved as `Confirmed`, the customer receives one approval email. It includes the booking reference and says the café will send the contract separately. |
 | EMAIL-04 | Repeat the confirmation request or attempt an invalid status change. | No additional approval email is sent. |
-| EMAIL-05 | Submit a booking with the email field blank. | Apply the agreed policy. If email stays optional, the booking can be saved without mail. If it becomes required, the form shows an inline error and prevents submission. |
+| EMAIL-05 | Attempt a booking with a blank email in the browser. Then send an otherwise valid direct booking request with email omitted or blank using a disposable database. | The browser identifies the missing email. The server returns a field validation error in both direct-request cases and creates no booking. |
 | EMAIL-06 | Simulate an email delivery failure after saving a booking or confirmation. | The saved booking or status stays intact. The mail failure is recorded so it can be investigated or retried without creating another booking. |
 
 ### Audit logs
@@ -128,6 +143,7 @@ Use separate test admin accounts when checking actor attribution. Compare any di
 | UI-01 | Open the admin dashboard with no bookings. | The summary and recent-activity section show a clear empty state. |
 | UI-02 | Search for a known customer name, then apply a status filter. | Results match the search and selected status. Clearing filters restores the list. |
 | UI-03 | Check Home, Offers, Booking, and admin navigation at mobile, tablet, and desktop widths. | Navigation and primary controls stay usable. Validation messages remain readable beside their fields. |
+| UI-04 | Scroll a long public page on mobile and desktop. Use the sticky navigation to move to another page. | The navigation stays visible at the top while scrolling and its links remain usable. |
 
 ### Proposed payment workflow
 
