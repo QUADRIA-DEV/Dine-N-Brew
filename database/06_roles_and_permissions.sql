@@ -37,6 +37,14 @@ END IF;
 END;
 $$;
 
+-- The two login roles inherit all application permissions from their group
+-- roles. Keeping this here makes the permissions file the single source of
+-- truth for fresh initialization and in-place upgrades.
+ALTER ROLE dnb_app INHERIT;
+ALTER ROLE dnb_admin_app INHERIT;
+GRANT dnb_public TO dnb_app WITH INHERIT TRUE;
+GRANT dnb_admin TO dnb_admin_app WITH INHERIT TRUE;
+
 
 REVOKE CONNECT, TEMPORARY
 ON DATABASE dine_n_brew
@@ -45,15 +53,6 @@ FROM PUBLIC;
 GRANT CONNECT
 ON DATABASE dine_n_brew
 TO dnb_public, dnb_admin;
-
-GRANT CONNECT
-ON DATABASE dine_n_brew
-TO dnb_app;
-
-GRANT USAGE
-ON SCHEMA public
-TO dnb_app;
-
 
 REVOKE CREATE
 ON SCHEMA public
@@ -89,6 +88,11 @@ REVOKE ALL PRIVILEGES
 ON ALL TABLES IN SCHEMA public
 FROM dnb_public, dnb_admin;
 
+-- Login roles receive access only through their corresponding group role.
+-- This also removes stale direct grants from earlier Docker initializations.
+REVOKE ALL PRIVILEGES ON ALL TABLES IN SCHEMA public
+FROM dnb_app, dnb_admin_app;
+
 
 REVOKE INSERT, UPDATE, DELETE, TRUNCATE
 ON admins, packages, bookings, audit_logs, feedback
@@ -103,6 +107,9 @@ REVOKE ALL PRIVILEGES
 ON ALL SEQUENCES IN SCHEMA public
 FROM dnb_public, dnb_admin;
 
+REVOKE ALL PRIVILEGES ON ALL SEQUENCES IN SCHEMA public
+FROM dnb_app, dnb_admin_app;
+
 
 REVOKE EXECUTE
 ON ALL ROUTINES IN SCHEMA public
@@ -111,6 +118,9 @@ FROM PUBLIC;
 REVOKE EXECUTE
 ON ALL ROUTINES IN SCHEMA public
 FROM dnb_public, dnb_admin;
+
+REVOKE EXECUTE ON ALL ROUTINES IN SCHEMA public
+FROM dnb_app, dnb_admin_app;
 
 
 CREATE OR REPLACE VIEW public.v_public_packages
@@ -130,39 +140,34 @@ GRANT SELECT
 ON public.v_public_packages
 TO dnb_public;
 
+-- Public PHP pages intentionally query packages directly (offers.php and the
+-- booking form), so the grant belongs here rather than only in Docker init.
+GRANT SELECT (
+    id, name, description, booking_purpose, details_json,
+    is_active, is_bookable
+) ON public.packages TO dnb_public;
 
-GRANT SELECT
-ON public.packages, public.bookings, public.feedback
+
+GRANT SELECT ON public.packages, public.bookings, public.feedback
 TO dnb_admin;
 
+-- auth.php reads these fields and changes only its lockout counters.
+GRANT SELECT (
+    admin_id, username, password_hash,
+    is_active, failed_attempts, failure_window_until
+) ON public.admins TO dnb_admin;
 
-GRANT EXECUTE
-ON FUNCTION public.fn_get_available_packages()
-TO dnb_admin;
-
-GRANT EXECUTE
-ON FUNCTION public.fn_get_bookings_by_status(VARCHAR)
-TO dnb_admin;
-
-GRANT EXECUTE
-ON FUNCTION public.fn_get_booking_summary()
-TO dnb_admin;
-
-GRANT EXECUTE
-ON FUNCTION public.fn_get_bookings_by_date_range(
-    DATE,
-    DATE
-)
-TO dnb_admin;
-
-
-REVOKE SELECT
-ON public.admins
-FROM dnb_public, dnb_admin;
+GRANT UPDATE (
+    failed_attempts, failure_window_until
+) ON public.admins TO dnb_admin;
 
 
 REVOKE ALL PRIVILEGES ON public.audit_logs FROM dnb_public, dnb_admin;
 GRANT SELECT ON public.audit_logs TO dnb_admin;
+
+-- SECURITY DEFINER procedures run as this non-login role.  Archive-feedback
+-- and the booking audit trigger require these write privileges.
+GRANT INSERT, UPDATE ON public.feedback TO dnb_routine_owner;
 
 
 ALTER DEFAULT PRIVILEGES
@@ -237,4 +242,31 @@ TO dnb_admin;
 REVOKE EXECUTE
 ON PROCEDURE public.sp_submit_feedback(VARCHAR, VARCHAR, VARCHAR, SMALLINT, TEXT, BIGINT, INTEGER, BIGINT)
 FROM dnb_public, dnb_admin;
+
+-- Keep procedure ownership consistent on both fresh and already-initialized
+-- Docker volumes. The script must be run as postgres or another superuser.
+DO $$
+DECLARE
+    routine RECORD;
+BEGIN
+    FOR routine IN
+        SELECT p.oid::regprocedure AS signature
+        FROM pg_proc AS p
+        JOIN pg_namespace AS n ON n.oid = p.pronamespace
+        WHERE n.nspname = 'public'
+          AND p.prokind = 'p'
+          AND p.proname IN (
+              'sp_create_booking', 'sp_update_booking_status',
+              'sp_update_booking', 'sp_archive_booking',
+              'sp_restore_booking', 'sp_delete_booking',
+              'sp_submit_feedback', 'sp_archive_feedback'
+          )
+    LOOP
+        EXECUTE format(
+            'ALTER PROCEDURE %s OWNER TO dnb_routine_owner',
+            routine.signature
+        );
+    END LOOP;
+END;
+$$;
 COMMIT;

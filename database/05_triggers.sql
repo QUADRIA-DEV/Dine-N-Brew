@@ -39,6 +39,7 @@ BEGIN
 END;
 $$;
 
+DROP TRIGGER IF EXISTS trg_validate_booking ON bookings;
 CREATE TRIGGER trg_validate_booking
 BEFORE INSERT OR UPDATE ON bookings
 FOR EACH ROW
@@ -55,6 +56,7 @@ BEGIN
 END;
 $$;
 
+DROP TRIGGER IF EXISTS trg_update_booking_timestamp ON bookings;
 CREATE TRIGGER trg_update_booking_timestamp
 BEFORE UPDATE ON bookings
 FOR EACH ROW
@@ -193,6 +195,7 @@ BEGIN
 END;
 $$;
 
+DROP TRIGGER IF EXISTS trg_audit_booking_changes ON bookings;
 CREATE TRIGGER trg_audit_booking_changes
 AFTER INSERT OR UPDATE OR DELETE ON bookings
 FOR EACH ROW

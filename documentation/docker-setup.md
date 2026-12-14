@@ -20,6 +20,16 @@ Use Docker Desktop with Docker Compose enabled. These steps create a new local P
 
 The first startup initializes a fresh `postgres_data` volume. It creates the administrators, packages, bookings, feedback, and audit-log tables; booking/feedback procedures; booking triggers; least-privilege roles; and the seeded administrator account. The three party packages are seeded as active and bookable.
 
+## Updating an existing database
+
+Docker initialization SQL does not rerun for an existing named volume. After pulling a change that includes a database upgrade, apply the versioned script while the database container is running; this is safe to rerun and does not rebuild or delete the volume:
+
+```powershell
+docker compose --env-file .env.docker exec -T db psql -U postgres -d dine_n_brew -f /database/upgrades/20261214_compatibility_and_permissions.sql
+```
+
+See [`database/upgrades/README.md`](../database/upgrades/README.md) for the upgrade policy and safety guarantees.
+
 For routine stops and starts, use:
 
 ```powershell

@@ -40,6 +40,14 @@ All columns are `NOT NULL` where required by `01_schema.sql`; optional relations
 
 ## Existing Docker database update (one time)
 
+> This historical, manual migration note is superseded for current team
+> databases. Use [`database/upgrades/20261214_compatibility_and_permissions.sql`](../database/upgrades/20261214_compatibility_and_permissions.sql)
+> through `psql` as documented in [`database/upgrades/README.md`](../database/upgrades/README.md).
+> The versioned script is idempotent, preserves all rows, and also reapplies
+> procedures, triggers, ownership, and application-role grants. Keep the
+> commands below only for diagnosing a database that predates this repository's
+> supported upgrade path.
+
 Do **not** run `01_schema.sql` against an existing database and do not reset the Docker volume. Back up first, then connect as the database owner (the same privileged role used to initialize Docker) and run the following in `psql` against `dine_n_brew`:
 
 ```sql
