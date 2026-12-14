@@ -25,7 +25,7 @@
         <?php endif; ?>
     <?php endif; ?>
     <?php if (!empty($offersPage)): ?>
-        <link rel="stylesheet" href="assets/css/offers.css">
+        <link rel="stylesheet" href="assets/css/offers.css?v=package-management">
     <?php endif; ?>
     <?php if (!empty($showHomepageSplash)): ?>
         <link rel="stylesheet" href="assets/css/splash.css">

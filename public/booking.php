@@ -1,16 +1,20 @@
 <?php
 require __DIR__ . '/../src/includes/booking_session.php';
 require __DIR__ . '/../src/bookings.php';
+require __DIR__ . '/../src/party_package_catalog.php';
 require __DIR__ . '/../src/includes/homepage.php';
 header('Cache-Control: no-store');
 $bookingPage = true;
 $pageTitle = 'Book a Package · Dine N’ Brew';
 $packages = [];
+$packageDetails = [];
 $errors = [];
 $message = '';
 $result = null;
 try {
-    $packages = bookablePackages(database());
+    $db = database();
+    $packages = bookablePackages($db);
+    $packageDetails = bookingPartyPackageDetails($db);
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (!validBookingToken($_POST)) {
             $message = 'Your form session has expired. Please review your details and submit again.';
@@ -137,6 +141,25 @@ require __DIR__ . '/../src/includes/navbar.php';
                         </select>
                         <div class="invalid-feedback" id="package_id-error"><?= bookingEscape($errors['package_id'] ?? '') ?></div>
                         <p class="form-text" id="package-description"></p>
+                        <?php foreach ($packages as $package):
+                            $details = json_decode($packageDetails[$package['id']] ?? 'null', true);
+                            if (($details['category'] ?? null) !== 'party') continue;
+                            $inclusions = packageInclusions($details);
+                        ?>
+                            <div class="mb-3" data-package-preview="<?= (int) $package['id'] ?>"<?= $selectedId === (string) $package['id'] ? '' : ' hidden' ?>>
+                                <?php if (isset($details['image_type'])): ?>
+                                    <img class="img-thumbnail d-block mb-2" src="package-image.php?id=<?= (int) $package['id'] ?>" width="160" alt="" loading="lazy">
+                                <?php endif; ?>
+                                <?php if (is_numeric($details['base_price'] ?? null)): ?>
+                                    <p class="mb-1"><strong>Base price</strong> PHP <?= number_format((float) $details['base_price'], 2) ?></p>
+                                <?php endif; ?>
+                                <?php if ($inclusions): ?>
+                                    <ul class="mb-2 text-break">
+                                        <?php foreach ($inclusions as $inclusion): ?><li><?= bookingEscape($inclusion) ?></li><?php endforeach; ?>
+                                    </ul>
+                                <?php endif; ?>
+                            </div>
+                        <?php endforeach; ?>
                         <div class="row g-3 mt-1">
                             <div class="col-12 col-md-8"><?php bookingField('booking_purpose', 'Purpose of gathering', 'text', false, 'maxlength="160" placeholder="e.g., Birthday celebration"'); ?><p class="form-text" id="purpose-note">Required when the package does not specify a purpose.</p></div>
                             <div class="col-12 col-md-4"><?php bookingField('guest_count', 'Number of guests', 'number', true, 'min="1" max="2147483647" step="1" inputmode="numeric" placeholder="e.g., 30"'); ?></div>

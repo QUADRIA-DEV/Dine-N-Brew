@@ -46,6 +46,7 @@ function enhanceBookingForm(form) {
     const purposeLabelNote = form.querySelector('#purpose-label-note');
     const purposeNote = form.querySelector('#purpose-note');
     const packageDescription = form.querySelector('#package-description');
+    const packagePreviews = form.querySelectorAll('[data-package-preview]');
     if (!nameInput || !phoneField || !dateField || !timeField || !packageInput || !purposeInput || !purposeRequired || !purposeLabelNote || !purposeNote || !packageDescription) return;
 
     enhanceNameInput(nameInput);
@@ -84,6 +85,9 @@ function enhanceBookingForm(form) {
         purposeNote.textContent = purpose ? 'Purpose included in your selected package.' :
             'Enter a purpose if your package does not include one.';
         packageDescription.textContent = option?.dataset.description || '';
+        for (const preview of packagePreviews) {
+            preview.hidden = preview.dataset.packagePreview !== packageInput.value;
+        }
     }
 
     function showFeedback(kind, message, id) {

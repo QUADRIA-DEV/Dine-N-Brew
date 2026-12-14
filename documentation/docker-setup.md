@@ -39,6 +39,17 @@ docker compose --env-file .env.docker start
 
 Do not use `docker compose down -v` unless everyone agrees to permanently remove that laptop's local Docker database.
 
+## Package Management upgrade
+
+For an existing Docker database, run the additive migration before rebuilding the web service. Fresh databases receive the package image column and grants during initialization.
+
+```powershell
+docker compose --env-file .env.docker exec -T db psql -X -U postgres -d dine_n_brew -f /database/upgrades/20261214_package_management.sql
+docker compose --env-file .env.docker up -d --build --no-deps web
+```
+
+Open **Package Management** from the Admin Dashboard. New packages are inactive by default. Activating a package publishes it on Offers and makes it selectable for booking. Deactivating it leaves the package and its existing bookings in the database. Uploaded images are stored in PostgreSQL and are included in database backups.
+
 ## Quick checks
 
 ```powershell

@@ -29,7 +29,10 @@ require __DIR__ . '/../../src/includes/admin_header.php';
                 <h1 class="admin-title">Dashboard</h1>
                 <p class="admin-page-description">Welcome, <?= adminEscape($administrator['username']) ?>.</p>
             </div>
-            <a class="btn admin-primary" href="bookings.php">Manage bookings</a>
+            <div class="d-flex flex-wrap gap-2">
+                <a class="btn admin-secondary" href="packages.php">Manage packages</a>
+                <a class="btn admin-primary" href="bookings.php">Manage bookings</a>
+            </div>
         </header>
         <section aria-labelledby="booking-overview">
             <h2 id="booking-overview" class="admin-subtitle mb-3">Booking overview</h2>
