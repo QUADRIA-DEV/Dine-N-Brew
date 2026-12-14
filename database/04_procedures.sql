@@ -155,7 +155,8 @@ IF NOT (
         v_current_status = 'Pending'
         AND p_new_status IN (
             'Confirmed',
-            'Rejected'
+            'Rejected',
+            'Cancelled'
         )
     )
     OR (
@@ -225,7 +226,7 @@ WHERE id = p_booking_id
 UPDATE;
 IF NOT FOUND THEN RAISE EXCEPTION 'Booking not found.';
 END IF;
-IF v_booking_status <> 'Pending' THEN RAISE EXCEPTION 'Only pending bookings can be edited.';
+IF v_booking_status NOT IN ('Pending', 'Confirmed') THEN RAISE EXCEPTION 'Only pending or confirmed bookings can be edited.';
 END IF;
 IF p_full_name IS NULL OR LENGTH(BTRIM(p_full_name)) NOT BETWEEN 2 AND 160 THEN RAISE EXCEPTION 'Customer name must contain 2 to 160 characters.';
 END IF;
@@ -282,8 +283,8 @@ BEGIN
     SELECT is_active INTO v_admin_active FROM admins WHERE admin_id = p_admin_id;
     IF NOT FOUND OR v_admin_active IS DISTINCT FROM TRUE THEN RAISE EXCEPTION 'An active administrator account is required.'; END IF;
     UPDATE bookings SET is_archived = TRUE, archived_at = CURRENT_TIMESTAMP, archived_by = p_admin_id, handled_by = p_admin_id
-    WHERE id = p_booking_id AND record_source = 'actual' AND is_archived = FALSE;
-    IF NOT FOUND THEN RAISE EXCEPTION 'Active booking not found.'; END IF;
+    WHERE id = p_booking_id AND record_source = 'actual' AND is_archived = FALSE AND status IN ('Cancelled', 'Completed');
+    IF NOT FOUND THEN RAISE EXCEPTION 'Only cancelled or completed bookings can be archived.'; END IF;
 END;
 $$;
 
@@ -306,7 +307,6 @@ CREATE OR REPLACE PROCEDURE sp_delete_booking(
 SET search_path = public,
     pg_temp AS $$
 DECLARE v_admin_active BOOLEAN;
-v_booking_status VARCHAR(20);
 BEGIN
 SELECT is_active INTO v_admin_active
 FROM admins
@@ -315,14 +315,11 @@ IF NOT FOUND
 OR v_admin_active IS DISTINCT
 FROM TRUE THEN RAISE EXCEPTION 'An active administrator account is required.';
 END IF;
-SELECT status INTO v_booking_status
-FROM bookings
+PERFORM id FROM bookings
 WHERE id = p_booking_id
-    AND record_source = 'actual' AND is_archived = TRUE FOR
+    AND record_source = 'actual' FOR
 UPDATE;
 IF NOT FOUND THEN RAISE EXCEPTION 'Booking not found.';
-END IF;
-IF v_booking_status <> 'Rejected' THEN RAISE EXCEPTION 'Only archived rejected bookings can be deleted.';
 END IF;
 UPDATE bookings SET handled_by = p_admin_id WHERE id = p_booking_id;
 DELETE FROM bookings

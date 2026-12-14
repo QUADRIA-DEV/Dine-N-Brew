@@ -4,7 +4,7 @@ require_once __DIR__ . '/validation.php';
 
 const BOOKING_STATUSES = ['Pending', 'Confirmed', 'Rejected', 'Cancelled', 'Completed'];
 const BOOKING_STATUS_ACTIONS = [
-    'Pending' => ['Confirmed' => 'Confirm booking', 'Rejected' => 'Reject booking'],
+    'Pending' => ['Confirmed' => 'Confirm booking', 'Rejected' => 'Reject booking', 'Cancelled' => 'Cancel booking'],
     'Confirmed' => ['Cancelled' => 'Cancel booking', 'Completed' => 'Mark as completed'],
 ];
 

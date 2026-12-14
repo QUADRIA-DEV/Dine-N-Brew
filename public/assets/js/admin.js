@@ -37,6 +37,23 @@
         for (const menu of document.querySelectorAll('[data-booking-action-menu][open]')) menu.open = false;
     });
 
+    const deletionForm = document.querySelector('[data-booking-delete-form]');
+    if (deletionForm) {
+        const password = deletionForm.querySelector('[name="admin_password"]');
+        const toggle = deletionForm.querySelector('[data-delete-password-toggle]');
+        toggle.addEventListener('click', () => {
+            const reveal = password.type === 'password';
+            password.type = reveal ? 'text' : 'password';
+            toggle.textContent = reveal ? 'Hide' : 'Show';
+            toggle.setAttribute('aria-pressed', String(reveal));
+        });
+        deletionForm.addEventListener('submit', () => {
+            const button = deletionForm.querySelector('[type="submit"]');
+            button.disabled = true;
+            button.textContent = 'Deleting…';
+        });
+    }
+
     const loginForm = document.querySelector('[data-admin-login]');
     if (loginForm) enhanceLogin(loginForm);
 

@@ -52,29 +52,33 @@ function adminBookingActions(array $booking, bool $detail = false, bool $returnT
 {
     $id = (int) $booking['id'];
     $archived = !empty($booking['is_archived']);
-    $pending = $booking['status'] === 'Pending' && !$archived;
-    $actions = $archived ? [] : (($detail || $pending) ? (BOOKING_STATUS_ACTIONS[$booking['status']] ?? []) : []);
-    $archiveAction = $archived ? 'restore' : 'archive';
+    $editable = !$archived && in_array($booking['status'], ['Pending', 'Confirmed'], true);
+    $actions = $archived ? [] : (BOOKING_STATUS_ACTIONS[$booking['status']] ?? []);
+    $archiveAction = $archived ? 'restore' : (in_array($booking['status'], ['Cancelled', 'Completed'], true) ? 'archive' : '');
     ?>
     <div class="admin-booking-actions" role="group" aria-label="Actions for booking #<?= $id ?>">
         <?php if (!$detail): ?>
             <a class="admin-icon-control" href="booking.php?id=<?= $id ?>&amp;return=bookings" aria-label="View details for booking #<?= $id ?>" title="View booking" data-calendar-booking-link><?= adminIcon('eye') ?></a>
         <?php endif; ?>
-        <?php if ($pending): ?>
-            <a class="admin-icon-control<?= $detail ? ' admin-icon-label' : '' ?>" href="edit-booking.php?id=<?= $id ?>" aria-label="Edit booking #<?= $id ?>" title="Edit booking"><?= adminIcon('square-pen') ?><?php if ($detail): ?><span>Edit booking</span><?php endif; ?></a>
+        <?php if ($editable): ?>
+            <a class="admin-icon-control<?= $detail ? ' admin-icon-label' : '' ?>" href="edit-booking.php?id=<?= $id ?>" aria-label="Edit booking #<?= $id ?>" title="Edit booking"><?= adminIcon('square-pen') ?><?php if ($detail): ?><span>Edit</span><?php endif; ?></a>
         <?php endif; ?>
-        <details class="admin-action-menu" data-booking-action-menu>
-            <summary class="admin-icon-control<?= $detail ? ' admin-icon-label' : '' ?>" aria-label="More actions for booking #<?= $id ?>" title="More booking actions"><?= adminIcon('ellipsis') ?><?php if ($detail): ?><span>Actions</span><?php endif; ?></summary>
-            <div class="admin-action-menu-items">
-                <?php foreach ($actions as $status => $label): ?>
-                    <a href="booking.php?<?= adminEscape(http_build_query(['id' => $id, 'action' => $status, 'return' => $returnToList ? 'bookings' : null])) ?>"<?= in_array($status, ['Rejected', 'Cancelled'], true) ? ' class="admin-text-danger"' : '' ?>><?= adminIcon(in_array($status, ['Confirmed', 'Completed'], true) ? 'check' : 'x') ?><span><?= adminEscape(adminActionLabel($status, $label)) ?></span></a>
-                <?php endforeach; ?>
-                <a href="booking.php?id=<?= $id ?>&amp;action=<?= $archiveAction ?>" class="admin-action-menu-separated"><?= adminIcon($archived ? 'archive-restore' : 'archive') ?><span><?= $archived ? 'Restore booking' : 'Archive booking' ?></span></a>
-                <?php if ($archived && $booking['status'] === 'Rejected'): ?>
-                    <a class="admin-text-danger" href="booking.php?id=<?= $id ?>&amp;action=delete"><?= adminIcon('trash-2') ?><span>Delete permanently</span></a>
-                <?php endif; ?>
-            </div>
-        </details>
+        <?php if ($actions || $archiveAction || $detail): ?>
+            <details class="admin-action-menu" data-booking-action-menu>
+                <summary class="admin-icon-control<?= $detail ? ' admin-icon-label' : '' ?>" aria-label="More actions for booking #<?= $id ?>" title="More booking actions"><?= adminIcon('ellipsis') ?><?php if ($detail): ?><span>Actions</span><?php endif; ?></summary>
+                <div class="admin-action-menu-items">
+                    <?php foreach ($actions as $status => $label): ?>
+                        <a href="booking.php?<?= adminEscape(http_build_query(['id' => $id, 'action' => $status, 'return' => $returnToList ? 'bookings' : null])) ?>"<?= in_array($status, ['Rejected', 'Cancelled'], true) ? ' class="admin-text-danger"' : '' ?>><?= adminIcon(in_array($status, ['Confirmed', 'Completed'], true) ? 'check' : 'x') ?><span><?= adminEscape(adminActionLabel($status, $label)) ?></span></a>
+                    <?php endforeach; ?>
+                    <?php if ($archiveAction): ?>
+                        <a href="booking.php?id=<?= $id ?>&amp;action=<?= $archiveAction ?>"><?= adminIcon($archived ? 'archive-restore' : 'archive') ?><span><?= $archived ? 'Restore booking' : 'Archive booking' ?></span></a>
+                    <?php endif; ?>
+                    <?php if ($detail): ?>
+                        <a class="admin-text-danger admin-action-menu-separated" href="booking.php?id=<?= $id ?>&amp;action=delete"><?= adminIcon('trash-2') ?><span>Permanently delete</span></a>
+                    <?php endif; ?>
+                </div>
+            </details>
+        <?php endif; ?>
     </div>
     <?php
 }

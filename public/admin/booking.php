@@ -26,8 +26,8 @@ if (($feedback['id'] ?? null) === $id) {
     $feedback = null;
 }
 $actions = ($booking && !$booking['is_archived']) ? (BOOKING_STATUS_ACTIONS[$booking['status'] ?? ''] ?? []) : [];
-$archiveAction = is_array($booking) ? (($booking['is_archived'] ? 'restore' : 'archive')) : '';
-$destructiveAction = is_array($booking) && $booking['is_archived'] && $booking['status'] === 'Rejected' ? 'delete' : '';
+$archiveAction = $booking ? ($booking['is_archived'] ? 'restore' : (in_array($booking['status'], ['Cancelled', 'Completed'], true) ? 'archive' : '')) : '';
+$destructiveAction = $booking ? 'delete' : '';
 $target = $_GET['action'] ?? '';
 $returnToList = ($_GET['return'] ?? '') === 'bookings';
 $confirmation = is_string($target) ? ($actions[$target] ?? null) : null;
@@ -35,6 +35,18 @@ $archiveConfirmation = is_string($target) && in_array($target, array_filter([$ar
 if ($booking !== null && $target !== '' && $confirmation === null && $archiveConfirmation === '') {
     http_response_code(409);
     $feedback = ['success' => false, 'message' => 'That action is no longer available for this booking.'];
+}
+$deleteVerification = false;
+if ($archiveConfirmation === 'delete' && $_SERVER['REQUEST_METHOD'] === 'POST') {
+    if (!validAdminCsrf($_POST['csrf_token'] ?? null) || ($_POST['delete_step'] ?? '') !== 'continue') {
+        http_response_code(403);
+        $error = 'Your session token is invalid. Reload and try again.';
+    } else {
+        $_SESSION['booking_deletion'] = ['id' => $id, 'token' => bin2hex(random_bytes(32)), 'expires' => time() + 300];
+        $deleteVerification = true;
+    }
+} else {
+    unset($_SESSION['booking_deletion']);
 }
 $package = $booking ? (json_decode($booking['package_details'], true) ?: []) : [];
 $pageTitle = $booking ? 'Booking #' . $id : 'Booking details';
@@ -52,14 +64,14 @@ require __DIR__ . '/../../src/includes/admin_header.php';
                     <h1 class="admin-title"><?= adminEscape($pageTitle) ?></h1>
                     <?php if ($booking) adminStatusBadge($booking['status']); ?>
                 </div>
-                <?php if (!$confirmation && !$archiveConfirmation && ($actions || $archiveAction)): ?>
+                <?php if (!$confirmation && !$archiveConfirmation && $booking): ?>
                     <div class="d-flex flex-wrap gap-2" data-booking-detail-actions>
                         <?php adminBookingActions($booking, detail: true, returnToList: $returnToList); ?>
                     </div>
                 <?php endif; ?>
             </div>
         </header>
-        <?php if ($feedback): ?>
+        <?php if ($feedback && $archiveConfirmation !== 'delete'): ?>
             <p class="alert <?= $feedback['success'] ? 'alert-success' : 'alert-danger' ?>" role="<?= $feedback['success'] ? 'status' : 'alert' ?>"><?= adminEscape($feedback['message']) ?></p>
         <?php endif; ?>
         <?php if ($error !== ''): ?>
@@ -80,8 +92,58 @@ require __DIR__ . '/../../src/includes/admin_header.php';
                     </form>
                 </dialog>
             <?php endif; ?>
-            <?php if ($archiveConfirmation): ?>
-                <dialog open id="status-confirmation" class="admin-panel admin-confirm p-3 p-md-4"><h2 class="admin-subtitle"><?= $archiveConfirmation === 'delete' ? 'Delete this booking permanently?' : ucfirst($archiveConfirmation) . ' this booking?' ?></h2><p><?= $archiveConfirmation === 'delete' ? 'This is irreversible. Only the booking record will be removed; audit history is retained.' : ($archiveConfirmation === 'archive' ? 'The booking will be removed from the active list but retained with its history.' : 'The booking will return to the active list with its original status.') ?></p><form action="../api/manage_booking_archive.php" method="post" class="d-flex flex-wrap gap-2"><input type="hidden" name="csrf_token" value="<?= adminEscape($_SESSION['admin_csrf']) ?>"><input type="hidden" name="id" value="<?= $id ?>"><input type="hidden" name="action" value="<?= adminEscape($archiveConfirmation) ?>"><button class="btn <?= $archiveConfirmation === 'restore' ? 'admin-primary' : 'admin-danger' ?>" type="submit"><?= $archiveConfirmation === 'delete' ? 'Delete permanently' : ucfirst($archiveConfirmation) ?></button><a class="btn admin-secondary" href="booking.php?id=<?= $id ?>">Cancel</a></form></dialog>
+            <?php if ($archiveConfirmation === 'delete'): ?>
+                <dialog open id="status-confirmation" class="admin-panel admin-confirm admin-delete-confirm p-3 p-md-4" aria-labelledby="delete-title" aria-describedby="delete-description">
+                    <header class="admin-delete-heading">
+                        <h2 class="admin-subtitle" id="delete-title">Permanently Delete Booking?</h2>
+                        <a class="admin-icon-control" href="booking.php?id=<?= $id ?>" data-admin-cancel aria-label="Close deletion confirmation"><?= adminIcon('x') ?></a>
+                    </header>
+                    <?php if ($feedback): ?><p class="alert alert-danger" role="alert"><?= adminEscape($feedback['message']) ?></p><?php endif; ?>
+                    <div class="admin-delete-booking">
+                        <div><strong><?= adminEscape($booking['full_name']) ?></strong><span><?= adminEscape($booking['booking_reference']) ?></span></div>
+                        <p><?= adminEscape($booking['contact_number']) ?></p>
+                    </div>
+                    <div class="admin-delete-description" id="delete-description">
+                        <p><strong>This action cannot be undone.</strong> This booking will be removed from booking management and historical reports.</p>
+                        <p>Existing customer feedback and audit history will be retained.</p>
+                    </div>
+                    <?php if ($deleteVerification): ?>
+                        <form action="../api/manage_booking_archive.php" method="post" data-booking-delete-form>
+                            <input type="hidden" name="csrf_token" value="<?= adminEscape($_SESSION['admin_csrf']) ?>">
+                            <input type="hidden" name="id" value="<?= $id ?>">
+                            <input type="hidden" name="action" value="delete">
+                            <input type="hidden" name="deletion_token" value="<?= adminEscape($_SESSION['booking_deletion']['token']) ?>">
+                            <label class="form-label" for="delete-password">Admin Password</label>
+                            <div class="input-group mb-3">
+                                <input class="form-control" id="delete-password" name="admin_password" type="password" autocomplete="current-password" required autofocus>
+                                <button class="btn admin-secondary" type="button" data-delete-password-toggle aria-controls="delete-password" aria-pressed="false">Show</button>
+                            </div>
+                            <div class="admin-delete-footer d-flex flex-wrap gap-2">
+                                <a class="btn admin-secondary" href="booking.php?id=<?= $id ?>" data-admin-cancel>Cancel</a>
+                                <button class="btn admin-danger admin-delete-submit" type="submit">Delete Permanently</button>
+                            </div>
+                        </form>
+                    <?php else: ?>
+                        <form action="booking.php?id=<?= $id ?>&amp;action=delete" method="post" class="admin-delete-footer d-flex flex-wrap gap-2">
+                            <input type="hidden" name="csrf_token" value="<?= adminEscape($_SESSION['admin_csrf']) ?>">
+                            <input type="hidden" name="delete_step" value="continue">
+                            <a class="btn admin-secondary" href="booking.php?id=<?= $id ?>" data-admin-cancel autofocus>Cancel</a>
+                            <button class="btn admin-primary" type="submit">Continue</button>
+                        </form>
+                    <?php endif; ?>
+                </dialog>
+            <?php elseif ($archiveConfirmation): ?>
+                <dialog open id="status-confirmation" class="admin-panel admin-confirm p-3 p-md-4" aria-labelledby="archive-title">
+                    <h2 class="admin-subtitle mb-2" id="archive-title"><?= ucfirst($archiveConfirmation) ?> this booking?</h2>
+                    <p class="mb-3"><?= $archiveConfirmation === 'archive' ? 'This booking will leave the active list and remain available in archived bookings and historical reports.' : 'This booking will return to the active list with its original status.' ?></p>
+                    <form action="../api/manage_booking_archive.php" method="post" class="d-flex flex-wrap gap-2">
+                        <input type="hidden" name="csrf_token" value="<?= adminEscape($_SESSION['admin_csrf']) ?>">
+                        <input type="hidden" name="id" value="<?= $id ?>">
+                        <input type="hidden" name="action" value="<?= adminEscape($archiveConfirmation) ?>">
+                        <a class="btn admin-secondary" href="booking.php?id=<?= $id ?>" data-admin-cancel autofocus>Cancel</a>
+                        <button class="btn admin-primary" type="submit"><?= ucfirst($archiveConfirmation) ?></button>
+                    </form>
+                </dialog>
             <?php endif; ?>
             <div class="admin-panel row g-0" data-booking-detail-sections>
                 <section class="col-12 col-md-6" aria-labelledby="booking-info">

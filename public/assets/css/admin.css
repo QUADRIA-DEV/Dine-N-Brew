@@ -9,7 +9,10 @@ html:has(> .admin-body) {
     --admin-control-border: var(--control-border);
     --admin-control-hover: var(--control-hover);
     --admin-surface-muted: #f8f6f3;
-    --admin-radius: .75rem;
+    --admin-radius: var(--surface-radius);
+    --field-height: 2.5rem;
+    --field-padding: .4375rem .75rem;
+    --field-font-size: .9375rem;
     --admin-control-radius: var(--control-radius);
     --admin-badge-radius: .25rem;
     --admin-elevation: 0 2px 4px #34241c08;
@@ -510,38 +513,20 @@ html:has(> .admin-body) {
     font-weight: 600;
 }
 
-.admin-body .form-control,
-.admin-body .form-select {
-    min-width: 0;
-    min-height: 2.5rem;
-    padding-block: .4375rem;
-    font-size: .9375rem;
-    border-color: var(--admin-control-border);
-    border-radius: var(--admin-control-radius);
-}
-
-.admin-body .form-control:focus,
-.admin-body .form-select:focus {
-    border-color: var(--gold);
-    outline: 2px solid var(--gold);
-    outline-offset: 1px;
-    box-shadow: none;
-}
-
-.admin-body .form-control.is-invalid {
-    border-color: var(--red);
-}
-
 .admin-primary,
 .admin-secondary,
 .admin-danger {
     --bs-btn-font-size: .875rem;
-    --bs-btn-font-weight: 600;
+    --bs-btn-font-weight: 700;
     --bs-btn-padding-x: .625rem;
     --bs-btn-padding-y: .4375rem;
     --bs-btn-line-height: 1.5;
     --bs-btn-border-radius: var(--button-radius);
     --bs-btn-focus-shadow-rgb: 177, 102, 1;
+    --bs-btn-disabled-color: var(--brown);
+    --bs-btn-disabled-bg: var(--control-disabled);
+    --bs-btn-disabled-border-color: var(--control-border);
+    min-height: 2.5rem;
 }
 
 .admin-body .input-group > .btn {
@@ -552,6 +537,7 @@ html:has(> .admin-body) {
     --bs-btn-font-size: .8125rem;
     --bs-btn-padding-x: .5rem;
     --bs-btn-padding-y: .3125rem;
+    min-height: 2.125rem;
 }
 
 .admin-primary {
@@ -559,8 +545,8 @@ html:has(> .admin-body) {
     --bs-btn-bg: var(--brown);
     --bs-btn-border-color: var(--brown);
     --bs-btn-hover-color: var(--white);
-    --bs-btn-hover-bg: #682d22;
-    --bs-btn-hover-border-color: #682d22;
+    --bs-btn-hover-bg: var(--red);
+    --bs-btn-hover-border-color: var(--red);
     --bs-btn-active-color: var(--white);
     --bs-btn-active-bg: #3c1b13;
     --bs-btn-active-border-color: #3c1b13;
@@ -574,7 +560,7 @@ html:has(> .admin-body) {
     --bs-btn-hover-bg: var(--admin-control-hover);
     --bs-btn-hover-border-color: var(--brown);
     --bs-btn-active-color: var(--brown);
-    --bs-btn-active-bg: #e9e0d8;
+    --bs-btn-active-bg: var(--cream);
     --bs-btn-active-border-color: var(--brown);
 }
 
@@ -664,7 +650,7 @@ html:has(> .admin-body) {
 
 .admin-table tbody tr:focus-within > *,
 .admin-table tbody tr:hover > * {
-    --bs-table-bg: #fbf9f6;
+    --bs-table-bg: var(--surface-warm);
 }
 
 .admin-table-date {
@@ -714,30 +700,30 @@ html:has(> .admin-body) {
 
 .admin-badge-pending,
 .admin-calendar-event[data-status='Pending'] {
-    --admin-status-bg: #f8f0de;
+    --admin-status-bg: var(--status-pending);
     --admin-status-ink: #64470b;
     --admin-status-line: #e9d9b5;
 }
 
 .admin-badge-approved,
 .admin-calendar-event[data-status='Confirmed'] {
-    --admin-status-bg: #e8f0e9;
-    --admin-status-ink: #275238;
+    --admin-status-bg: var(--calendar-available);
+    --admin-status-ink: var(--calendar-available-ink);
     --admin-status-line: #cedfd0;
 }
 
 .admin-badge-declined,
 .admin-calendar-event[data-status='Rejected'] {
-    --admin-status-bg: #f7e9e7;
+    --admin-status-bg: var(--calendar-unavailable);
     --admin-status-ink: #862c29;
     --admin-status-line: #ebd2cd;
 }
 
 .admin-badge-completed,
 .admin-calendar-event[data-status='Completed'] {
-    --admin-status-bg: #edf0f3;
-    --admin-status-ink: #354e64;
-    --admin-status-line: #d9dfe8;
+    --admin-status-bg: var(--control-disabled);
+    --admin-status-ink: var(--brown);
+    --admin-status-line: var(--control-line);
 }
 
 .admin-confirm {
@@ -745,7 +731,9 @@ html:has(> .admin-body) {
     width: 100%;
     max-width: 32rem;
     margin: 0 0 1.5rem;
-    color: var(--admin-ink);
+    color: var(--brown);
+    background: var(--cream);
+    border-color: var(--control-line);
 }
 
 .admin-confirm:modal {
@@ -758,7 +746,7 @@ html:has(> .admin-body) {
 }
 
 .admin-confirm::backdrop {
-    background: #24191392;
+    background: var(--dialog-backdrop);
 }
 
 .admin-body:has(.admin-confirm:modal) {
@@ -1045,7 +1033,7 @@ html:has(> .admin-body) {
 
 .admin-calendar-views .btn[aria-pressed='true'] {
     z-index: 1;
-    background: #fff0bd;
+    background: var(--control-hover);
     border-color: #bd9d49;
     color: var(--brown);
 }
@@ -1105,7 +1093,7 @@ html:has(> .admin-body) {
 
 .admin-calendar-week-day:hover,
 .admin-calendar-desktop-day:hover {
-    background: #fff0bd;
+    background: var(--control-hover);
 }
 
 .admin-calendar-desktop-day {
@@ -1120,7 +1108,8 @@ html:has(> .admin-body) {
 }
 
 .admin-calendar-desktop-day[aria-pressed='true'] {
-    background: var(--yellow);
+    background: var(--brown);
+    color: var(--white);
 }
 
 .admin-calendar-legend {
@@ -1203,8 +1192,7 @@ html:has(> .admin-body) {
     line-height: 1.2;
 }
 
-.admin-calendar-day-button:hover,
-.admin-calendar-day-button[aria-pressed='true'] {
+.admin-calendar-day-button:hover {
     background: var(--admin-control-hover);
     border-color: var(--gold);
 }
@@ -1505,13 +1493,13 @@ button.admin-calendar-event {
 }
 
 .admin-date-unavailable {
-    outline: 1px dashed #9a5a3e;
+    outline: 1px dashed var(--red);
     outline-offset: -2px;
-    background-color: #f5e9df;
+    background-color: var(--calendar-unavailable);
 }
 
 .admin-date-confirmed {
-    box-shadow: inset 0 -3px #49795b;
+    box-shadow: inset 0 -3px var(--calendar-available-ink);
 }
 
 .admin-date-past .admin-calendar-day-number {
@@ -1531,7 +1519,7 @@ button.admin-calendar-event {
 }
 
 .admin-date-holiday {
-    background-color: #f8f0de;
+    background-color: var(--status-pending);
 }
 
 .admin-mini-calendar-legend {
@@ -1641,9 +1629,9 @@ button.admin-calendar-event {
 
 .admin-booking-actions {
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     align-items: center;
-    gap: .25rem;
+    gap: .125rem;
 }
 
 .admin-icon-control {
@@ -1706,7 +1694,7 @@ button.admin-calendar-event {
     padding: .375rem;
     border: 1px solid var(--admin-line);
     border-radius: var(--admin-control-radius);
-    background: var(--white);
+    background: var(--cream);
 }
 
 .admin-action-menu-up .admin-action-menu-items {
@@ -1727,7 +1715,7 @@ button.admin-calendar-event {
 }
 
 .admin-action-menu-items a:hover {
-    background: var(--admin-surface-muted);
+    background: var(--control-hover);
 }
 
 .admin-action-menu-items .admin-text-danger {
@@ -1785,6 +1773,10 @@ button.admin-calendar-event {
 }
 
 .admin-booking-drawer-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .5rem;
     position: sticky;
     top: 0;
     z-index: 2;
@@ -1792,4 +1784,189 @@ button.admin-calendar-event {
     padding-block: .625rem;
     border-bottom: 1px solid var(--admin-line);
     background: var(--bs-offcanvas-bg);
+}
+
+.admin-body :is(.admin-primary, .admin-secondary, .admin-danger):focus-visible {
+    outline: 3px solid var(--gold);
+    outline-offset: 4px;
+    box-shadow: none;
+}
+
+.admin-body :is(button, .btn):disabled,
+.admin-body .btn[aria-disabled='true'] {
+    cursor: not-allowed;
+}
+
+.admin-calendar-day-button[aria-pressed='true'] {
+    background: var(--brown);
+    border-color: var(--brown);
+    color: var(--white);
+}
+
+.admin-calendar-day-button[aria-pressed='true'] .admin-calendar-day-count {
+    color: inherit;
+}
+
+.admin-body textarea.form-control {
+    min-height: 7.5rem;
+    resize: vertical;
+}
+
+.admin-body nav[aria-label$='pagination'] {
+    color: var(--control-muted);
+    font-size: .9375rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.admin-date-field {
+    position: relative;
+    min-width: 0;
+}
+
+.admin-date-field .form-control {
+    padding-inline-end: 2.75rem;
+}
+
+.admin-date-field input::-webkit-calendar-picker-indicator {
+    display: none;
+}
+
+.admin-date-trigger {
+    position: absolute;
+    inset-block: 1px;
+    inset-inline-end: 1px;
+    width: 2.5rem;
+    border: 0;
+    border-radius: var(--control-radius);
+    background: transparent;
+    color: var(--brown);
+}
+
+.admin-date-trigger:hover {
+    background: var(--control-hover);
+}
+
+.admin-date-picker {
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    width: min(22rem, calc(100vw - 1rem));
+    max-height: calc(100dvh - 1rem);
+    overflow-y: auto;
+    padding: .75rem;
+    border: 1px solid var(--control-border);
+    border-radius: var(--control-radius);
+    background: var(--cream);
+    color: var(--brown);
+    font-family: 'Source Sans 3', sans-serif;
+    scrollbar-color: var(--red) var(--cream);
+}
+
+.admin-date-picker .calendar-toolbar h3 {
+    font-family: 'Barlow Condensed', sans-serif;
+    text-transform: uppercase;
+    font-weight: 800;
+}
+
+.admin-date-picker .calendar-day {
+    min-height: 36px;
+}
+
+.admin-date-picker .calendar-day:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 1px;
+}
+
+.admin-date-picker-footer {
+    display: flex;
+    justify-content: space-between;
+    gap: .5rem;
+    margin-top: .75rem;
+    padding-top: .75rem;
+    border-top: 1px solid var(--control-line);
+}
+
+.admin-booking-drawer-section details > summary {
+    cursor: pointer;
+    padding-block: .25rem;
+}
+
+.admin-booking-drawer-section details[open] > summary {
+    margin-bottom: 1rem;
+}
+
+.admin-detail-drawer .admin-editor-actions {
+    position: sticky;
+    bottom: -1rem;
+    padding-block: 1rem;
+    background: var(--bs-offcanvas-bg);
+}
+
+.admin-delete-confirm {
+    max-width: 29rem;
+}
+
+.admin-delete-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: .75rem;
+}
+
+.admin-delete-heading h2 {
+    padding-top: .375rem;
+    font-size: 1.125rem;
+    line-height: 1.35;
+}
+
+.admin-delete-heading .admin-icon-control {
+    margin: -.25rem -.375rem 0 0;
+}
+
+.admin-delete-booking {
+    margin-block: 1.125rem;
+    padding-block: .875rem;
+    border-block: 1px solid var(--section-divider);
+}
+
+.admin-delete-booking > div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: .25rem .75rem;
+}
+
+.admin-delete-booking span,
+.admin-delete-booking p,
+.admin-delete-description p + p {
+    color: var(--control-muted);
+    font-size: .875rem;
+}
+
+.admin-delete-booking p {
+    margin-top: .25rem;
+}
+
+.admin-delete-description {
+    margin-bottom: 1.25rem;
+    line-height: 1.55;
+}
+
+.admin-delete-description p + p {
+    margin-top: .625rem;
+}
+
+.admin-delete-footer {
+    justify-content: flex-end;
+    margin-top: 1.5rem;
+}
+
+.admin-delete-submit {
+    --bs-btn-bg: var(--red);
+    --bs-btn-color: var(--white);
+    --bs-btn-border-color: var(--red);
+    --bs-btn-hover-bg: #861313;
+    --bs-btn-hover-color: var(--white);
+    --bs-btn-hover-border-color: #861313;
 }

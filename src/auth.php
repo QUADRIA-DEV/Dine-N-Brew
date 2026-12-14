@@ -47,7 +47,7 @@ function normalizeAdminUsername(mixed $value): string
     return preg_match('/\A[a-z0-9][a-z0-9._-]{2,63}\z/', $username) ? $username : '';
 }
 
-function authenticateAdministrator(PDO $db, string $username, string $password): bool
+function authenticateAdministrator(PDO $db, string $username, string $password, bool $establishSession = true): bool
 {
     $query = $db->prepare('SELECT admin_id, username, password_hash, failed_attempts, failure_window_until FROM admins WHERE username = ? AND is_active = TRUE');
     $query->execute([$username]);
@@ -68,6 +68,7 @@ function authenticateAdministrator(PDO $db, string $username, string $password):
     }
     $reset = $db->prepare('UPDATE admins SET failed_attempts = 0, failure_window_until = 0 WHERE admin_id = ?');
     $reset->execute([$account['admin_id']]);
+    if (!$establishSession) return true;
     if (!session_regenerate_id(true)) throw new RuntimeException('Could not rotate the administrator session.');
     $_SESSION = [
         'administrator' => ['id' => (int) $account['admin_id'], 'username' => $account['username']],
@@ -91,4 +92,12 @@ function endAdminSession(): void
         'samesite' => $cookie['samesite'],
     ]);
     session_destroy();
+}
+
+function verifyAdministratorPassword(PDO $db, int $adminId, string $password): bool
+{
+    $query = $db->prepare('SELECT username FROM admins WHERE admin_id = ? AND is_active = TRUE');
+    $query->execute([$adminId]);
+    $username = $query->fetchColumn();
+    return is_string($username) && authenticateAdministrator($db, $username, $password, false);
 }

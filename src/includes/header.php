@@ -11,10 +11,11 @@
     <link rel="preload" href="assets/fonts/barlow-condensed-800.ttf" as="font" type="font/ttf" crossorigin>
     <link rel="preload" href="assets/fonts/source-sans-3-400.ttf" as="font" type="font/ttf" crossorigin>
     <link rel="stylesheet" href="assets/vendor/bootstrap/bootstrap.min.css">
-    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="assets/css/style.css?v=<?= filemtime(__DIR__ . '/../../public/assets/css/style.css') ?>">
     <link rel="stylesheet" href="assets/css/header.css">
     <link rel="stylesheet" href="assets/css/footer.css">
     <?php if (!empty($bookingPage)): ?>
+        <link rel="stylesheet" href="assets/css/calendar.css?v=<?= filemtime(__DIR__ . '/../../public/assets/css/calendar.css') ?>">
         <link rel="stylesheet" href="assets/css/booking.css?v=<?= filemtime(__DIR__ . '/../../public/assets/css/booking.css') ?>">
         <script type="module" src="assets/js/booking.js?v=<?= filemtime(__DIR__ . '/../../public/assets/js/booking.js') ?>"></script>
     <?php endif; ?>

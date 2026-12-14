@@ -12,9 +12,9 @@ try {
     $booking = null;
     $error = 'Booking details are temporarily unavailable.';
 }
-if (!$booking || $booking['status'] !== 'Pending' || $booking['is_archived']) {
+if (!$booking || !in_array($booking['status'], ['Pending', 'Confirmed'], true) || $booking['is_archived']) {
     http_response_code(404);
-    $error = 'Only active pending bookings can be edited.';
+    $error = 'Only active pending or confirmed bookings can be edited.';
 }
 $values = $booking ?: [];
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$error) {
@@ -30,7 +30,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$error) {
                 exit;
             } catch (Throwable $exception) {
                 error_log('Administrator could not edit booking.');
-                $error = 'Booking could not be updated. It may no longer be pending.';
+                $error = 'Booking could not be updated. Its status or availability may have changed.';
             }
         }
     }
@@ -50,7 +50,7 @@ require __DIR__ . '/../../src/includes/admin_header.php';
     <main id="main" class="admin-main admin-booking-edit container-fluid px-3 px-md-4 px-xxl-5 py-4">
         <header class="admin-page-heading">
             <a class="admin-back-link" href="booking.php?id=<?= (int) $id ?>"><?= adminIcon('arrow-left') ?> Back to booking</a>
-            <h1 class="admin-title mt-3">Edit Pending Booking</h1>
+            <h1 class="admin-title mt-3">Edit Booking</h1>
         </header>
         <?php if ($error): ?><p class="alert alert-danger" role="alert"><?= adminEscape($error) ?></p><?php endif; ?>
         <?php if (!$error): ?>

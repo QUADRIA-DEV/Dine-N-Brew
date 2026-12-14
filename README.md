@@ -88,3 +88,13 @@ The repository has no project-wide license file.
 - [Requirements traceability](documentation/requirements-traceability.md)
 - [Administrator dashboard](documentation/admin-dashboard.md)
 - [Package booking implementation](documentation/booking-implementation.md)
+
+### Restricted booking deletion upgrade
+
+For existing databases, apply before deploying these booking action changes:
+
+```sh
+docker compose --env-file .env.docker exec -T db psql -U postgres -d dine_n_brew -f /database/upgrades/20261215_restricted_booking_deletion.sql
+```
+
+This rerunnable upgrade changes procedures and their existing grants, with no schema or existing-record changes. Pending bookings may be cancelled; active Pending and Confirmed bookings may be edited; only Cancelled and Completed bookings may be archived. Existing confirm, reject, complete, and restore workflows remain available. Permanent deletion supports every status through the detail page's Advanced actions menu, a warning, and current-password verification using the existing account lockout policy. A single-use session challenge expires after five minutes. Feedback and audit rows survive via existing `ON DELETE SET NULL` relationships; deleted bookings leave historical booking reports. Existing audit triggers retain the deleting administrator, booking reference, action, and timestamp.

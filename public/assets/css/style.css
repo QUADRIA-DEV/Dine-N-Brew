@@ -29,6 +29,17 @@
 
 :root {
     --control-radius: .375rem;
+    --surface-radius: .5rem;
+    --control-muted: #71584d;
+    --control-disabled: #f4eee7;
+    --control-line: #dfcbbd;
+    --surface-warm: #fffaf3;
+    --calendar-available: #edf6ed;
+    --calendar-available-ink: #315c39;
+    --calendar-available-border: #81a585;
+    --calendar-unavailable: #f9dfda;
+    --status-pending: #f5e5b4;
+    --dialog-backdrop: #24191392;
     --button-radius: 3px;
     --control-border: #8b7368;
     --control-hover: #fff2d5;
@@ -302,6 +313,8 @@ button {
 :is(.menu-modal, .about-modal) .modal-content {
     background: var(--cream);
     color: var(--brown);
+    border-color: var(--control-line);
+    border-radius: var(--surface-radius);
 }
 
 :is(.menu-modal, .about-modal) .btn-close {
@@ -702,6 +715,82 @@ a.location-card:hover {
     font-size: 24px;
 }
 
+:where(#booking-form, .admin-body) :is(.form-control, .form-select) {
+    min-width: 0;
+    min-height: var(--field-height, 3.125rem);
+    padding: var(--field-padding, .75rem);
+    border: 1px solid var(--control-border);
+    border-radius: var(--control-radius);
+    background-color: var(--white);
+    color: var(--brown);
+    font-family: inherit;
+    font-size: var(--field-font-size, 1rem);
+    line-height: 1.5;
+    accent-color: var(--brown);
+    color-scheme: light;
+}
+
+:where(#booking-form, .admin-body) .form-select {
+    padding-inline-end: 2.25rem;
+}
+
+:where(#booking-form, .admin-body) .form-control::placeholder {
+    color: var(--control-muted);
+    opacity: 1;
+}
+
+:where(#booking-form, .admin-body) :is(.form-control, .form-select):focus {
+    border-color: var(--gold);
+    outline: 2px solid var(--gold);
+    outline-offset: 1px;
+    box-shadow: none;
+}
+
+:where(#booking-form, .admin-body) :is(.form-control, .form-select).is-invalid {
+    border-color: var(--red);
+}
+
+:where(#booking-form, .admin-body) :is(.form-control, .form-select):disabled {
+    background-color: var(--control-disabled);
+    color: var(--control-muted);
+    cursor: not-allowed;
+    opacity: 1;
+}
+
+:where(#booking-form, .admin-body) .form-control[readonly] {
+    background-color: #ffde5926;
+}
+
+:where(#booking-form, .admin-body) :is(.invalid-feedback, .text-danger) {
+    color: var(--red) !important;
+    font-size: .9375rem;
+    line-height: 1.4;
+}
+
+:where(#booking-form, .admin-body) .form-text {
+    color: var(--control-muted);
+    line-height: 1.4;
+}
+
+.button:disabled,
+.button[aria-disabled='true'] {
+    background: var(--control-disabled);
+    border-color: var(--control-border);
+    color: var(--brown);
+    opacity: .65;
+    cursor: not-allowed;
+}
+
+.button[aria-busy='true'],
+.admin-body [aria-busy='true'] :is(button, .btn) {
+    cursor: progress;
+}
+
+.modal-backdrop {
+    --bs-backdrop-bg: #241913;
+    --bs-backdrop-opacity: .57;
+}
+
 @supports (appearance: base-select) {
     :is(#booking-form, .admin-body) .form-select,
     :is(#booking-form, .admin-body) .form-select::picker(select) {
@@ -731,6 +820,7 @@ a.location-card:hover {
         border-radius: var(--control-radius);
         background: var(--cream);
         color: var(--brown);
+        scrollbar-color: var(--red) var(--cream);
     }
 
     :is(#booking-form, .admin-body) .form-select option {
