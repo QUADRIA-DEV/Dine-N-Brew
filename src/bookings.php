@@ -1,11 +1,12 @@
 <?php
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/validation.php';
+require_once __DIR__ . '/booking_location.php';
 
 function bookablePackages(PDO $db): array
 {
     return $db->query(
-        'SELECT id, name, description, booking_purpose
+        'SELECT id, name, description, booking_purpose, details_json
          FROM packages
          WHERE is_active = TRUE
            AND is_bookable = TRUE
@@ -16,6 +17,8 @@ function bookablePackages(PDO $db): array
 function submitPackageBooking(PDO $db, array $input, string $submissionKey): array
 {
     [$values, $errors] = validateBooking($input);
+    [$values['event_location'], $locationErrors] = formatBookingLocation($input);
+    $errors = array_merge($errors, $locationErrors);
 
     if ($errors) {
         return [
@@ -31,7 +34,7 @@ function submitPackageBooking(PDO $db, array $input, string $submissionKey): arr
     );
 
     $package = $db->prepare(
-        'SELECT booking_purpose
+        'SELECT details_json
          FROM packages
          WHERE id = ?
            AND is_active = TRUE
@@ -51,18 +54,14 @@ function submitPackageBooking(PDO $db, array $input, string $submissionKey): arr
         ];
     }
 
-    $purpose = $selected['booking_purpose']
-        ?: $values['booking_purpose'];
-
-    if ($purpose === '' || strlen($purpose) > 160) {
-        return [
-            'code' => 422,
-            'errors' => [
-                'booking_purpose' => 'Tell us the purpose of your gathering (up to 160 characters).'
-            ],
-            'message' => 'Please check the highlighted fields.'
-        ];
+    $details = json_decode($selected['details_json'] ?? '{}', true);
+    $hours = $details['service_hours'] ?? null;
+    if (!is_numeric($hours) || $hours <= 0 || $hours >= 24) {
+        return ['code' => 422, 'errors' => ['package_id' => 'Service duration is unavailable for this package.'], 'message' => 'Please choose another package.'];
     }
+    $start = new DateTimeImmutable($values['preferred_date'] . ' ' . $values['preferred_time'], new DateTimeZone('Asia/Manila'));
+    $end = $start->modify('+' . (int) round($hours * 60) . ' minutes');
+    $values['event_end_time'] = $end->format('H:i');
 
     $statement = $db->prepare(
         'CALL public.sp_create_booking(
@@ -75,7 +74,7 @@ function submitPackageBooking(PDO $db, array $input, string $submissionKey): arr
         $values['full_name'],
         $values['contact_number'],
         $values['email'],
-        $purpose,
+        $values['booking_purpose'],
         $values['preferred_date'],
         $values['preferred_time'],
         $values['event_end_time'] ?? null,

@@ -16,7 +16,9 @@ Use Docker Desktop with Docker Compose enabled. These steps create a new local P
    docker compose --env-file .env.docker up --build -d
    ```
 
-5. Open [http://localhost:8090/public/](http://localhost:8090/public/) in a browser. The administrator login is [http://localhost:8090/public/admin/login.php](http://localhost:8090/public/admin/login.php), using `ADMIN_SEED_USERNAME` and `ADMIN_SEED_PASSWORD` from your local `.env.docker`.
+5. Open [http://localhost:8090/](http://localhost:8090/) in a browser. The administrator login is [http://localhost:8090/admin/login.php](http://localhost:8090/admin/login.php), using `ADMIN_SEED_USERNAME` and `ADMIN_SEED_PASSWORD` from your local `.env.docker`.
+
+Apache serves only `public/`. Repository configuration, SQL, tests, documentation, and hidden files are outside the web root. Older `/public/...` bookmarks must be updated. PHP filesystem includes continue to resolve from the repository.
 
 The first startup initializes a fresh `postgres_data` volume. It creates the administrators, packages, bookings, feedback, and audit-log tables; booking/feedback procedures; booking triggers; least-privilege roles; and the seeded administrator account. The three party packages are seeded as active and bookable.
 

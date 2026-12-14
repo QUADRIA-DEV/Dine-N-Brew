@@ -79,7 +79,11 @@ Stop the server with `Ctrl+C`. If port `8080` is in use, choose another port and
 
 ## Testing
 
-From the project root, run both PHP checks. Each uses its own temporary SQLite database and prints `PASS` on success.
+These PostgreSQL checks are read-only and refuse to run without explicit isolation. Configure a separate disposable PostgreSQL service, a database and user named `dnb_test_*`, all five `DNB_TEST_DB_HOST`, `DNB_TEST_DB_PORT`, `DNB_TEST_DB_NAME`, `DNB_TEST_DB_USER`, `DNB_TEST_DB_PASSWORD` settings, and `DNB_TEST_ISOLATED=1`. Use credentials with no access to the application database. The checks never load `.env`, run imports, or verify writes. Do not point them at an existing application database.
+
+Run `php tests/booking-validation.php` for database-free booking regressions.
+
+From the project root, after configuring the isolated database:
 
 ```sh
 php tests/booking-backend.php

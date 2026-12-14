@@ -42,11 +42,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $pageTitle = 'Administrator login';
 require __DIR__ . '/../../src/includes/admin_header.php';
 ?>
-<main id="main" class="admin-login container d-flex align-items-center justify-content-center py-4 py-md-5">
-    <div class="admin-panel admin-login-panel p-4 p-md-5">
-        <header class="mb-4">
-            <a class="admin-brand d-inline-block mb-3" href="../index.php">Dine N’ Brew</a>
+<main id="main" class="admin-login d-flex align-items-center justify-content-center">
+    <div class="admin-login-panel w-100">
+        <a class="admin-login-brand d-inline-flex align-items-center" href="../index.php" aria-label="Dine N’ Brew home">
+            <?php $brandAssetPath = '../assets/img/home'; require __DIR__ . '/../../src/includes/brand_badge.php'; ?>
+            <span>DINE N’ BREW</span>
+        </a>
+        <header class="admin-login-heading">
             <h1 class="admin-title">Administrator login</h1>
+            <p>Welcome back! Let’s get ready for the next gathering.</p>
         </header>
         <?php if (isset($_GET['logged_out'])): ?>
             <p class="alert alert-success" role="status">You’ve been logged out.</p>
@@ -72,6 +76,7 @@ require __DIR__ . '/../../src/includes/admin_header.php';
             <button class="btn admin-primary" type="submit">Log in</button>
         </form>
         <p class="visually-hidden" role="status" id="admin-login-progress"></p>
+        <a class="admin-login-back d-inline-block" href="../index.php">Back to the website</a>
     </div>
 </main>
 </body>

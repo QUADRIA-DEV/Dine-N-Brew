@@ -134,6 +134,7 @@
     --booking-field-muted: #71584d;
     --booking-field-radius: .375rem;
     --booking-field-height: 3.125rem;
+    --booking-option-hover: #fff2d5;
 }
 
 #booking-form .form-label {
@@ -196,6 +197,33 @@
     border-end-start-radius: var(--booking-field-radius);
 }
 
+#booking-form .booking-guest-controls > .form-control {
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
+}
+
+.booking-guest-step {
+    min-width: 2.75rem;
+    border-color: var(--booking-field-border);
+    background-color: var(--cream);
+    color: var(--brown);
+}
+
+.booking-guest-step:hover:not([aria-disabled="true"]):enabled {
+    background-color: var(--gold);
+    border-color: var(--booking-field-border);
+}
+
+.booking-guest-step:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 1px;
+}
+
+.booking-guest-step[aria-disabled="true"] {
+    color: var(--booking-field-muted);
+    cursor: default;
+}
+
 .invalid-feedback {
     color: var(--red);
     font-size: 15px;
@@ -208,8 +236,7 @@
 
 #booking-form .form-text:empty:not([role="status"]),
 #booking-form .invalid-feedback:not(:empty) + .form-text,
-#booking-form .input-group:has(.is-invalid) + .form-text,
-.booking-calendar.is-invalid .calendar-note {
+#booking-form .input-group:has(.is-invalid) + .form-text {
     display: none;
 }
 
@@ -345,8 +372,59 @@
     cursor: not-allowed;
 }
 
+.calendar-day:enabled:not([aria-pressed='true']),
+.calendar-legend-key:not(.is-selected):not(.is-unavailable):not(.is-past) {
+    background: #edf6ed;
+    border-color: #81a585;
+    color: #315c39;
+}
+
+.calendar-day:enabled:not([aria-pressed='true']):hover {
+    background: #dcefdc;
+    border-color: #527b59;
+}
+
 .calendar-day.is-past {
     text-decoration: line-through;
+}
+
+.calendar-day.is-unavailable,
+.calendar-legend-key.is-unavailable {
+    background: #f9dfda;
+    border-color: var(--red);
+    color: var(--red);
+}
+
+.calendar-legend {
+    padding-top: 12px;
+    border-top: 1px solid var(--schedule-border);
+    color: var(--schedule-muted);
+    font-size: .875rem;
+}
+
+.calendar-legend li {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    width: 100%;
+}
+
+.calendar-legend-key {
+    flex: none;
+    width: 14px;
+    height: 14px;
+    border: 1px solid var(--schedule-border);
+    border-radius: 3px;
+    background: var(--white);
+}
+
+.calendar-legend-key.is-selected {
+    background: var(--brown);
+    border-color: var(--brown);
+}
+
+.calendar-legend-key.is-past {
+    background: linear-gradient(135deg, transparent 44%, var(--schedule-muted) 45% 55%, transparent 56%), #f1e9e2;
 }
 
 .calendar-day[aria-current='date'] {
@@ -360,11 +438,6 @@
     font-weight: 700;
 }
 
-.calendar-note {
-    margin: 14px 0 0;
-}
-
-.calendar-note,
 .schedule-timezone {
     padding: 12px 0 0;
     border-top: 1px solid var(--schedule-border);
@@ -423,12 +496,12 @@
 }
 
 @supports (appearance: base-select) {
-    .schedule-time-select,
-    .schedule-time-select::picker(select) {
+    #booking-form .form-select,
+    #booking-form .form-select::picker(select) {
         appearance: base-select;
     }
 
-    #booking-form .schedule-time-select {
+    #booking-form .form-select {
         display: flex;
         gap: 4px;
         align-items: center;
@@ -436,36 +509,40 @@
         background-image: none;
     }
 
-    .schedule-time-select::picker-icon {
+    #booking-form .form-select::picker-icon {
         font-size: .75rem;
         margin-inline-start: auto;
     }
 
-    .schedule-time-select::picker(select) {
+    #booking-form .form-select::picker(select) {
         max-height: min(16rem, 45vh);
+        max-width: calc(100vw - 2rem);
+        font: inherit;
         margin-block: 4px;
         padding: 4px;
-        border: 1px solid var(--schedule-border);
-        border-radius: 6px;
-        background: var(--schedule-paper);
+        border: 1px solid var(--booking-field-border);
+        border-radius: var(--booking-field-radius);
+        background: var(--cream);
         color: var(--brown);
     }
 
-    .schedule-time-select option {
+    #booking-form .form-select option {
         min-height: 36px;
         padding: 4px;
         border-radius: 3px;
+        white-space: normal;
+        overflow-wrap: anywhere;
         font-variant-numeric: tabular-nums;
     }
 
-    .schedule-time-select option:disabled {
+    #booking-form .form-select option:disabled {
         display: none;
     }
 
-    .schedule-time-select option:checked,
-    .schedule-time-select option:hover,
-    .schedule-time-select option:focus-visible {
-        background: var(--schedule-hover);
+    #booking-form .form-select option:checked,
+    #booking-form .form-select option:hover,
+    #booking-form .form-select option:focus-visible {
+        background: var(--booking-option-hover);
     }
 }
 

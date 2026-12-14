@@ -95,8 +95,16 @@ require __DIR__ . '/../../src/includes/admin_header.php';
                         <dl class="admin-fields admin-detail-fields mb-0">
                             <dt>Preferred schedule</dt>
                             <dd><?= adminDateTime($booking['preferred_date'], 'M j, Y') ?> · <?= adminDateTime($booking['preferred_time'], 'g:i A') ?> PHT</dd>
+                            <?php if (!empty($booking['event_end_time'])): ?>
+                                <?php
+                                $serviceEnd = bookingEndDateTime($booking['preferred_date'], $booking['preferred_time'], $booking['event_end_time']);
+                                ?>
+                                <dt>Estimated end time</dt>
+                                <dd><?= adminEscape($serviceEnd->format('M j, Y · g:i A')) ?> PHT</dd>
+                            <?php endif; ?>
                             <dt>Guests</dt><dd><?= number_format((int) $booking['guest_count']) ?></dd>
                             <dt>Purpose</dt><dd><?= adminEscape($booking['booking_purpose']) ?></dd>
+                            <dt>Event location</dt><dd class="text-break"><?= adminEscape($booking['event_location'] ?: 'Not provided') ?></dd>
                             <dt>Submitted</dt><dd><?= adminDateTime($booking['created_at'], 'M j, Y · g:i A', true) ?> PHT</dd>
                             <?php if ($booking['status'] === 'Completed' && !$booking['is_archived']): ?>
                                 <dt>Customer feedback</dt><dd><a class="admin-text-link" href="../feedback.php#token=<?= adminEscape($booking['submission_key']) ?>" target="_blank" rel="noopener">Open eligible catering feedback link</a></dd>

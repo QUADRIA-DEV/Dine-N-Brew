@@ -1,4 +1,4 @@
-import { dateKey, daysInMonth, parseDate, startOfMonth } from './calendar-dates.js';
+import { bookingHoliday, dateKey, daysInMonth, parseDate, startOfMonth } from './calendar-dates.js';
 
 export function enhanceBookingCalendar(form) {
     const dateInput = form.querySelector('#preferred_date');
@@ -23,7 +23,7 @@ export function enhanceBookingCalendar(form) {
     let month = startOfMonth(selectedDate() || today);
 
     function selectedDate() {
-        return dateInput.validity.valid ? dateInput.value : '';
+        return dateInput.validity.valid && !bookingHoliday(dateInput.value) ? dateInput.value : '';
     }
 
     function describeDateError(button = days.querySelector('[tabindex="0"]')) {
@@ -55,16 +55,20 @@ export function enhanceBookingCalendar(form) {
             date.setDate(day);
             const key = dateKey(date);
             const isPast = key < today;
+            const holiday = bookingHoliday(key);
             const button = document.createElement('button');
             button.type = 'button';
             button.textContent = day;
             button.dataset.date = key;
             button.className = 'calendar-day';
             button.classList.toggle('is-past', isPast);
-            button.disabled = disabled || isPast || key > lastDate;
+            button.classList.toggle('is-unavailable', !isPast && Boolean(holiday));
+            button.disabled = disabled || isPast || Boolean(holiday) || key > lastDate;
             button.tabIndex = -1;
             const label = dateFormat.format(date);
-            button.setAttribute('aria-label', isPast ? label + ', past date' : label);
+            button.setAttribute('aria-label', isPast ? label + ', past date' :
+                holiday ? label + ', unavailable, ' + holiday : label + ', open for requests');
+            if (holiday) button.title = holiday;
             if (key === today) button.setAttribute('aria-current', 'date');
             if (!button.disabled) {
                 button.setAttribute('aria-pressed', String(key === selected));
@@ -119,6 +123,9 @@ export function enhanceBookingCalendar(form) {
         event.preventDefault();
         const target = parseDate(date);
         target.setDate(target.getDate() + step);
+        while (bookingHoliday(dateKey(target)) && target.getFullYear() <= 9999) {
+            target.setDate(target.getDate() + Math.sign(step));
+        }
         const key = dateKey(target);
         if (key < today || key > lastDate || target.getFullYear() > 9999) return;
         month = startOfMonth(key);

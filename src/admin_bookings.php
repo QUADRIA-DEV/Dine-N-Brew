@@ -121,21 +121,33 @@ function findArchivedBookings(PDO $db): array
         FROM bookings b JOIN packages p ON p.id = b.package_id WHERE b.is_archived = TRUE ORDER BY b.archived_at DESC, b.id DESC')->fetchAll();
 }
 
-function adminEditableBookingValues(array $input): array
+function adminEditableBookingValues(array $input, array $existing = []): array
 {
-    [$values, $errors] = validateBooking($input);
+    $input += $existing;
+    [$values, $errors] = validateBooking($input, administrative: true);
     $values['event_end_time'] = isset($input['event_end_time']) && is_scalar($input['event_end_time']) ? trim((string) $input['event_end_time']) : '';
-    $values['event_location'] = isset($input['event_location']) && is_scalar($input['event_location']) ? trim((string) $input['event_location']) : '';
-    if ($values['event_end_time'] !== '' && !preg_match('/^(?:[01]\d|2[0-3]):[0-5]\d$/', $values['event_end_time'])) $errors['event_end_time'] = 'Choose a valid end time.';
-    if ($values['event_end_time'] !== '' && $values['preferred_time'] !== '' && $values['event_end_time'] <= $values['preferred_time']) $errors['event_end_time'] = 'End time must be after the start time.';
-    if (strlen($values['event_location']) > 255) $errors['event_location'] = 'Keep the location within 255 characters.';
+    if (isset($input['event_end_time']) && (!is_scalar($input['event_end_time'])
+        || preg_match('/[\x00-\x1f\x7f]/', (string) $input['event_end_time']))) {
+        $errors['event_end_time'] = 'Choose a valid end time.';
+    }
+    foreach (['event_location', 'event_end_time'] as $field) {
+        if (!empty($existing[$field]) && $values[$field] === '') $errors[$field] = 'Keep this existing value or enter a valid correction.';
+    }
+    if ($values['event_end_time'] !== '' && !preg_match('/\A(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d)?\z/', $values['event_end_time'])) $errors['event_end_time'] = 'Choose a valid end time.';
+    if ($values['event_end_time'] !== '' && !isset($errors['preferred_date'])
+        && !isset($errors['preferred_time']) && !isset($errors['event_end_time'])) {
+        $start = new DateTimeImmutable($values['preferred_date'] . ' ' . $values['preferred_time'], new DateTimeZone('Asia/Manila'));
+        if (bookingEndDateTime($values['preferred_date'], $values['preferred_time'], $values['event_end_time']) == $start) {
+            $errors['event_end_time'] = 'End time must differ from the start time; an earlier end time means the next day.';
+        }
+    }
     return [$values, $errors];
 }
 
 function updateAdminBooking(PDO $db, int $id, int $adminId, array $values): void
 {
     $statement = $db->prepare('CALL public.sp_update_booking(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
-    $statement->execute([$id, $adminId, $values['full_name'], $values['contact_number'], $values['email'], (int) $values['package_id'], $values['booking_purpose'], $values['preferred_date'], $values['preferred_time'], $values['event_end_time'] ?: null, $values['event_location'] ?: null, (int) $values['guest_count'], $values['special_requests']]);
+    $statement->execute([$id, $adminId, $values['full_name'], $values['contact_number'], $values['email'] === '' ? null : $values['email'], (int) $values['package_id'], $values['booking_purpose'], $values['preferred_date'], $values['preferred_time'], $values['event_end_time'] ?: null, $values['event_location'] ?: null, (int) $values['guest_count'], $values['special_requests']]);
 }
 
 function archiveAdminBooking(PDO $db, int $id, int $adminId): void { $db->prepare('CALL public.sp_archive_booking(?, ?)')->execute([$id, $adminId]); }

@@ -1,0 +1,5 @@
+PSGC codes and names: Philippine Statistics Authority (PSA).
+Source: https://psa.gov.ph/classification/psgc
+Release: 30 June 2026 (2026-Q2)
+Distribution: https://github.com/Tenasia/ph-psgc/tree/2026-Q2
+Only the geographic names and codes are included.

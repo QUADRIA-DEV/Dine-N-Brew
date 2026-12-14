@@ -8,6 +8,11 @@ function digitCount(value) {
     return value.replace(/\D/g, '').length;
 }
 
+function editableMobileDigits(value) {
+    const digits = value.replace(/ /g, '');
+    return /^0?\d{0,10}$/.test(digits) ? localMobileDigits(digits) : null;
+}
+
 export function localMobileDigits(value) {
     const number = stripPhoneSeparators(value);
     if (/^\+63\d*$/.test(number)) return number.slice(3);
@@ -50,7 +55,7 @@ export function enhanceBookingPhone(input, reportError) {
     }
 
     function applyEdit(value, start, end = start, direction = 'none', deleting = false) {
-        const digits = deleting ? stripPhoneSeparators(value) : localMobileDigits(value);
+        const digits = deleting ? stripPhoneSeparators(value) : editableMobileDigits(value);
         const error = deleting ? '' : phoneEditError(digits);
         if (error) {
             const [lastValue, lastStart, lastEnd, lastDirection] = previous;
@@ -92,7 +97,7 @@ export function enhanceBookingPhone(input, reportError) {
         if (event.inputType !== 'insertText' || !event.data) return;
 
         const next = value.slice(0, start) + event.data + value.slice(end);
-        const error = /^\d+$/.test(event.data) ? phoneEditError(localMobileDigits(next)) : invalidMobileMessage;
+        const error = /^\d+$/.test(event.data) ? phoneEditError(editableMobileDigits(next)) : invalidMobileMessage;
         if (error) {
             event.preventDefault();
             reportError(error);
@@ -107,9 +112,8 @@ export function enhanceBookingPhone(input, reportError) {
 
         const { value, selectionStart: start, selectionEnd: end } = input;
         const replacingAll = start === 0 && end === value.length;
-        const pasted = replacingAll || text.includes('+') || digitCount(text) > 10
-            ? localMobileDigits(text) : stripPhoneSeparators(text);
-        if (!/^\d+$/.test(pasted ?? '')) {
+        const pasted = replacingAll ? localMobileDigits(text) : stripPhoneSeparators(text);
+        if (!/^\d+$/.test(pasted ?? '') || (!replacingAll && text.includes('+'))) {
             reportError(invalidMobileMessage);
             return;
         }

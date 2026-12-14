@@ -1,6 +1,8 @@
 import { enhanceBookingCalendar } from './calendar.js';
+import { bookingHoliday } from './calendar-dates.js';
 import { enhanceBookingPhone, localMobileDigits, validateBookingPhone } from './booking-phone.js';
 import { showWebsiteFeedback } from './experience-feedback.js?v=feedback';
+import { enhanceBookingLocation } from './booking-location.js';
 
 const requiredMessages = {
     full_name: 'Enter your full name.',
@@ -10,6 +12,11 @@ const requiredMessages = {
     guest_count: 'Enter the number of guests.',
     preferred_date: 'Select your preferred date.',
     preferred_time: 'Select an hour and minute for your preferred time.',
+    event_location: 'Complete the event location, including a venue name or street/building details.',
+    location_region: 'Select a region.',
+    location_province: 'Select a province or an independent city area.',
+    location_city: 'Select a city or municipality.',
+    location_barangay: 'Select a barangay.',
 };
 
 const invalidNameCharacters = /[^\p{L}\p{M} .'’-]/gu;
@@ -39,14 +46,11 @@ function enhanceBookingForm(form) {
     const timeField = fields.get('preferred_time');
     const nameInput = fields.get('full_name')?.input;
     const phoneField = fields.get('contact_number');
+    const guestField = fields.get('guest_count');
     const emailField = fields.get('email');
     const packageInput = fields.get('package_id')?.input;
-    const purposeInput = fields.get('booking_purpose')?.input;
-    const purposeRequired = form.querySelector('#purpose-required');
-    const purposeLabelNote = form.querySelector('#purpose-label-note');
-    const purposeNote = form.querySelector('#purpose-note');
     const packageDescription = form.querySelector('#package-description');
-    if (!nameInput || !phoneField || !dateField || !timeField || !packageInput || !purposeInput || !purposeRequired || !purposeLabelNote || !purposeNote || !packageDescription) return;
+    if (!nameInput || !phoneField || !dateField || !timeField || !packageInput || !packageDescription) return;
 
     enhanceNameInput(nameInput);
     if (emailField) enhanceEmailInput(emailField.input);
@@ -54,6 +58,11 @@ function enhanceBookingForm(form) {
         if (message) setFieldError(phoneField, message);
         else refreshField(phoneField.input);
     });
+    if (guestField) enhanceGuestCount(guestField.input, message => {
+        if (message) setFieldError(guestField, message);
+        else refreshField(guestField.input);
+    });
+    enhanceBookingLocation(form, message => setFieldError(fields.get('event_location'), message));
 
     const dateWidget = enhanceBookingCalendar(form);
     const timeWidget = enhanceTimePicker(form, timeField.input);
@@ -68,22 +77,10 @@ function enhanceBookingForm(form) {
     const fieldsets = [...form.querySelectorAll('fieldset:not(:disabled)')];
     const submitLabel = submitButton.textContent;
     let submitting = false;
-    let purposeFromPackage = false;
     let hasFieldErrors = false;
 
     function updatePackage() {
-        const option = packageInput.selectedOptions[0];
-        const purpose = option?.dataset.purpose || '';
-        const needsPurpose = Boolean(packageInput.value) && !purpose;
-        purposeInput.required = needsPurpose;
-        purposeInput.readOnly = Boolean(purpose);
-        if (purpose || purposeFromPackage) purposeInput.value = purpose;
-        purposeFromPackage = Boolean(purpose);
-        purposeRequired.hidden = !needsPurpose;
-        purposeLabelNote.textContent = purpose ? '(included in package)' : needsPurpose ? '' : '(if not included in package)';
-        purposeNote.textContent = purpose ? 'Purpose included in your selected package.' :
-            'Enter a purpose if your package does not include one.';
-        packageDescription.textContent = option?.dataset.description || '';
+        packageDescription.textContent = packageInput.selectedOptions[0]?.dataset.description || '';
     }
 
     function showFeedback(kind, message, id) {
@@ -146,10 +143,11 @@ function enhanceBookingForm(form) {
     packageInput.addEventListener('change', () => {
         updatePackage();
         refreshField(packageInput);
-        refreshField(purposeInput);
     });
     form.addEventListener('input', event => {
-        if (event.target.name !== 'package_id' && event.target !== phoneField.input) refreshField(event.target);
+        if (event.target.name !== 'package_id' && event.target !== phoneField.input && event.target !== guestField?.input) {
+            refreshField(event.target);
+        }
     });
     emailField?.input.addEventListener('blur', () => {
         emailField.input.value = emailField.input.value.trim();
@@ -382,21 +380,110 @@ function enhanceEmailInput(input) {
     input.addEventListener('compositionend', checkInput);
 }
 
+function guestCountError(value, input, editing = false) {
+    if (!/^\d+$/.test(value) || Number(value) < 1) {
+        return 'Enter a positive whole number of guests.';
+    }
+    if ((!editing && Number(value) < Number(input.min)) || Number(value) > Number(input.max)) {
+        return 'Enter a guest count from ' + Number(input.min).toLocaleString('en-PH') +
+            ' to ' + Number(input.max).toLocaleString('en-PH') + '.';
+    }
+    return '';
+}
+
+function enhanceGuestCount(input, reportError) {
+    // Text inputs expose selection offsets for rejecting edits without moving the caret.
+    input.type = 'text';
+    const controls = document.createElement('div');
+    controls.className = 'input-group booking-guest-controls';
+    input.before(controls);
+    controls.append(input);
+
+    function createStepButton(symbol, label, step) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'btn booking-guest-step';
+        button.textContent = symbol;
+        button.setAttribute('aria-label', label);
+        controls.append(button);
+        button.addEventListener('click', () => {
+            if (button.getAttribute('aria-disabled') === 'true') return;
+            input.value = String(Math.max(Number(input.min), Number(input.value) + step));
+            input.dispatchEvent(new Event('input', { bubbles: true }));
+        });
+        return button;
+    }
+
+    const decrease = createStepButton('−', 'Decrease number of guests', -1);
+    const increase = createStepButton('+', 'Increase number of guests', 1);
+    const syncStepButtons = () => {
+        const value = Number(input.value);
+        const invalid = Boolean(input.value && guestCountError(input.value, input, true));
+        decrease.setAttribute('aria-disabled', String(invalid || value <= Number(input.min)));
+        increase.setAttribute('aria-disabled', String(invalid || value >= Number(input.max)));
+    };
+    let previous;
+    const rememberEdit = () => {
+        previous = [input.value, input.selectionStart, input.selectionEnd, input.selectionDirection];
+    };
+    const checkInsertion = (event, text) => {
+        const next = input.value.slice(0, input.selectionStart) + text + input.value.slice(input.selectionEnd);
+        const error = guestCountError(next, input, true);
+        if (error && event.cancelable) {
+            event.preventDefault();
+            reportError(error);
+        }
+    };
+    const checkInput = () => {
+        const error = input.value && guestCountError(input.value, input, true);
+        if (error) {
+            const [value, start, end, direction] = previous;
+            input.value = value;
+            input.setSelectionRange(start, end, direction);
+        }
+        rememberEdit();
+        syncStepButtons();
+        reportError(error);
+    };
+
+    rememberEdit();
+    syncStepButtons();
+    input.addEventListener('paste', event => {
+        const text = event.clipboardData?.getData('text/plain');
+        if (text) checkInsertion(event, text);
+    });
+    input.addEventListener('beforeinput', event => {
+        if (event.isComposing) return;
+        rememberEdit();
+        if (event.data && event.inputType.startsWith('insert')) checkInsertion(event, event.data);
+    });
+    input.addEventListener('input', event => {
+        if (!event.isComposing) checkInput();
+    });
+    input.addEventListener('compositionstart', rememberEdit);
+    input.addEventListener('compositionend', checkInput);
+    input.addEventListener('blur', () => reportError(validationMessage(input)));
+}
+
 function validationMessage(input) {
     const value = input.value.trim();
     const validity = input.validity;
+    if (input.name === 'event_location' && [...value].length > 255) {
+        return 'Shorten the venue or street details so the complete address is within 255 characters.';
+    }
 
     if (input.name === 'preferred_date') {
+        if (bookingHoliday(value)) return 'This date is unavailable. Please choose another date.';
         if (validity.badInput) return 'Enter a valid date.';
         if (validity.rangeUnderflow) return 'Choose today or a future date.';
         if (validity.rangeOverflow) return 'Choose a date no later than December 31, 9999.';
     }
-    if (input.name === 'guest_count') {
-        if (validity.badInput || validity.rangeUnderflow || validity.stepMismatch) return 'Enter a positive whole number of guests.';
-        if (validity.rangeOverflow) return 'Enter a guest count of ' + Number(input.max).toLocaleString('en-PH') + ' or fewer.';
+    if (input.name === 'preferred_time' && value && !/^(?:[01]\d|2[0-3]):(?:00|30)$/.test(value)) {
+        return 'Choose a start time in 30-minute intervals.';
     }
     if (input.name === 'contact_number') return validateBookingPhone(value);
     if (input.required && !value) return requiredMessages[input.name] ?? 'Complete this field.';
+    if (input.name === 'guest_count') return guestCountError(value, input);
     if (input.name === 'full_name') {
         if (/\p{N}/u.test(value)) return 'Please enter a valid name. Numbers are not allowed.';
         if (value.match(invalidNameCharacters) || !/\p{L}/u.test(value)) return nameCharacterMessage;
@@ -424,6 +511,30 @@ function enhanceTimePicker(form, input) {
     const periodInput = picker?.querySelector('#schedule-period');
     const label = input.labels?.[0];
     if (!hourInput || !minuteInput || !periodInput || !label) return null;
+    const estimate = form.querySelector('#estimated-service');
+    const output = form.querySelector('#estimated-end-time');
+    const duration = form.querySelector('#service-duration');
+    const packageInput = form.elements.package_id;
+    const dateInput = form.elements.preferred_date;
+    const endFormat = new Intl.DateTimeFormat('en-PH', {
+        timeZone: 'Asia/Manila', dateStyle: 'medium', timeStyle: 'short',
+    });
+    function updateEndTime() {
+        const hours = Number(packageInput.selectedOptions[0]?.dataset.serviceHours);
+        duration.textContent = hours > 0 && hours < 24 ? hours + ' hours of service.' : '';
+        if (!dateInput.value || !input.value || !duration.textContent) {
+            output.textContent = 'Select a package, date and start time.';
+            return;
+        }
+        const start = new Date(dateInput.value + 'T' + input.value + ':00+08:00');
+        const end = new Date(start.getTime() + Math.round(hours * 60) * 60000);
+        output.textContent = endFormat.format(end) + ' PHT';
+    }
+    packageInput.addEventListener('change', updateEndTime);
+    dateInput.addEventListener('input', updateEndTime);
+    input.addEventListener('input', updateEndTime);
+    estimate.hidden = false;
+    updateEndTime();
 
     if (input.value) {
         const [hour, minute] = input.value.split(':');

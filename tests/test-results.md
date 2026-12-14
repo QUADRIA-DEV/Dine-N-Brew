@@ -1,3 +1,37 @@
+# Correction verification — December 14, 2026
+
+The results below this section are historical. Their earlier SQLite integration
+claims do not establish compatibility with the current PostgreSQL application.
+
+- `php tests/booking-validation.php`: passed database-free validation, admin
+  exceptions, holiday restrictions, retained legacy schedules, overnight rollover,
+  independent purpose, and SQL parameter contracts using an in-memory PDO double.
+- Both database test entry points refused missing isolation settings and rejected
+  application database/user settings before connecting. Their former SQLite and
+  importer write paths were removed. Successful isolated database runs, persistence,
+  imports, retries, and submission writes were not tested.
+- PHP syntax: all 55 PHP files passed. JavaScript syntax: all 18 application scripts
+  passed. `git diff --check` passed.
+- In a separate web review container with read-only source mounts and database
+  sessions, Apache syntax passed. Public pages/assets returned 200; configuration,
+  SQL, tests and documentation paths were inaccessible; hidden paths were denied.
+- Isolated Chrome checked homepage, offers, booking, feedback and login at 390,
+  768 and 1440 pixels: no measured horizontal overflow, captured JavaScript
+  exceptions or HTTP asset failures. Phone paste, purpose retention across every
+  package, all four holiday restrictions, keyboard holiday skipping, year
+  navigation and password visibility passed. The full mobile booking screenshot
+  was also inspected.
+- A full offline Docker build failed at the existing dependency-installation step
+  because networking was disabled. The exact new Apache configuration was built
+  and verified using the existing PHP/Apache image instead. Original running
+  services were not rebuilt or restarted.
+- Feedback metadata was inspected in explicit read-only transactions. Missing
+  invitation routines and the incompatible non-empty comment constraint remain
+  deployment blockers; see `database/upgrades/README.md`. No SQL definitions,
+  privileges, schemas or records were changed.
+- Successful authentication and authenticated admin browser workflows were not
+  exercised. Actual booking/status/archive/feedback writes remain unverified.
+
 # Homepage verification
 
 Verified on December 11, 2026 using PHP and Chrome through Playwright. Scope: the combined PRIMO-S structure and Dine N’ Brew visual system.

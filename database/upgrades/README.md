@@ -1,5 +1,62 @@
 # Database upgrades
 
+## Pending feedback compatibility review
+
+Read-only inspection on December 14, 2026 confirmed that the application database
+has `sp_submit_feedback`, owned by the non-login `dnb_routine_owner`, with public
+application execution denied. Both invitation routines below are missing. The
+feedback comment constraint still requires 1–3000 characters, while the UI and
+current PHP allow an empty comment. Feedback deployment is therefore blocked.
+No database changes were performed during the correction work.
+
+Before separately approving deployment, review these exact contracts:
+
+| Routine | Required contract |
+| --- | --- |
+| `public.fn_check_feedback_invitation(VARCHAR, VARCHAR)` | Function returning exactly one row: `eligible BOOLEAN`, `booking_status VARCHAR`, `submitted BOOLEAN`, `result_code VARCHAR`. |
+| `public.sp_submit_feedback_from_invitation(VARCHAR, VARCHAR, SMALLINT, TEXT, BIGINT)` | Procedure with four input arguments and an `INOUT` feedback ID. |
+| `public.sp_submit_feedback(VARCHAR, VARCHAR, VARCHAR, SMALLINT, TEXT, BIGINT, INTEGER, BIGINT)` | Existing underlying procedure; keep direct public execution denied. |
+
+Both invitation routines must be `SECURITY DEFINER`, owned by
+`dnb_routine_owner`, use `search_path = public, pg_temp`, and grant execution to
+`dnb_public` inherited by `dnb_app`. The owner needs schema usage, booking/feedback
+reads, feedback insertion, and relevant sequence privileges. Use the existing
+ownership/grant definitions in `06_roles_and_permissions.sql`; do not grant
+public direct table writes or unrestricted feedback submission.
+
+Dependencies already present in the inspected database include booking tokens,
+record source and archive state; customer/package/status fields; feedback type,
+rating, message and booking/package references; and feedback archive/audit
+columns. Confirm their types, constraints, routine bodies and grants again at
+deployment time using catalog reads under `BEGIN READ ONLY`.
+
+The repository routine definitions also require review before deployment:
+
+- In `fn_check_feedback_invitation`, the `already_submitted` and
+  `event_not_completed` branches append a rejection row and then append an
+  eligible row. Each rejection branch must terminate so the function returns
+  exactly one result. PHP currently fetches only the first row; do not depend
+  on that to mask the function contract defect.
+- Both invitation routines must explicitly reject a null feedback type.
+- Reconcile the deployed non-empty comment constraint with the approved
+  optional-comment behavior, preserving existing feedback.
+- Retain the underlying procedure's advisory lock and duplicate-feedback check.
+
+The broad upgrade below recreates multiple routines/triggers and changes schema
+and permissions. Do not execute it as a routine compatibility check. Prepare a
+reviewed deployment transaction and backup/rollback plan, then obtain separate
+approval for all database changes. A web image rebuild does not repair this drift.
+
+After separately approved deployment, use catalog reads to verify signatures,
+owners, grants and comment constraints. Exercise invitation eligibility,
+completion/archive handling, invalid tokens, ratings, empty comments and
+concurrent duplicate submission only in a separately authorized isolated test
+database. `verify_application_roles.sql` performs writes despite its rollback;
+it can advance identity sequences and must not be run against the existing
+application database under a no-write restriction.
+
+## Existing deployment procedure — separate approval required
+
 PostgreSQL runs `docker-entrypoint-initdb.d` only for an empty data directory.
 Pulling newer code or rebuilding the web image does not update `postgres_data`.
 

@@ -49,7 +49,6 @@ function bookingField(string $name, string $label, string $type = 'text', bool $
     $labelNote = $required ? ' <span aria-hidden="true">*</span>' : ' (optional)';
     $description = $name . '-error';
     if ($name === 'booking_purpose') {
-        $labelNote = ' <span id="purpose-required" aria-hidden="true" hidden>*</span><span id="purpose-label-note">(if not included in package)</span>';
         $description .= ' purpose-note';
     }
     echo '<label class="form-label" for="' . $name . '">' . $label . $labelNote . '</label>';
@@ -132,15 +131,43 @@ require __DIR__ . '/../src/includes/navbar.php';
                         <select class="form-select <?= isset($errors['package_id']) ? 'is-invalid' : '' ?>" id="package_id" name="package_id" required aria-describedby="package_id-error package-description" <?= isset($errors['package_id']) ? 'aria-invalid="true"' : '' ?>>
                             <option value="">Select a package or offer</option>
                             <?php foreach ($packages as $package): ?>
-                                <option value="<?= (int) $package['id'] ?>" data-purpose="<?= bookingEscape($package['booking_purpose']) ?>" data-description="<?= bookingEscape($package['description']) ?>" <?= $selectedId === (string) $package['id'] ? 'selected' : '' ?>><?= bookingEscape($package['name']) ?></option>
+                                <option value="<?= (int) $package['id'] ?>" data-service-hours="<?= bookingEscape((json_decode($package['details_json'] ?? '{}', true))['service_hours'] ?? '') ?>" data-description="<?= bookingEscape($package['description']) ?>" <?= $selectedId === (string) $package['id'] ? 'selected' : '' ?>><?= bookingEscape($package['name']) ?></option>
                             <?php endforeach; ?>
                         </select>
                         <div class="invalid-feedback" id="package_id-error"><?= bookingEscape($errors['package_id'] ?? '') ?></div>
                         <p class="form-text" id="package-description"></p>
                         <div class="row g-3 mt-1">
-                            <div class="col-12 col-md-8"><?php bookingField('booking_purpose', 'Purpose of gathering', 'text', false, 'maxlength="160" placeholder="e.g., Birthday celebration"'); ?><p class="form-text" id="purpose-note">Required when the package does not specify a purpose.</p></div>
-                            <div class="col-12 col-md-4"><?php bookingField('guest_count', 'Number of guests', 'number', true, 'min="1" max="2147483647" step="1" inputmode="numeric" placeholder="e.g., 30"'); ?></div>
+                            <div class="col-12 col-md-8"><?php bookingField('booking_purpose', 'Purpose of gathering', 'text', true, 'maxlength="160" placeholder="e.g., Birthday celebration"'); ?><p class="form-text" id="purpose-note">Tell us what you're celebrating or organizing (e.g., birthday, corporate event, wedding, or private gathering).</p></div>
+                            <div class="col-12 col-md-4"><?php bookingField('guest_count', 'Number of guests', 'number', true, sprintf('min="%d" max="%d" step="1" inputmode="numeric" placeholder="e.g., 30"', BOOKING_GUEST_MIN, BOOKING_GUEST_MAX)); ?></div>
                         </div>
+                    </fieldset>
+                    <fieldset id="booking-location" <?= !$packages ? 'disabled' : '' ?>>
+                        <legend>Event Location <span aria-hidden="true">*</span></legend>
+                        <p class="form-text mt-0">Choose your event address and add a venue name or street/building details.</p>
+                        <div class="row g-3">
+                            <div class="col-12"><?php bookingField('location_venue', 'Event Venue / Establishment Name', 'text', false, 'maxlength="120" autocomplete="organization" placeholder="e.g., Santos Events Place"'); ?></div>
+                            <?php foreach (['region' => 'Region', 'province' => 'Province (where applicable)', 'city' => 'City / Municipality', 'barangay' => 'Barangay'] as $part => $label): ?>
+                                <?php $locationField = 'location_' . $part; ?>
+                                <div class="col-12 col-md-6">
+                                    <label class="form-label" for="<?= $locationField ?>"><?= $label ?><?= $part !== 'province' ? ' <span aria-hidden="true">*</span>' : '' ?></label>
+                                    <select class="form-select<?= isset($errors[$locationField]) ? ' is-invalid' : '' ?>" id="<?= $locationField ?>" name="<?= $locationField ?>"
+                                        data-saved="<?= bookingEscape($_POST[$locationField] ?? '') ?>" <?= $part !== 'province' ? 'required' : '' ?> disabled
+                                        aria-describedby="<?= $locationField ?>-error" <?= isset($errors[$locationField]) ? 'aria-invalid="true"' : '' ?>>
+                                        <option value="">Select <?= strtolower($label) ?></option>
+                                    </select>
+                                    <div class="invalid-feedback" id="<?= $locationField ?>-error"><?= bookingEscape($errors[$locationField] ?? '') ?></div>
+                                </div>
+                            <?php endforeach; ?>
+                            <div class="col-12"><?php bookingField('location_street', 'Street / Building / Additional Address', 'text', false, 'maxlength="160" autocomplete="street-address" placeholder="e.g., 12 Malvar Street, Building A"'); ?></div>
+                            <div class="col-12">
+                                <?php bookingField('event_location', 'Complete Event Address', 'text', true, 'readonly placeholder="Your complete address will appear here"'); ?>
+                                <p class="form-text mb-0" id="location-length-note">Complete address must fit within 255 characters.</p>
+                            </div>
+                        </div>
+                        <p class="form-text mb-0" id="location-load-status" role="status">Loading Philippine location options…</p>
+                        <button class="btn button button-outline mt-2" id="location-retry" type="button" hidden>Retry loading locations</button>
+                        <noscript><p class="form-text">Enable JavaScript to choose the event location.</p></noscript>
+                        <p class="form-text mb-0">Location names from the Philippine Statistics Authority PSGC, June 2026.</p>
                     </fieldset>
                     <fieldset class="booking-schedule" <?= !$packages ? 'disabled' : '' ?>>
                         <legend>Preferred schedule</legend>
@@ -155,7 +182,13 @@ require __DIR__ . '/../src/includes/navbar.php';
                                 </div>
                                 <div class="calendar-weekdays" aria-hidden="true"><span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span></div>
                                 <div class="calendar-days" id="calendar-days" role="group" aria-labelledby="schedule-date-label calendar-month" aria-describedby="preferred_date-error" tabindex="-1"></div>
-                                <p class="calendar-note">Past dates are crossed out.</p>
+                                <ul class="calendar-legend list-unstyled d-flex flex-wrap gap-2 mt-3 mb-0" aria-label="Date availability legend">
+                                    <li><span class="calendar-legend-key" aria-hidden="true"></span><span><strong>Open for requests</strong> – Submit a preferred date for staff review.</span></li>
+                                    <li><span class="calendar-legend-key is-selected" aria-hidden="true"></span><span><strong>Selected</strong> – Date currently selected by you.</span></li>
+                                    <li><span class="calendar-legend-key is-unavailable" aria-hidden="true"></span><span><strong>Closed</strong> – Recurring holiday dates unavailable for new requests.</span></li>
+                                    <li><span class="calendar-legend-key is-past" aria-hidden="true"></span><span><strong>Past Date</strong> – Dates that have already passed.</span></li>
+                                </ul>
+                                <p class="form-text mb-0">Final availability is confirmed by our team when reviewing your request.</p>
                             </div>
                             <div class="schedule-details">
                                 <div class="schedule-field">
@@ -184,7 +217,7 @@ require __DIR__ . '/../src/includes/navbar.php';
                                                 <label class="schedule-time-label" for="schedule-minute">Minute</label>
                                                 <select class="form-select schedule-time-select" id="schedule-minute" aria-describedby="preferred_time-error">
                                                     <option value="" selected disabled>—</option>
-                                                    <?php for ($minute = 0; $minute < 60; $minute++): ?>
+                                                    <?php for ($minute = 0; $minute < 60; $minute += 30): ?>
                                                         <option><?= sprintf('%02d', $minute) ?></option>
                                                     <?php endfor; ?>
                                                 </select>
@@ -199,8 +232,13 @@ require __DIR__ . '/../src/includes/navbar.php';
                                         </div>
                                     </div>
                                     <label class="form-label" for="preferred_time">Preferred time <span aria-hidden="true">*</span></label>
-                                    <input class="form-control<?= isset($errors['preferred_time']) ? ' is-invalid' : '' ?>" id="preferred_time" name="preferred_time" type="time" value="<?= bookingEscape($_POST['preferred_time'] ?? '') ?>" required aria-describedby="preferred_time-error" <?= isset($errors['preferred_time']) ? 'aria-invalid="true"' : '' ?>>
+                                    <input class="form-control<?= isset($errors['preferred_time']) ? ' is-invalid' : '' ?>" id="preferred_time" name="preferred_time" type="time" step="1800" value="<?= bookingEscape($_POST['preferred_time'] ?? '') ?>" required aria-describedby="preferred_time-error" <?= isset($errors['preferred_time']) ? 'aria-invalid="true"' : '' ?>>
                                     <div class="invalid-feedback" id="preferred_time-error"><?= bookingEscape($errors['preferred_time'] ?? '') ?></div>
+                                    <div class="mt-3" id="estimated-service" hidden>
+                                        <span class="form-label d-block" id="estimated-end-label">Estimated End Time</span>
+                                        <output id="estimated-end-time" aria-labelledby="estimated-end-label" aria-live="polite">Select a package, date and start time.</output>
+                                        <p class="form-text mb-0" id="service-duration"></p>
+                                    </div>
                                 </div>
                                 <p class="schedule-timezone">All dates and times use Philippine time.</p>
                             </div>

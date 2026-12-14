@@ -340,20 +340,134 @@ html:has(> .admin-body) {
 }
 
 .admin-login {
+    position: relative;
+    isolation: isolate;
     min-height: 100vh;
     min-height: 100svh;
-}
-
-.admin-login-panel {
-    width: min(100%, 27rem);
-}
-
-.admin-login-panel .admin-brand {
+    padding: clamp(1rem, 3vw, 2.5rem);
+    background: var(--cream);
     color: var(--brown);
 }
 
+.admin-login::before,
+.admin-login::after {
+    content: '';
+    position: fixed;
+    z-index: -1;
+    inset: 0;
+    pointer-events: none;
+}
+
+.admin-login::before {
+    background: url('../img/cafe/wall-posters-and-seating.jpg') center / cover no-repeat;
+    filter: blur(3px);
+    transform: scale(1.025);
+}
+
+.admin-login::after {
+    background: linear-gradient(135deg, #fff9e980, #4e251940);
+}
+
+.admin-login-panel {
+    max-width: 28rem;
+    padding: clamp(1.5rem, 4vw, 2.5rem);
+    border: 1px solid var(--border-subtle);
+    border-top: 4px solid var(--orange);
+    border-radius: .75rem;
+    background: var(--cream);
+    box-shadow: 0 12px 40px #30160e26;
+}
+
+.admin-login-brand {
+    gap: .75rem;
+    margin-bottom: 1.75rem;
+    color: var(--brown);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 1.65rem;
+    line-height: 1;
+    text-decoration: none;
+}
+
+.admin-login-brand:hover {
+    color: #7c492e;
+}
+
+.admin-login-heading {
+    margin-bottom: 1.75rem;
+}
+
 .admin-login-panel .admin-title {
-    font-size: 1.5rem;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: clamp(2rem, 2.75vw, 2.5rem);
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: -.015em;
+}
+
+.admin-login-heading p {
+    margin-top: .75rem;
+    color: var(--admin-muted);
+    font-size: 1rem;
+    line-height: 1.5;
+}
+
+.admin-login-panel .form-label {
+    margin-bottom: .5rem;
+    font-size: .9375rem;
+    font-weight: 600;
+}
+
+.admin-body .admin-login-panel .form-control {
+    min-height: 3.125rem;
+    padding: .75rem .875rem;
+    background-color: var(--cream);
+    border-color: var(--admin-control-border);
+    font-size: 1rem;
+}
+
+.admin-login-panel .form-control:focus {
+    border-color: var(--gold);
+    outline-color: var(--gold);
+}
+
+.admin-login-panel .form-control.is-invalid {
+    border-color: var(--red);
+}
+
+.admin-login-panel .admin-secondary {
+    --bs-btn-bg: var(--cream);
+    --bs-btn-border-color: var(--admin-control-border);
+    --bs-btn-padding-x: 1rem;
+    --bs-btn-hover-bg: var(--yellow);
+    min-width: 4.25rem;
+}
+
+.admin-login-panel .admin-primary {
+    --bs-btn-font-size: 1rem;
+    --bs-btn-padding-y: .875rem;
+    min-height: 3.125rem;
+    margin-top: .5rem;
+    --bs-btn-bg: var(--brown);
+    --bs-btn-border-color: var(--brown);
+    --bs-btn-hover-bg: #683a25;
+    --bs-btn-hover-border-color: #683a25;
+    --bs-btn-border-radius: 3px;
+}
+
+.admin-login-back {
+    margin-top: 1.75rem;
+    color: var(--brown);
+    font-size: .9375rem;
+    text-underline-offset: .25em;
+}
+
+.admin-login-back:hover {
+    color: var(--brown);
+}
+
+.admin-login :focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 3px;
 }
 
 .admin-body [hidden] {
