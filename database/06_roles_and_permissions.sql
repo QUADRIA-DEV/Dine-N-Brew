@@ -151,6 +151,8 @@ GRANT SELECT (
 GRANT SELECT ON public.packages, public.bookings, public.feedback
 TO dnb_admin;
 
+\ir package_management_grants.sql
+
 -- auth.php reads these fields and changes only its lockout counters.
 GRANT SELECT (
     admin_id, username, password_hash,

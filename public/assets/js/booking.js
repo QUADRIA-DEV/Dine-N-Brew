@@ -50,6 +50,7 @@ function enhanceBookingForm(form) {
     const emailField = fields.get('email');
     const packageInput = fields.get('package_id')?.input;
     const packageDescription = form.querySelector('#package-description');
+    const packagePreviews = form.querySelectorAll('[data-package-preview]');
     if (!nameInput || !phoneField || !dateField || !timeField || !packageInput || !packageDescription) return;
 
     enhanceNameInput(nameInput);
@@ -80,7 +81,11 @@ function enhanceBookingForm(form) {
     let hasFieldErrors = false;
 
     function updatePackage() {
-        packageDescription.textContent = packageInput.selectedOptions[0]?.dataset.description || '';
+        const option = packageInput.selectedOptions[0];
+        packageDescription.textContent = option?.dataset.description || '';
+        for (const preview of packagePreviews) {
+            preview.hidden = preview.dataset.packagePreview !== packageInput.value;
+        }
     }
 
     function showFeedback(kind, message, id) {

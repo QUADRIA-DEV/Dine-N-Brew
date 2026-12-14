@@ -1,12 +1,12 @@
 <?php
 require __DIR__ . '/../src/includes/homepage.php';
-require __DIR__ . '/../src/packages.php';
+require __DIR__ . '/../src/party_package_catalog.php';
 $offersPage = true;
 $pageTitle = 'Offers & Party Packages · Dine N’ Brew';
 $catalog = ['party' => [], 'cafe' => []];
 $catalogError = false;
 try {
-    $catalog = publishedPackages(database());
+    $catalog = publicPackageCatalog(database());
 } catch (Throwable $exception) {
     error_log('Package catalog unavailable: ' . $exception->getMessage());
     $catalogError = true;
@@ -42,40 +42,41 @@ require __DIR__ . '/../src/includes/navbar.php';
             <div class="catalog-notice" role="status"><p>No party packages are currently published. <a href="<?= $cafePhoneUrl ?>">Contact the café</a> about your event.</p></div>
         <?php else: ?>
             <div class="row g-4 align-items-stretch">
-                <?php foreach ($catalog['party'] as $package): $details = $package['details']; ?>
+                <?php foreach ($catalog['party'] as $package):
+                    $details = $package['details'];
+                    $code = $details['code'] ?? '';
+                    $name = isset($details['inclusions']) ? $package['name'] : ($details['drink_category'] ?? $package['name']);
+                ?>
                     <div class="col-12 col-lg-4">
-                        <article class="party-card party-card-<?= packageEscape(strtolower($details['code'])) ?>">
+                        <article class="party-card<?= $code !== '' ? ' party-card-' . packageEscape(strtolower($code)) : '' ?>">
                             <header class="party-card-heading">
-                                <p>PARTY PACKAGE <?= packageEscape($details['code']) ?></p>
-                                <h3><?= packageEscape($details['drink_category']) ?></h3>
+                                <?php if ($code !== ''): ?><p>PARTY PACKAGE <?= packageEscape($code) ?></p><?php endif; ?>
+                                <h3 class="text-break"><?= packageEscape($name) ?></h3>
                             </header>
                             <div class="party-card-content">
-                                <div class="package-price"><span>Base price</span><strong>PHP <?= number_format((float) $details['base_price']) ?></strong></div>
-                                <p class="package-servings"><?= (int) $details['servings'] ?> cups</p>
-                                <p class="package-cup"><?= packageEscape($details['cup_size']) ?></p>
-                                <ul class="package-highlights">
-                                    <?php foreach ($details['flavor_options'] as $inclusion): ?><li><?= packageEscape($inclusion) ?></li><?php endforeach; ?>
-                                    <li><?= (int) $details['service_hours'] ?> Hours of Service</li>
-                                    <li><?= (int) $details['baristas'] ?> Baristas On-site</li>
-                                </ul>
-                                <details class="package-details">
-                                    <summary>Preparation &amp; full details</summary>
-                                    <div>
-                                        <h4>Beverage setup</h4>
-                                        <ul><li><?= (int) $details['on_site_percent'] ?>% On-site Preparation</li><li><?= (int) $details['pre_made_percent'] ?>% Pre-made</li></ul>
-                                        <h4>Cup size</h4>
-                                        <p><?= packageEscape($details['cup_size']) ?></p>
-                                        <h4>Package inclusions</h4>
-                                        <ul>
-                                            <?php foreach ($details['flavor_options'] as $inclusion): ?><li><?= packageEscape($inclusion) ?></li><?php endforeach; ?>
-                                            <li><?= (int) $details['service_hours'] ?> Hours of Service</li>
-                                            <li><?= (int) $details['baristas'] ?> Baristas On-site</li>
-                                        </ul>
-                                        <a href="#service-information">Service &amp; additional hours</a>
-                                    </div>
-                                </details>
+                                <?php if (is_numeric($details['base_price'] ?? null)): ?>
+                                    <div class="package-price"><span>Base price</span><strong>PHP <?= number_format((float) $details['base_price'], fmod((float) $details['base_price'], 1) === 0.0 ? 0 : 2) ?></strong></div>
+                                <?php endif; ?>
+                                <?php if (isset($details['servings'])): ?><p class="package-servings"><?= (int) $details['servings'] ?> cups</p><?php endif; ?>
+                                <?php if (isset($details['cup_size'])): ?><p class="package-cup"><?= packageEscape($details['cup_size']) ?></p><?php endif; ?>
+                                <p class="text-break"><?= packageEscape($package['description']) ?></p>
+                                <?php if ($inclusions = packageInclusions($details)): ?>
+                                    <ul class="package-highlights text-break">
+                                        <?php foreach ($inclusions as $inclusion): ?><li><?= packageEscape($inclusion) ?></li><?php endforeach; ?>
+                                    </ul>
+                                <?php endif; ?>
+                                <?php if (isset($details['on_site_percent'], $details['pre_made_percent'])): ?>
+                                    <details class="package-details">
+                                        <summary>Preparation &amp; full details</summary>
+                                        <div>
+                                            <h4>Beverage setup</h4>
+                                            <ul><li><?= (int) $details['on_site_percent'] ?>% On-site Preparation</li><li><?= (int) $details['pre_made_percent'] ?>% Pre-made</li></ul>
+                                            <a href="#service-information">Service &amp; additional hours</a>
+                                        </div>
+                                    </details>
+                                <?php endif; ?>
                                 <?php if ((int) $package['is_bookable'] === 1): ?>
-                                    <a class="btn button package-booking" href="booking.php?package_id=<?= (int) $package['id'] ?>" aria-label="Book Party Package <?= packageEscape($details['code']) ?>">Book This Package <?= homepageIcon('arrow-up-right') ?></a>
+                                    <a class="btn button package-booking" href="booking.php?package_id=<?= (int) $package['id'] ?>" aria-label="Book <?= packageEscape($package['name']) ?>">Book This Package <?= homepageIcon('arrow-up-right') ?></a>
                                 <?php else: ?>
                                     <a class="package-inquiry" href="<?= $cafePhoneUrl ?>">Call about this package</a>
                                 <?php endif; ?>

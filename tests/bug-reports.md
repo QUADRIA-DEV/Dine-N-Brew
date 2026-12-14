@@ -59,46 +59,32 @@ The documented `scripts/create_admin.php` inserts into `administrators`, while t
 
 # Booking and form validation findings
 
-## Booking form accepts numeric characters in the customer name
+## Booking name validation
 
-**Status** Observed during testing; requirement confirmation pending. Related test case `VAL-01`.
+**Status** Fixed in the booking form. The PHP validator still checks name length only. Related test case `VAL-01`.
 
 ### Description
 
-The customer name field accepted `Jen 000`. The form allowed the customer to submit the booking request, and the request was successfully created with a Pending status.
-
-The expected validation rule needs confirmation from the team/client before this is classified as a confirmed defect. Names can legitimately contain characters such as hyphens and apostrophes, so validation should not reject all non-letter characters indiscriminately.
-
-### Steps to reproduce
-
-1. Open the customer booking page.
-2. Enter `Jen 000` in the name field.
-3. Complete the other required fields with valid values.
-4. Submit the booking request.
-
-### Actual result
-
-The form accepts the name and submits the booking request successfully.
-
-### Expected result
-
-If the team/client confirms that numeric characters are not allowed in customer names, the form should display a clear validation message and prevent submission. The backend should enforce the same approved rule.
+In the original run, `Jen 000` was accepted and created a Pending booking. The updated form blocks digits and unsupported symbols while allowing letters, accents, spaces, hyphens, apostrophes, and periods.
 
 ### Checklist
 
-- [ ] Confirm the accepted name format with the team/client.
-- [ ] If numeric characters are disallowed, add frontend validation and matching backend validation.
-- [ ] Retest valid names containing spaces, hyphens, and apostrophes.
+- [x] Add the accepted-character rule to the browser form.
+- [ ] Apply the same rule to direct booking requests on the backend.
 
-**Suggested assignment:** Frontend and Backend. Frontend for immediate feedback; Backend for server-side enforcement.
+## PHP accepts a blank booking email
+
+**Status** Open. Related test cases `VAL-03` and `EMAIL-05`.
+
+The browser requires an email address and rejects malformed addresses. A direct validator check with a blank email returned no email error. PHP should reject omitted, blank, and whitespace-only email values before saving the booking. Booking email delivery is tracked separately in the [email test cases](test-cases.md#planned-booking-emails).
 
 ---
 
 # Booking availability bug reports
 
-## System accepts a booking request for an already-confirmed date and time
+## Customers can book a date that already has a confirmed booking
 
-**Status** Reproduced during testing. Related test cases `BOOK-04` and `BOOK-05`. **Suggested priority: High.**
+**Status** Open. Related test cases `BOOK-04`, `BOOK-05`, and `BOOK-11`. **Suggested priority: High.**
 
 ### Description
 
@@ -106,7 +92,7 @@ An existing booking was confirmed through the admin side. After that confirmatio
 
 This may result in conflicting bookings. The customer-facing booking flow should check availability before saving a request, and the backend must enforce the availability rule so that requests cannot bypass the check.
 
-The expected rule that a Confirmed booking exclusively blocks the selected slot must still be confirmed by the team/client. The team should also clarify whether bookings block only an exact matching start time or overlapping event durations.
+The agreed rule is one client per day. A confirmed booking reserves the full event date in Philippine time, regardless of start time or package.
 
 ### Steps to reproduce
 
@@ -114,18 +100,16 @@ The expected rule that a Confirmed booking exclusively blocks the selected slot 
 2. Open the Admin Dashboard.
 3. Change the first booking's status to Confirmed.
 4. Return to the customer booking page.
-5. Submit another booking request using the same date and time.
+5. Try selecting the confirmed date in the calendar. Submit another request for that date if it is still selectable.
 6. Check the second request in the Admin Dashboard.
 
 ### Actual result
 
-The second booking request is accepted and saved with a Pending status even though an existing booking for the same date and time is already Confirmed.
+The confirmed date remains selectable. In the reproduced case, a second request for the same date and time was saved as Pending.
 
 ### Expected result
 
-Once the team/client confirms the slot-exclusivity rule, the system should identify the occupied slot and prevent the conflicting request from being saved. The customer should see a clear message explaining that the selected date and time is unavailable and should be asked to choose another schedule.
-
-The backend must perform the availability check before inserting the booking. It should also protect against conflicting requests submitted at nearly the same time.
+The customer calendar should gray out the entire confirmed date and prevent selection by mouse or keyboard. The backend should reject requests for that date, including submissions from a calendar opened before the confirmation, and prevent two concurrent confirmations for the same date.
 
 ### Evidence
 
@@ -134,44 +118,24 @@ The backend must perform the availability check before inserting the booking. It
 
 ### Checklist
 
-- [ ] Confirm which booking statuses reserve or block a time slot.
-- [ ] Confirm whether availability is based on exact date/time matches or overlapping event durations.
-- [ ] Check availability before saving a new booking request.
-- [ ] Display an unavailable-slot message on the customer booking page.
-- [ ] Enforce the availability rule on the backend, not only in the frontend.
-- [ ] Prevent concurrent requests from creating conflicting bookings.
-- [ ] Verify that cancelled or rejected bookings release the slot according to the agreed rules.
-- [ ] Retest `BOOK-04` and `BOOK-05`.
+- [ ] Gray out and disable dates with a confirmed booking in the customer calendar.
+- [ ] Reject a new booking on the same date even when it uses a different start time.
+- [ ] Prevent concurrent confirmations from reserving the same date twice.
+- [ ] Retest `BOOK-04`, `BOOK-05`, and `BOOK-11`.
 
-**Suggested assignment:** Frontend and Backend. Frontend for availability feedback and preventing selection of unavailable slots; Backend/Database for authoritative availability checks and protection against concurrent conflicting requests.
+**Suggested assignment:** Frontend for the calendar and availability message. Backend/Database for enforcement and concurrent confirmations.
 
 ---
 
 # Form validation enhancements
 
-## Contact Number field does not provide an immediate input-length restriction
+## Contact number formatting only happened at submission
 
-**Status** Enhancement observed during testing. Related test case `VAL-10`. **Suggested priority: Medium.**
+**Status** Fixed in the booking form. Related test cases `VAL-02`, `VAL-05`, and `VAL-10`.
 
 ### Description
 
-The Contact Number field allows the user to type more than the required 11 digits. The existing submission-level validation catches the invalid length when the user submits the form, so the issue is an opportunity to improve input guidance and user experience rather than a failure of the final submission check.
-
-### Actual result
-
-The field accepts more than 11 digits while typing. The invalid length is caught when the form is submitted.
-
-### Expected improvement
-
-The field should prevent additional digits after the accepted limit or immediately indicate that the input exceeds the 11-digit requirement. Submission-level validation should remain in place as a safeguard.
-
-### Checklist
-
-- [ ] Add an input-length limit or immediate feedback for entries exceeding 11 digits.
-- [ ] Keep submission-level validation.
-- [ ] Verify valid 11-digit contact numbers and invalid shorter or longer values.
-
-**Suggested assignment:** Frontend, with existing Backend validation retained and verified.
+The old field allowed an overlong number while typing. The updated field displays a `+63` prefix, formats the ten local digits as the user types or pastes, and rejects invalid edits immediately. Submission validation still checks the full number.
 
 ## Number of Guests field allows negative values while typing
 
