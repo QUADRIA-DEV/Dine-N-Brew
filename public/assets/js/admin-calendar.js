@@ -1,3 +1,4 @@
+import { createAvailabilityManager } from './admin-availability.js';
 import { createElement } from './dom.js';
 import { dateKey, monthDates, parseDate, startOfMonth } from './calendar-dates.js';
 import { createBookingDrawer, enableLiveBookingDrawer } from './admin-booking-drawer.js';
@@ -65,6 +66,7 @@ function initializeCalendar(root, list) {
     let activeDate = monthDates(month).includes(initialDate) ? initialDate : '';
     let request;
     let loaded = false;
+    const availability = createAvailabilityManager(root.querySelector('#admin-availability-panel'), loadMonth);
 
     const initialStatus = url.searchParams.get('calendar_status');
     if ([...filter.options].some(option => option.value === initialStatus)) filter.value = initialStatus;
@@ -142,6 +144,8 @@ function initializeCalendar(root, list) {
             renderRange(dates, byDate);
         }
 
+        availability.select(activeDate);
+        availability.decorate(root);
         const status = filter.selectedOptions[0].textContent.toLowerCase();
         const requestLabel = filter.value ? status + ' booking requests' : 'booking requests';
         showMessage(!visibleBookings.length && (view === 'agenda' || view === 'month')
@@ -197,6 +201,7 @@ function initializeCalendar(root, list) {
         updatePeriod();
 
         try {
+            await availability.load(dateKey(month).slice(0, 7), pending.signal);
             const entries = [];
             const dates = monthDates(month);
             for (let index = 0; index < dates.length; index += 6) {
@@ -211,7 +216,7 @@ function initializeCalendar(root, list) {
         } catch (error) {
             if (pending.signal.aborted) return;
             pending.abort();
-            if (error.message === signInMessage) showMessage(signInMessage, 'signin');
+            if (error.status === 401 || error.message === signInMessage) showMessage(signInMessage, 'signin');
             else showMessage('Booking requests could not be loaded for this period.', 'retry');
         } finally {
             if (request === pending) results.setAttribute('aria-busy', 'false');
@@ -265,6 +270,7 @@ function initializeCalendar(root, list) {
         const button = event.target.closest('[data-calendar-day]');
         if (!button) return;
         activeDate = button.dataset.calendarDay;
+        availability.select(activeDate);
         if (view === 'week' || view === 'day') {
             const source = mini.contains(button) ? mini : agenda;
             updateUrl();
@@ -282,6 +288,7 @@ function initializeCalendar(root, list) {
         const entries = bookings.filter(booking => booking.date === activeDate && (!filter.value || booking.status === filter.value));
         selectedDay.replaceChildren(dayAgenda(activeDate, entries, 'Selected date'));
         selectedDay.hidden = false;
+        availability.decorate(root);
         updateUrl();
     }
 

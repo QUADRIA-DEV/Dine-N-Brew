@@ -1,3 +1,4 @@
+import { loadBookingAvailability } from './booking-availability.js';
 import { createElement } from './dom.js';
 import { dateKey, monthDates, parseDate, startOfMonth } from './calendar-dates.js';
 import { createBookingDrawer, enableLiveBookingDrawer } from './admin-booking-drawer.js';
@@ -13,7 +14,7 @@ const drawer = createBookingDrawer();
 const main = document.querySelector('#main');
 if (drawer && main) enableLiveBookingDrawer(main, drawer);
 
-function renderCalendarPreview() {
+async function renderCalendarPreview() {
     const today = todayFormat.format(new Date());
     const month = startOfMonth(today);
     const days = document.querySelector('#admin-dashboard-calendar-days');
@@ -29,9 +30,22 @@ function renderCalendarPreview() {
         const params = new URLSearchParams({ view: 'calendar', month: dateKey(month).slice(0, 7), date: key });
         const day = createElement('a', 'admin-calendar-mini-day admin-dashboard-calendar-day', String(date.getDate()));
         day.href = 'bookings.php?' + params;
+        day.dataset.availabilityDate = key;
         day.setAttribute('aria-label', 'Open booking calendar for ' + dayFormat.format(date));
         if (key === today) day.setAttribute('aria-current', 'date');
         days.append(day);
     }
     document.querySelector('#admin-dashboard-calendar-preview').hidden = false;
+    try {
+        const availability = await loadBookingAvailability(today.slice(0, 7));
+        for (const day of days.querySelectorAll('[data-availability-date]')) {
+            const states = availability.dates.filter(row => row.date === day.dataset.availabilityDate);
+            day.classList.toggle('admin-date-unavailable', states.some(row => row.source === 'administrator'));
+            day.classList.toggle('admin-date-confirmed', states.some(row => row.source === 'confirmed'));
+            day.classList.toggle('admin-date-holiday', states.some(row => row.source === 'holiday'));
+            if (states.length) day.setAttribute('aria-label', day.getAttribute('aria-label') + ', ' + states.map(row => row.source === 'administrator' ? 'administrator unavailable' : row.source === 'confirmed' ? 'confirmed booking' : 'recurring holiday closure').join(', '));
+        }
+    } catch {
+        document.querySelector('#admin-dashboard-calendar-month').textContent += ' · Availability unavailable; open calendar to retry.';
+    }
 }

@@ -1,10 +1,13 @@
+const bookingHolidays = new Map();
+
+export function registerBookingHolidays(dates) {
+    for (const row of dates) {
+        if (row.source === 'holiday') bookingHolidays.set(row.date, row.label || 'Recurring holiday closure');
+    }
+}
+
 export function bookingHoliday(value) {
-    return {
-        '12-24': 'Christmas Eve',
-        '12-25': 'Christmas Day',
-        '12-31': "New Year's Eve",
-        '01-01': "New Year's Day",
-    }[value.slice(5)] || '';
+    return bookingHolidays.get(value) || '';
 }
 
 export function parseDate(value) {

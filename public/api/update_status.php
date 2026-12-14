@@ -49,7 +49,10 @@ try {
         : 'The booking status has changed or the request is unavailable. Review the current details and try again.';
 } catch (PDOException $exception) {
     $detail = $exception->getMessage() . "\n" . (string) ($exception->errorInfo[2] ?? '');
-    if ((string) $exception->getCode() === '23505' && str_contains($detail, 'uq_bookings_active_confirmed_date')) {
+    if ((string) $exception->getCode() === 'P2701') {
+        $success = false;
+        $message = 'This event date is unavailable. Review the calendar availability before confirming.';
+    } elseif ((string) $exception->getCode() === '23505' && str_contains($detail, 'uq_bookings_active_confirmed_date')) {
         $success = false;
         $message = 'Another booking is already confirmed for this event date. Please choose a different date.';
     } else {

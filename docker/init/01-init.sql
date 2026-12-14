@@ -21,6 +21,7 @@ SELECT format(
 \ir /database/run_core.sql
 
 \ir /database/06_roles_and_permissions.sql
+\ir /database/availability.sql
 
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
 

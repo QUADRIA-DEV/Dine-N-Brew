@@ -33,11 +33,11 @@ require __DIR__ . '/../../src/includes/admin_header.php';
                 <span class="fw-semibold"><?= adminEscape($administrator['username']) ?></span>
             </div>
         </header>
-        <main id="main" class="admin-main container-fluid px-3 px-md-4 px-xxl-5 py-4 py-md-5">
+        <main id="main" class="admin-main container-fluid px-3 px-md-4 px-xxl-5 py-4">
             <header class="admin-page-heading d-flex flex-wrap align-items-center justify-content-between gap-3">
                 <div>
                     <h1 class="admin-title">Dashboard</h1>
-                    <time class="admin-muted d-block mt-2" datetime="<?= $now->format('Y-m-d') ?>"><?= $now->format('l, F j, Y') ?> · Philippine time</time>
+                    <time class="admin-muted small d-block mt-1" datetime="<?= $now->format('Y-m-d') ?>"><?= $now->format('D, M j, Y') ?> · Philippine time</time>
                 </div>
                 <div class="d-flex flex-wrap gap-2">
                     <a class="btn admin-secondary" href="packages.php">Manage packages</a>
@@ -168,6 +168,11 @@ require __DIR__ . '/../../src/includes/admin_header.php';
                             <div id="admin-dashboard-calendar-preview" hidden>
                                 <div class="admin-calendar-mini-days admin-muted" aria-hidden="true"><span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span></div>
                                 <div class="admin-calendar-mini-days" id="admin-dashboard-calendar-days"></div>
+                                <ul class="admin-mini-calendar-legend list-unstyled d-flex flex-wrap gap-2 gap-md-3 mb-0 mt-3" aria-label="Calendar date legend">
+                                    <li><span class="admin-date-key admin-date-unavailable" aria-hidden="true"></span>Unavailable</li>
+                                    <li><span class="admin-date-key admin-date-confirmed" aria-hidden="true"></span>Confirmed</li>
+                                    <li><span class="admin-date-key admin-date-holiday" aria-hidden="true"></span>Holiday</li>
+                                </ul>
                             </div>
                             <noscript><p class="admin-muted small">Open the calendar to review event dates.</p></noscript>
                         </section>

@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/booking_availability.php';
 const BOOKING_GUEST_MIN = 5;
 const BOOKING_GUEST_MAX = 5000;
 
@@ -79,7 +80,7 @@ function validateBooking(array $input, bool $administrative = false): array
         $errors['preferred_date'] = 'Choose a valid booking date.';
     } elseif (!$administrative && $date < new DateTimeImmutable('today', new DateTimeZone('Asia/Manila'))) {
         $errors['preferred_date'] = 'Choose today or a future date.';
-    } elseif (!$administrative && in_array($date->format('m-d'), ['12-24', '12-25', '12-31', '01-01'], true)) {
+    } elseif (!$administrative && recurringBookingHoliday($values['preferred_date']) !== '') {
         $errors['preferred_date'] = 'This date is unavailable. Please choose another date.';
     }
     $timePattern = $administrative ? '/\A(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d)?\z/' : '/\A(?:[01]\d|2[0-3]):[0-5]\d\z/';

@@ -210,7 +210,7 @@ require __DIR__ . '/../src/includes/navbar.php';
                                 <ul class="calendar-legend list-unstyled d-flex flex-wrap gap-2 mt-3 mb-0" aria-label="Date availability legend">
                                     <li><span class="calendar-legend-key" aria-hidden="true"></span><span><strong>Open for requests</strong> – Submit a preferred date for staff review.</span></li>
                                     <li><span class="calendar-legend-key is-selected" aria-hidden="true"></span><span><strong>Selected</strong> – Date currently selected by you.</span></li>
-                                    <li><span class="calendar-legend-key is-unavailable" aria-hidden="true"></span><span><strong>Closed</strong> – Recurring holiday dates unavailable for new requests.</span></li>
+                                    <li><span class="calendar-legend-key is-unavailable" aria-hidden="true"></span><span><strong>Closed</strong> – Holidays, administrator closures, or confirmed events unavailable for new requests.</span></li>
                                     <li><span class="calendar-legend-key is-past" aria-hidden="true"></span><span><strong>Past Date</strong> – Dates that have already passed.</span></li>
                                 </ul>
                                 <p class="form-text mb-0">Final availability is confirmed by our team when reviewing your request.</p>

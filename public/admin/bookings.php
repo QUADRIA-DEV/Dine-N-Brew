@@ -91,12 +91,44 @@ require __DIR__ . '/../../src/includes/admin_header.php';
                         </div>
                         <div class="admin-calendar-mini-days" id="admin-calendar-mini"></div>
                     </section>
+                    <section class="admin-panel p-3 mb-3" id="admin-availability-panel" aria-labelledby="availability-title">
+                        <h3 class="admin-subtitle" id="availability-title">Date availability</h3>
+                        <p class="fw-semibold mt-2" data-availability-date>Select a date</p>
+                        <p class="admin-muted small my-2" data-availability-details></p>
+                        <form>
+                            <input type="hidden" name="csrf_token" value="<?= adminEscape($_SESSION['admin_csrf']) ?>">
+                            <input type="hidden" name="date">
+                            <input type="hidden" name="action" value="block">
+                            <div class="mb-2">
+                                <label class="form-label" for="availability-reason">Reason (optional)</label>
+                                <select class="form-select" id="availability-reason" name="reason">
+                                    <option value="">No reason</option>
+                                    <?php foreach (['Holiday', 'Day Off', 'Private Event', 'Maintenance', 'Other'] as $reason): ?>
+                                        <option><?= $reason ?></option>
+                                    <?php endforeach; ?>
+                                </select>
+                            </div>
+                            <div class="mb-2" hidden>
+                                <label class="form-label" for="availability-description">Description (optional)</label>
+                                <input class="form-control" name="description" id="availability-description" maxlength="240">
+                            </div>
+                            <button class="btn admin-primary w-100" type="submit" disabled>Mark as Unavailable</button>
+                        </form>
+                        <p class="admin-muted small mt-2" role="status" data-availability-status></p>
+                    </section>
                     <div id="admin-calendar-selected-day"></div>
                 </aside>
             </div>
         </div>
         <details class="admin-panel admin-calendar-legend px-3 py-2 mt-3">
-            <summary>Status legend</summary>
+            <summary>Calendar legend</summary>
+            <ul class="list-unstyled d-flex flex-wrap gap-3 pt-2 mb-2 small">
+                <li>Open: available for requests</li>
+                <li><span class="admin-date-key admin-date-unavailable" aria-hidden="true"></span> Administrator unavailable</li>
+                <li><span class="admin-date-key admin-date-confirmed" aria-hidden="true"></span> Confirmed booking</li>
+                <li><span class="admin-date-key admin-date-holiday" aria-hidden="true"></span> Recurring holiday closure</li>
+                <li><span class="admin-date-key admin-date-past" aria-hidden="true"></span> Past date</li>
+            </ul>
             <ul class="list-unstyled d-flex flex-wrap gap-3 pt-2 mb-0">
                 <li><?php adminStatusBadge('Pending'); ?> Awaiting review</li>
                 <li><?php adminStatusBadge('Confirmed'); ?> Approved by staff</li>
@@ -245,6 +277,6 @@ require __DIR__ . '/../../src/includes/admin_header.php';
     </main>
 </div>
 <?php require __DIR__ . '/../../src/includes/admin_booking_drawer.php'; ?>
-<script src="../assets/js/admin-calendar.js" type="module"></script>
+<script src="../assets/js/admin-calendar.js?v=<?= filemtime(__DIR__ . '/../assets/js/admin-calendar.js') ?>" type="module"></script>
 </body>
 </html>

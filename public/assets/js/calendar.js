@@ -1,4 +1,5 @@
-import { bookingHoliday, dateKey, daysInMonth, parseDate, startOfMonth } from './calendar-dates.js';
+import { loadBookingAvailability } from './booking-availability.js';
+import { bookingHoliday, dateKey, daysInMonth, parseDate, startOfMonth } from './calendar-dates.js?v=managed-availability';
 
 export function enhanceBookingCalendar(form) {
     const dateInput = form.querySelector('#preferred_date');
@@ -20,10 +21,68 @@ export function enhanceBookingCalendar(form) {
     const dateFormat = new Intl.DateTimeFormat('en-PH', { dateStyle: 'full' });
     const monthFormat = new Intl.DateTimeFormat('en-PH', { month: 'long', year: 'numeric' });
     const arrowDays = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 };
-    let month = startOfMonth(selectedDate() || today);
+    const restrictions = new Map();
+    const loadedMonths = new Set();
+    let request;
+    let month = startOfMonth(dateInput.value || today);
+    const availabilityStatus = document.createElement('p');
+    availabilityStatus.className = 'form-text mt-3';
+    availabilityStatus.setAttribute('role', 'status');
+    const retryAvailability = document.createElement('button');
+    retryAvailability.type = 'button';
+    retryAvailability.className = 'btn button button-outline mt-2';
+    retryAvailability.textContent = 'Retry date availability';
+    retryAvailability.hidden = true;
+    calendar.append(availabilityStatus, retryAvailability);
+    retryAvailability.addEventListener('click', refreshAvailability);
+
+    function dateRestriction(key) {
+        return bookingHoliday(key) || (restrictions.has(key) ? 'Unavailable for new requests' : '');
+    }
+    function syncDateValidity() {
+        const key = dateInput.value;
+        let error = '';
+        if (key && !loadedMonths.has(key.slice(0, 7))) {
+            error = 'Please wait for date availability to load, or retry.';
+        } else if (key && dateRestriction(key)) {
+            error = 'This date is unavailable. Please choose another date.';
+        }
+        dateInput.setCustomValidity(error);
+    }
+    async function refreshAvailability(focusDate) {
+        request?.abort();
+        const pending = new AbortController();
+        request = pending;
+        const key = dateKey(month).slice(0, 7);
+        loadedMonths.delete(key);
+        syncDateValidity();
+        renderCalendar();
+        availabilityStatus.textContent = 'Checking date availability…';
+        retryAvailability.hidden = true;
+        try {
+            const data = await loadBookingAvailability(key, false, pending.signal);
+            if (pending.signal.aborted) return;
+            for (const date of restrictions.keys()) if (date.startsWith(key)) restrictions.delete(date);
+            for (const row of data.dates) restrictions.set(row.date, row.source);
+            loadedMonths.add(key);
+            availabilityStatus.textContent = 'Availability checked. Requests remain subject to staff confirmation.';
+        } catch {
+            if (pending.signal.aborted) return;
+            availabilityStatus.textContent = 'Date availability could not load. Please retry before choosing a date.';
+            retryAvailability.hidden = false;
+        } finally {
+            if (request === pending) {
+                syncDateValidity();
+                updateSummary();
+                const active = renderCalendar(typeof focusDate === 'string' ? focusDate : undefined);
+                if (typeof focusDate === 'string') active?.focus();
+                dateInput.dispatchEvent(new Event('change', { bubbles: true }));
+            }
+        }
+    }
 
     function selectedDate() {
-        return dateInput.validity.valid && !bookingHoliday(dateInput.value) ? dateInput.value : '';
+        return dateInput.validity.valid && !dateRestriction(dateInput.value) ? dateInput.value : '';
     }
 
     function describeDateError(button = days.querySelector('[tabindex="0"]')) {
@@ -33,14 +92,14 @@ export function enhanceBookingCalendar(form) {
     }
 
     function renderCalendar(focusDate) {
-        const disabled = dateInput.matches(':disabled');
+        const disabled = dateInput.matches(':disabled') || !loadedMonths.has(dateKey(month).slice(0, 7));
         const monthKey = dateKey(month).slice(0, 7);
         const selected = selectedDate();
         const activeDate = focusDate ?? selected;
         monthLabel.textContent = monthFormat.format(month);
         days.replaceChildren();
-        previous.disabled = disabled || monthKey <= firstMonth;
-        next.disabled = disabled || monthKey >= lastMonth;
+        previous.disabled = dateInput.matches(':disabled') || monthKey <= firstMonth;
+        next.disabled = dateInput.matches(':disabled') || monthKey >= lastMonth;
 
         for (let offset = 0; offset < month.getDay(); offset += 1) {
             const blank = document.createElement('span');
@@ -55,7 +114,7 @@ export function enhanceBookingCalendar(form) {
             date.setDate(day);
             const key = dateKey(date);
             const isPast = key < today;
-            const holiday = bookingHoliday(key);
+            const holiday = dateRestriction(key);
             const button = document.createElement('button');
             button.type = 'button';
             button.textContent = day;
@@ -92,14 +151,15 @@ export function enhanceBookingCalendar(form) {
 
     function changeMonth(direction, button) {
         month.setMonth(month.getMonth() + direction);
-        const active = renderCalendar();
-        if (button.disabled) (active ?? (direction < 0 ? next : previous)).focus();
+        refreshAvailability();
+        if (button.disabled) (direction < 0 ? next : previous).focus();
     }
 
     previous.addEventListener('click', () => changeMonth(-1, previous));
     next.addEventListener('click', () => changeMonth(1, next));
 
     dateInput.addEventListener('input', () => {
+        syncDateValidity();
         const selected = selectedDate();
         if (selected) month = startOfMonth(selected);
         updateSummary();
@@ -123,13 +183,14 @@ export function enhanceBookingCalendar(form) {
         event.preventDefault();
         const target = parseDate(date);
         target.setDate(target.getDate() + step);
-        while (bookingHoliday(dateKey(target)) && target.getFullYear() <= 9999) {
+        while (dateRestriction(dateKey(target)) && target.getFullYear() <= 9999) {
             target.setDate(target.getDate() + Math.sign(step));
         }
         const key = dateKey(target);
         if (key < today || key > lastDate || target.getFullYear() > 9999) return;
         month = startOfMonth(key);
-        renderCalendar(key)?.focus();
+        if (!loadedMonths.has(key.slice(0, 7))) refreshAvailability(key);
+        else renderCalendar(key)?.focus();
     });
     days.addEventListener('focus', () => {
         const active = days.querySelector('[tabindex="0"]');
@@ -145,6 +206,6 @@ export function enhanceBookingCalendar(form) {
     calendar.hidden = false;
     summary.hidden = false;
     updateSummary();
-    renderCalendar();
+    refreshAvailability();
     return { target: calendar, focusTarget: days, describedControls: [days] };
 }

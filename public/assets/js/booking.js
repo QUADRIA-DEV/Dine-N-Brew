@@ -1,5 +1,5 @@
-import { enhanceBookingCalendar } from './calendar.js';
-import { bookingHoliday } from './calendar-dates.js';
+import { enhanceBookingCalendar } from './calendar.js?v=managed-availability';
+import { bookingHoliday } from './calendar-dates.js?v=managed-availability';
 import { enhanceBookingPhone, localMobileDigits, validateBookingPhone } from './booking-phone.js';
 import { showWebsiteFeedback } from './experience-feedback.js?v=feedback';
 import { enhanceBookingLocation } from './booking-location.js?v=required-street';
@@ -480,6 +480,7 @@ function validationMessage(input) {
     }
 
     if (input.name === 'preferred_date') {
+        if (validity.customError) return input.validationMessage;
         if (bookingHoliday(value)) return 'This date is unavailable. Please choose another date.';
         if (validity.badInput) return 'Enter a valid date.';
         if (validity.rangeUnderflow) return 'Choose today or a future date.';

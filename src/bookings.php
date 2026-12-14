@@ -70,22 +70,28 @@ function submitPackageBooking(PDO $db, array $input, string $submissionKey): arr
         )'
     );
 
-    $statement->execute([
-        $values['package_id'],
-        $values['full_name'],
-        $values['contact_number'],
-        $values['email'],
-        $values['booking_purpose'],
-        $values['preferred_date'],
-        $values['preferred_time'],
-        $values['event_end_time'] ?? null,
-        $values['event_location'] ?? null,
-        $values['guest_count'],
-        $values['special_requests'],
-        $submissionKey,
-        $hash,
-        null
-    ]);
+    try {
+        $statement->execute([
+            $values['package_id'],
+            $values['full_name'],
+            $values['contact_number'],
+            $values['email'],
+            $values['booking_purpose'],
+            $values['preferred_date'],
+            $values['preferred_time'],
+            $values['event_end_time'] ?? null,
+            $values['event_location'] ?? null,
+            $values['guest_count'],
+            $values['special_requests'],
+            $submissionKey,
+            $hash,
+            null
+        ]);
+    } catch (PDOException $exception) {
+        if ((string) $exception->getCode() !== 'P2701') throw $exception;
+        return ['code' => 422, 'errors' => ['preferred_date' => 'This date is unavailable. Please choose another date.'],
+            'message' => 'Please choose a different event date.'];
+    }
 
     $result = $statement->fetch(PDO::FETCH_ASSOC);
     $statement->closeCursor();

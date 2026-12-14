@@ -120,3 +120,31 @@ docker compose --env-file .env.docker exec -T db psql -U postgres -d dine_n_brew
 
 The verification creates a booking and Website Experience Feedback only inside
 a rolled-back transaction. It leaves no booking, feedback, or audit record.
+
+## Administrator date availability (Issue #27)
+
+Apply after the existing roles and compatibility upgrades:
+
+```sh
+docker compose --env-file .env.docker exec -T db psql -U postgres -d dine_n_brew -f /database/upgrades/20261215_booking_availability.sql
+```
+
+The rerunnable upgrade loads `database/availability.sql`. It creates
+`booking_unavailable_dates` (one row per date, optional reason/description,
+creation timestamp, administrator foreign key) and a date/source-only public
+view combining closures with active actual Confirmed bookings. Public database
+roles cannot read closure reasons or write restrictions. Fresh Docker database
+initialization also loads this file after application roles are created.
+
+A booking trigger rejects new actual requests, event-date changes, restorations,
+and new confirmations on blocked dates. It preserves existing bookings,
+unchanged historical schedules, status cancellations/rejections, and submission
+key retries. Closure writes and booking checks share the existing per-date
+advisory transaction lock used by confirmation decisions. The Confirmed-date
+unique index remains unchanged. Applying the migration adds no closures and
+changes no existing bookings. Removing a closure never removes a booking,
+recurring holiday, or past-date restriction.
+
+Deploy the migration before the PHP/JavaScript changes. Availability APIs fail
+with a retryable error if the database is not upgraded; the public calendar does
+not advertise dates as available when its request fails.

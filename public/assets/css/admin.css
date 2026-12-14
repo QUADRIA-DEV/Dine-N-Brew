@@ -9,7 +9,9 @@ html:has(> .admin-body) {
     --admin-control-border: #96887e;
     --admin-control-hover: #f2ede7;
     --admin-surface-muted: #f8f6f3;
-    --admin-radius: .5rem;
+    --admin-radius: .75rem;
+    --admin-control-radius: .375rem;
+    --admin-badge-radius: .25rem;
     --admin-elevation: 0 2px 4px #34241c08;
     color: var(--admin-ink);
     background: #f4f2ee;
@@ -38,7 +40,7 @@ html:has(> .admin-body) {
     width: var(--bs-offcanvas-width);
     top: 8px;
     margin: 8px;
-    border-radius: 16px;
+    border-radius: var(--admin-radius);
 }
 
 .admin-sidebar-panel {
@@ -167,7 +169,7 @@ html:has(> .admin-body) {
     min-height: 2.75rem;
     padding: .5rem .625rem;
     border: 0;
-    border-radius: var(--admin-radius);
+    border-radius: var(--admin-control-radius);
     background: transparent;
     color: #eadcd3;
     font-size: .9375rem;
@@ -348,7 +350,7 @@ html:has(> .admin-body) {
     padding: clamp(1.5rem, 4vw, 2.5rem);
     border: 1px solid var(--border-subtle);
     border-top: 4px solid var(--orange);
-    border-radius: .75rem;
+    border-radius: var(--admin-radius);
     background: var(--cream);
     box-shadow: 0 12px 40px #30160e26;
 }
@@ -426,7 +428,7 @@ html:has(> .admin-body) {
     --bs-btn-border-color: var(--brown);
     --bs-btn-hover-bg: #683a25;
     --bs-btn-hover-border-color: #683a25;
-    --bs-btn-border-radius: 3px;
+    --bs-btn-border-radius: var(--admin-control-radius);
 }
 
 .admin-login-back {
@@ -515,7 +517,7 @@ html:has(> .admin-body) {
     padding-block: .3125rem;
     font-size: .9375rem;
     border-color: var(--admin-control-border);
-    border-radius: .375rem;
+    border-radius: var(--admin-control-radius);
 }
 
 .admin-body .form-control:focus,
@@ -538,7 +540,7 @@ html:has(> .admin-body) {
     --bs-btn-padding-x: .625rem;
     --bs-btn-padding-y: .4375rem;
     --bs-btn-line-height: 1.25;
-    --bs-btn-border-radius: .375rem;
+    --bs-btn-border-radius: var(--admin-control-radius);
     --bs-btn-focus-shadow-rgb: 177, 102, 1;
 }
 
@@ -686,7 +688,7 @@ html:has(> .admin-body) {
     min-height: 1.5rem;
     padding: 0 .125rem;
     border: 0;
-    border-radius: .25rem;
+    border-radius: var(--admin-badge-radius);
     background: transparent;
     color: var(--brown);
     font-size: inherit;
@@ -715,7 +717,7 @@ html:has(> .admin-body) {
 
 .admin-badge {
     display: inline-block;
-    border-radius: .25rem;
+    border-radius: var(--admin-badge-radius);
     background: var(--admin-status-bg, #efebe7);
     color: var(--admin-status-ink, #514942);
     padding: .125rem .375rem;
@@ -1110,7 +1112,7 @@ html:has(> .admin-body) {
 .admin-calendar-desktop-day {
     padding: 0;
     border: 1px solid transparent;
-    border-radius: .375rem;
+    border-radius: var(--admin-control-radius);
     background: transparent;
     color: var(--brown);
     text-align: start;
@@ -1209,7 +1211,7 @@ html:has(> .admin-body) {
     justify-content: center;
     flex-direction: column;
     border: 1px solid transparent;
-    border-radius: .375rem;
+    border-radius: var(--admin-control-radius);
     padding: .125rem;
     background: transparent;
     color: var(--brown);
@@ -1250,7 +1252,7 @@ html:has(> .admin-body) {
     min-height: 1.875rem;
     padding: 0 0 .1875rem;
     border: 1px solid transparent;
-    border-radius: .375rem;
+    border-radius: var(--admin-control-radius);
     background: transparent;
     color: var(--admin-ink);
 }
@@ -1297,7 +1299,7 @@ html:has(> .admin-body) {
     justify-items: start;
     padding: .375rem;
     border: 1px solid var(--admin-status-line, var(--admin-line));
-    border-radius: .4375rem;
+    border-radius: var(--admin-control-radius);
     background: var(--admin-status-bg, var(--admin-surface-muted));
     color: var(--admin-ink);
     font-size: .875rem;
@@ -1360,12 +1362,11 @@ button.admin-calendar-event {
     --admin-line: #e7e3dc;
     --admin-surface-muted: #f7f6f2;
     --admin-elevation: none;
-    --admin-radius: .375rem;
     background: #f7f6f2;
 }
 
 .admin-dashboard .admin-page-heading {
-    margin-bottom: 2rem;
+    margin-bottom: 1.5rem;
 }
 
 .admin-dashboard .admin-title {
@@ -1443,7 +1444,7 @@ button.admin-calendar-event {
 .admin-activity-bar {
     width: min(100%, 2.25rem);
     background: #a58d7f;
-    border-radius: 3px 3px 0 0;
+    border-radius: var(--admin-badge-radius) var(--admin-badge-radius) 0 0;
 }
 
 .admin-activity-bar.is-today {
@@ -1497,11 +1498,14 @@ button.admin-calendar-event {
 
 .admin-dashboard-workspace {
     min-width: 0;
+    padding-top: 8px;
 }
 
 .admin-dashboard-topbar {
-    min-height: 72px;
-    padding-block: .875rem;
+    border-radius: var(--admin-radius);
+    min-height: 64px;
+    margin-inline-end: 8px;
+    padding-block: .75rem;
     border-bottom: 1px solid var(--admin-line);
     background: var(--white);
 }
@@ -1513,4 +1517,52 @@ button.admin-calendar-event {
 
 .admin-dashboard-search .form-control {
     min-height: 40px;
+}
+
+.admin-date-unavailable {
+    outline: 1px dashed #9a5a3e;
+    outline-offset: -2px;
+    background-color: #f5e9df;
+}
+
+.admin-date-confirmed {
+    box-shadow: inset 0 -3px #49795b;
+}
+
+.admin-date-past .admin-calendar-day-number {
+    color: var(--admin-muted);
+    text-decoration: line-through;
+}
+
+.admin-date-key {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    vertical-align: middle;
+}
+
+.admin-date-key.admin-date-past {
+    background: #e7e3dc;
+}
+
+.admin-date-holiday {
+    background-color: #f8f0de;
+}
+
+.admin-mini-calendar-legend {
+    padding-top: .875rem;
+    border-top: 1px solid var(--admin-line);
+    color: var(--admin-muted);
+    font-size: .75rem;
+}
+
+.admin-mini-calendar-legend li {
+    display: inline-flex;
+    align-items: center;
+    gap: .375rem;
+}
+
+.admin-mini-calendar-legend .admin-date-key {
+    flex: none;
+    border-radius: var(--admin-badge-radius);
 }

@@ -37,3 +37,43 @@ The frontend uses the existing feedback types `user_experience` and `party_packa
 - Both endpoints should return non-cacheable JSON. The existing validator requires a non-empty message and needs to be reconciled with the optional-comment requirement by the backend developer.
 
 Both URLs are intentionally unconfigured until public endpoints exist. The frontend does not persist ratings or display a submission confirmation in the meantime.
+
+## Administrator-managed date availability
+
+Issue #27 extends the existing calendars and `api/get_availability.php`.
+Recurring holiday definitions now live only in PHP (`recurringBookingHoliday`),
+shared by validation and the availability response; JavaScript contains no
+hardcoded closure dates. Both public and admin calendars fetch restrictions for the displayed
+month with `Cache-Control: no-store`. Refreshing reads current administrator
+closures and active Confirmed booking dates. Existing recurring holidays and
+Philippine past-date checks remain independent restrictions.
+
+The dashboard mini-calendar links to the existing Booking Calendar with its
+selected date. Its date-availability panel uses the authenticated,
+CSRF-protected `api/manage_availability.php` endpoint. Block/restore require
+confirmation. A reason is optional; Other permits a custom description. The
+backend also accepts other reason text rather than restricting stored categories
+to the UI suggestions. Duplicate blocks return 409 without overwriting reasons.
+
+`src/booking_availability.php` owns date validation, monthly reads and closure
+writes. `database/availability.sql` provides final transactional enforcement.
+`src/bookings.php` maps the database's `P2701` unavailable-date error to a
+customer-friendly 422 field error. Existing Pending submissions and idempotent
+submission-key handling are retained. Public responses contain dates and source
+state only, never customer details, administrator IDs, or private descriptions.
+
+See `database/upgrades/README.md` for migration order and permissions.
+
+Verification commands:
+
+```sh
+php tests/booking-availability.php
+# Database integration runs as postgres, uses application roles internally,
+# and rolls back all temporary bookings, closures and audit entries.
+docker cp tests/booking-availability.sql dine-n-brew-db-1:/tmp/dnb-availability-test.sql
+docker compose --env-file .env.docker exec -T db psql -U postgres -d dine_n_brew -f /tmp/dnb-availability-test.sql
+```
+
+The SQL check refuses to use its reserved date if that date already has records.
+As with other PostgreSQL insertion tests, sequence counters can advance even
+when test rows are rolled back. No booking or closure records are left behind.
