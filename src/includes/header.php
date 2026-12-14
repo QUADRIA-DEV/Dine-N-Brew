@@ -3,9 +3,9 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Your neighborhood stop for coffee, milk tea, and a meal with friends in Sto. Tomas, Batangas. Dine na, brew!">
+    <meta name="description" content="Dine N’ Brew is a family-owned café serving meals, snacks, coffee, and non-coffee drinks in Santo Tomas, Batangas.">
     <meta name="theme-color" content="#ffde59">
-    <title><?= htmlspecialchars($pageTitle ?? "Dine N’ Brew · Sto. Tomas, Batangas", ENT_QUOTES, 'UTF-8') ?></title>
+    <title><?= htmlspecialchars($pageTitle ?? "Dine N’ Brew · Santo Tomas, Batangas", ENT_QUOTES, 'UTF-8') ?></title>
     <link rel="icon" type="image/png" sizes="16x16" href="assets/img/home/dnb-navbar-favicon-16.png">
     <link rel="icon" type="image/png" sizes="32x32" href="assets/img/home/dnb-navbar-favicon-32.png">
     <link rel="preload" href="assets/fonts/barlow-condensed-800.ttf" as="font" type="font/ttf" crossorigin>

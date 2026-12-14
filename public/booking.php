@@ -22,7 +22,7 @@ try {
     }
 } catch (Throwable $exception) {
     error_log('Booking page database failure: ' . $exception->getMessage());
-    $message = 'Package information is temporarily unavailable. Please try again later or call 0956 018 7724.';
+    $message = 'Package information is temporarily unavailable. Please try again later or call ' . $cafePhone . '.';
 }
 $success = isset($result['id']);
 $submissionKey = validBookingToken($_POST) ? $_POST['submission_key'] : bin2hex(random_bytes(32));
@@ -80,7 +80,7 @@ require __DIR__ . '/../src/includes/navbar.php';
                     <h2>Your gathering,<br>at our café.</h2>
                     <p>Choose a package and share your preferred schedule. Every new request starts as <strong>Pending</strong>.</p>
                     <p>A preferred date and time do not reserve a slot. Our team will review your request and contact you for confirmation.</p>
-                    <a href="tel:+639560187724">Questions? Call 0956 018 7724</a>
+                    <a href="<?= $cafePhoneUrl ?>">Questions? Call <?= $cafePhone ?></a>
                 </aside>
             </div>
             <div class="col-12 col-lg-8">
@@ -101,7 +101,7 @@ require __DIR__ . '/../src/includes/navbar.php';
                     <div class="booking-empty" role="status">
                         <h2>Let’s talk about your plans.</h2>
                         <p>No packages are currently configured for advance booking. Please call the café about available offers and gatherings.</p>
-                        <a class="btn button" href="tel:+639560187724">Call the Café</a>
+                        <a class="btn button" href="<?= $cafePhoneUrl ?>">Call the Café</a>
                     </div>
                 <?php endif; ?>
                 <form id="booking-form" method="post" action="booking.php" <?= $success ? 'hidden' : '' ?>>

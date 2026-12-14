@@ -2,10 +2,11 @@
     <div class="footer-columns row justify-content-between">
         <div class="footer-brand col-12 col-lg-4">
             <a href="<?= $homePrefix ?>#top">DINE N’ BREW</a>
-            <p>Your neighborhood stop for coffee, milk tea, and a meal with friends in Sto. Tomas, Batangas.</p>
+            <p>Your neighborhood stop for coffee, milk tea, and a meal with friends in Santo Tomas, Batangas.</p>
             <div class="social-links">
                 <a href="<?= $facebookUrl ?>" target="_blank" rel="noopener noreferrer" aria-label="Find Dine N’ Brew on Facebook"><img src="assets/img/home/facebook.svg" width="19" height="19" alt=""></a>
-                <a href="<?= $instagramUrl ?>" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><img src="assets/img/home/instagram.svg" width="19" height="19" alt=""></a>
+                <a href="<?= $instagramUrl ?>" target="_blank" rel="noopener noreferrer" aria-label="Dine N’ Brew on Instagram"><img src="assets/img/home/instagram.svg" width="19" height="19" alt=""></a>
+                <a class="w-auto px-3" href="<?= $threadsUrl ?>" target="_blank" rel="noopener noreferrer" aria-label="Dine N’ Brew on Threads">Threads</a>
             </div>
         </div>
         <nav class="footer-links col-6 col-lg-2" aria-label="Footer menu navigation">
@@ -22,10 +23,11 @@
         </nav>
         <div class="footer-contact col-12 col-lg-3">
             <h2>Come on over</h2>
-            <p>#6 Governor Malvar Street<br>Poblacion 2, Sto. Tomas, Batangas</p>
-            <a href="tel:+639560187724">0956 018 7724</a>
+            <p><?= $cafeAddress ?></p>
+            <a href="<?= $cafePhoneUrl ?>"><?= $cafePhone ?></a>
+            <a class="text-break" href="mailto:<?= $cafeEmail ?>"><?= $cafeEmail ?></a>
             <a href="<?= $directionsUrl ?>" target="_blank" rel="noopener noreferrer">Get directions <?= homepageIcon('arrow-up-right') ?></a>
-            <a href="tel:+639560187724">Call for today’s hours</a>
+            <a href="<?= $cafePhoneUrl ?>">Call for today’s hours</a>
         </div>
     </div>
     <div class="footer-credits">

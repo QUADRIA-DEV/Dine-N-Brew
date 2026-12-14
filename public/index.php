@@ -27,6 +27,11 @@
         <div class="section-heading text-center">
             <p class="section-kicker">Explore</p>
             <h2 id="explore-title">A little more Dine N’ Brew</h2>
+            <div class="cafe-story d-grid gap-3 mx-auto mt-3 text-start">
+                <p>Welcome to Dine N’ Brew, a family-owned cafe built on a shared dream, passion, and the joy of bringing together. Our name represents what we offer: Dine for delicious meals and snacks, and Brew for coffee and non-coffee drinks. But there’s a little more to our name!</p>
+                <p>Inspired by the familiar Batangueño expression 'Dine na, Brew!'—a playful take on inviting someone to stay, eat, and enjoy—we want to create a welcoming space where everyone feels comfortable, valued, and treated like family.</p>
+                <p>We believe great taste and quality should be accessible to everyone. That’s why we serve delicious, satisfying food and great-tasting drinks at affordable prices, especially for students, working professionals, and our local community in the province of Batangas.</p>
+            </div>
         </div>
         <div class="row g-4">
             <div class="col-12 col-md-4">
@@ -86,6 +91,7 @@
                 <a class="btn button button-outline social-button" href="<?= $facebookUrl ?>" target="_blank" rel="noopener noreferrer" aria-label="Find Dine N’ Brew on Facebook">
                     <span class="social-icon-facebook" aria-hidden="true"></span> Facebook
                 </a>
+                <a class="btn button button-outline social-button" href="<?= $threadsUrl ?>" target="_blank" rel="noopener noreferrer" aria-label="View Dine N’ Brew on Threads">Threads</a>
             </div>
         </div>
         <div class="moments-gallery">
@@ -96,7 +102,7 @@
                 <img src="assets/img/cafe/coffee-maker-gallery.jpg" alt="A barista preparing coffee at the Dine N’ Brew counter" width="1200" height="1600" loading="lazy" decoding="async">
             </figure>
             <figure class="moments-photo moments-photo-storefront">
-                <img src="assets/img/cafe/yellow-storefront.jpg" alt="The yellow Dine N’ Brew storefront in Sto. Tomas" width="1800" height="1350" loading="lazy" decoding="async">
+                <img src="assets/img/cafe/yellow-storefront.jpg" alt="The yellow Dine N’ Brew storefront in Santo Tomas" width="1800" height="1350" loading="lazy" decoding="async">
             </figure>
             <figure class="moments-photo moments-photo-counter">
                 <img src="assets/img/cafe/drink-served-at-counter.jpg" alt="A customer receiving drinks at the Dine N’ Brew counter" width="1800" height="1350" loading="lazy" decoding="async">
@@ -109,22 +115,22 @@
     <section class="location-section page-gutter" id="location" aria-labelledby="location-title">
         <div class="section-heading text-center">
             <p class="section-kicker">Visit us</p>
-            <h2 id="location-title">Your table in Sto. Tomas</h2>
-            <p>Find us on Governor Malvar Street, Poblacion 2, Sto. Tomas, Batangas.</p>
+            <h2 id="location-title">Your table in Santo Tomas</h2>
+            <p>Find us on Governor Malvar St., Pob. 2, Santo Tomas, Batangas.</p>
         </div>
         <div class="row g-4 g-lg-5 align-items-stretch">
             <div class="col-12 col-lg-6">
                 <div class="location-details d-flex flex-column gap-3">
                     <div class="location-card location-card-active">
-                        <h3>Dine N’ Brew · Sto. Tomas</h3>
-                        <p>#6 Governor Malvar Street<br>Poblacion 2, Sto. Tomas, Batangas</p>
+                        <h3>Dine N’ Brew</h3>
+                        <p><?= $cafeAddress ?></p>
                     </div>
-                    <a class="location-card" href="tel:+639560187724">
+                    <a class="location-card" href="<?= $cafePhoneUrl ?>">
                         <h3>Let’s talk, brew!</h3>
-                        <p>0956 018 7724</p>
+                        <p><?= $cafePhone ?></p>
                         <span>Call for package and gathering inquiries <?= homepageIcon('arrow-up-right') ?></span>
                     </a>
-                    <a class="location-card" href="tel:+639560187724">
+                    <a class="location-card" href="<?= $cafePhoneUrl ?>">
                         <h3>Planning a visit?</h3>
                         <p>Call for today’s hours.</p>
                     </a>
@@ -133,8 +139,8 @@
             </div>
             <div class="col-12 col-lg-6">
                 <div class="location-map">
-                    <iframe title="Map to Dine N’ Brew in Sto. Tomas, Batangas" src="https://maps.google.com/maps?q=Dine%20N%20Brew%20Governor%20Malvar%20Street%20Santo%20Tomas%20Batangas&amp;output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
-                    <a class="map-label" href="<?= $directionsUrl ?>" target="_blank" rel="noopener noreferrer"><strong>Dine N’ Brew</strong><span>Sto. Tomas, Batangas <?= homepageIcon('arrow-up-right') ?></span></a>
+                    <iframe title="Map to Dine N’ Brew in Santo Tomas, Batangas" src="https://maps.google.com/maps?q=<?= $cafeMapQuery ?>&amp;output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                    <a class="map-label" href="<?= $directionsUrl ?>" target="_blank" rel="noopener noreferrer"><strong>Dine N’ Brew</strong><span>Santo Tomas, Batangas <?= homepageIcon('arrow-up-right') ?></span></a>
                 </div>
             </div>
         </div>

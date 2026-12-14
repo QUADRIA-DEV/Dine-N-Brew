@@ -37,9 +37,9 @@ require __DIR__ . '/../src/includes/navbar.php';
             <p>Whether you’re serving coffee lovers, non-coffee drinkers, or a mix of both, we’ve got a package for your celebration.</p>
         </div>
         <?php if ($catalogError): ?>
-            <div class="catalog-notice" role="status"><p>Package information is temporarily unavailable. Please try again later or <a href="tel:+639560187724">call 0956 018 7724</a>.</p></div>
+            <div class="catalog-notice" role="status"><p>Package information is temporarily unavailable. Please try again later or <a href="<?= $cafePhoneUrl ?>">call <?= $cafePhone ?></a>.</p></div>
         <?php elseif (!$catalog['party']): ?>
-            <div class="catalog-notice" role="status"><p>No party packages are currently published. <a href="tel:+639560187724">Contact the café</a> about your event.</p></div>
+            <div class="catalog-notice" role="status"><p>No party packages are currently published. <a href="<?= $cafePhoneUrl ?>">Contact the café</a> about your event.</p></div>
         <?php else: ?>
             <div class="row g-4 align-items-stretch">
                 <?php foreach ($catalog['party'] as $package): $details = $package['details']; ?>
@@ -77,7 +77,7 @@ require __DIR__ . '/../src/includes/navbar.php';
                                 <?php if ((int) $package['is_bookable'] === 1): ?>
                                     <a class="btn button package-booking" href="booking.php?package_id=<?= (int) $package['id'] ?>" aria-label="Book Party Package <?= packageEscape($details['code']) ?>">Book This Package <?= homepageIcon('arrow-up-right') ?></a>
                                 <?php else: ?>
-                                    <a class="package-inquiry" href="tel:+639560187724">Call about this package</a>
+                                    <a class="package-inquiry" href="<?= $cafePhoneUrl ?>">Call about this package</a>
                                 <?php endif; ?>
                             </div>
                         </article>
