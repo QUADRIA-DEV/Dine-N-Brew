@@ -13,7 +13,7 @@ Dine N’ Brew is a café website and package booking system for a business in S
 
 ## Technology stack
 
-PHP renders HTML and handles form submissions. The frontend uses locally hosted Bootstrap CSS and JavaScript, custom CSS, and vanilla JavaScript. PHP sessions hold form tokens and administrator sign-in state. PDO connects to the database. SQLite is the default and the engine used by the checked-in tests.
+The team runs PHP 8.3 on Apache with PostgreSQL 17 through Docker Compose. The frontend uses locally hosted Bootstrap, custom CSS, and vanilla JavaScript. PHP sessions hold form tokens and administrator sign-in state. PDO handles the PostgreSQL connections.
 
 ## Repository structure
 
@@ -24,58 +24,31 @@ PHP renders HTML and handles form submissions. The frontend uses locally hosted 
 | [`config/`](config/) | PDO connection configuration. |
 | [`database/`](database/) | PHP application schema, package catalog JSON, and PostgreSQL coursework scripts. |
 | [`scripts/`](scripts/) | Schema initialization, package import, and administrator account creation. |
-| [`storage/`](storage/) | Default location of the local SQLite file, outside the web root. |
+| [`storage/`](storage/) | Application storage outside the web root. |
 | [`tests/`](tests/) | Executable PHP checks and historical manual test notes. |
 | [`documentation/`](documentation/) | Architecture, requirements, and module guides. |
 
-## Local installation
-
-Use PHP 8.0 or later with PDO, `pdo_sqlite`, and session support. The CLI and web process need write access to `storage/` when using the default database. Use a terminal for the administrator password prompt and a browser for local review. The application serves its dependencies directly from the repository and requires no frontend build.
-
 ## Docker installation
 
-For the shared PHP, PostgreSQL 17, and Docker Compose setup, follow [the Docker setup guide](documentation/docker-setup.md). It uses the Git-ignored `.env.docker` file created from `.env.docker.example` and initializes a separate local Docker database.
+The team's browser URL is [http://localhost:8090/](http://localhost:8090/). Apache serves the project's `public/` directory at the URL root. Use [Booking](http://localhost:8090/booking.php) and [Admin Login](http://localhost:8090/admin/login.php).
 
-### Environment configuration
-
-Start in the project root. With `DB_DSN` unset, PHP opens `storage/dine-n-brew.sqlite`. PHP reads the following variables from its process environment. The repository provides an example file for reference. [`.env.example`](.env.example) · [Connection configuration](config/database.php)
-
-| Variable | Purpose |
-| --- | --- |
-| `DB_DSN` | PDO connection string. For a custom SQLite location, use `sqlite:` followed by an absolute path to the database file. |
-| `DB_USER` | Database username for a server connection. SQLite can leave it unset. |
-| `DB_PASSWORD` | Database password for a server connection. SQLite can leave it unset. |
-
-Export any overrides before running the setup scripts and starting the web server so both use the same database. Copying the example into a `.env` file alone has no effect. The initializer has PostgreSQL and MySQL branches. Those engines require their corresponding PDO driver, an existing database, and schema privileges for setup. The checked-in tests use SQLite. [Database connectivity details](documentation/technical-documentation.md#database-connectivity)
+On a fresh checkout, create the Git-ignored `.env.docker` from `.env.docker.example`, replace the placeholders, and start Docker Compose. Keep your existing `.env.docker` when updating a local installation. [First-time Docker setup](documentation/docker-setup.md#first-time-setup)
 
 ### Database setup
 
-Run the schema initializer followed by the catalog import.
+First-time Docker startup creates the local PostgreSQL database and seeds the catalog and administrator account. Existing installations retain their records in the `postgres_data` volume. Apply SQL upgrades only when a release calls for one. [Database upgrade instructions](documentation/docker-setup.md#updating-an-existing-database)
 
-```sh
-php scripts/init_database.php
-php scripts/import_party_packages.php
+### Update the Docker URL on an existing installation
+
+With the existing database service running, open PowerShell in the project folder.
+
+```powershell
+git pull --ff-only origin main
+docker compose --env-file .env.docker up -d --build --force-recreate --no-deps web
+docker compose --env-file .env.docker ps
 ```
 
-The first command uses `database/booking_schema.sql` to create `packages`, `bookings`, and `administrators` and applies the legacy booking-status migration where applicable. Back up an existing database before running a migration. The second command publishes the three confirmed packages. Reimporting reapplies the catalog values and preserves existing package IDs. If you run the numbered PostgreSQL coursework scripts, use a dedicated database because their tables have different definitions. [Catalog source](database/party-packages.json)
-
-### Administrator account
-
-Choose a username to pass to the account creation script. The command below uses `evaluator` as an example.
-
-```sh
-php scripts/create_admin.php evaluator
-```
-
-Usernames use 3–64 letters, digits, periods, hyphens, or underscores and start with a letter or digit. Enter and repeat a password of 12–72 bytes at the hidden prompts. The script stores a bcrypt hash. [Administrator guide](documentation/admin-dashboard.md)
-
-### Start the local server
-
-```sh
-php -S 127.0.0.1:8080 -t public
-```
-
-Stop the server with `Ctrl+C`. If port `8080` is in use, choose another port and use it in the browser URLs. [Homepage](http://127.0.0.1:8080/) · [Offers](http://127.0.0.1:8080/offers.php) · [Booking form](http://127.0.0.1:8080/booking.php) · [Administrator sign-in](http://127.0.0.1:8080/admin/login.php)
+Replace old Docker bookmarks that contain `/public/`. The XAMPP mapping is documented separately. [Docker update and XAMPP notes](documentation/docker-setup.md#updating-an-existing-docker-installation)
 
 ## Testing
 

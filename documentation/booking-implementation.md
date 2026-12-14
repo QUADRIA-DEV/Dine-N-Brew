@@ -4,7 +4,7 @@ The public form accepts requests for active, bookable packages. Customers can wa
 
 ## Publish and select packages
 
-Follow the [README database setup](../README.md#database-setup) to initialize the schema and import the confirmed catalog. The import reads [`database/party-packages.json`](../database/party-packages.json), adds `details_json` when missing, and creates or updates the three package records by name. An import republishes those records as active and bookable and keeps their IDs and booking links. Duplicate names matching a catalog entry cause the import to stop.
+On a fresh Docker volume, the initializer loads the three confirmed party packages from the PostgreSQL seed script. Existing Docker volumes retain their package records, which administrators can manage from the dashboard. The Docker booking URL is `http://localhost:8090/booking.php`. [Docker database setup](../README.md#database-setup) · [PostgreSQL seed data](../database/02_seed_data.sql)
 
 The offers page reads published package details through [`src/packages.php`](../src/packages.php). The booking form selects rows with `is_active = 1` and `is_bookable = 1` through [`src/bookings.php`](../src/bookings.php). A link to `booking.php?package_id=<id>` preselects a matching package and the customer can change it. If there are no eligible packages, the form is disabled and directs the customer to call the café.
 

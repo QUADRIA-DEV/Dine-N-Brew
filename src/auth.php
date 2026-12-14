@@ -29,7 +29,7 @@ function requireAdministrator(): array
 {
     startAdminSession();
     if (!isset($_SESSION['administrator'])) {
-        header('Location: login.php', true, 303);
+        header('Location: ../admin/login.php', true, 303);
         exit;
     }
     return $_SESSION['administrator'];

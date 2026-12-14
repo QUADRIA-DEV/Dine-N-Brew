@@ -1,6 +1,6 @@
 # Administrator dashboard
 
-Initialize the database, import the package catalog, and create an account using the [README setup](../README.md#local-installation). Then open `/admin/login.php`. The administrator pages use the same database as the public form.
+Follow the Docker setup to initialize a new database with the catalog and a local administrator. Then open the admin sign-in at `http://localhost:8090/admin/login.php`. The administrator pages use the same database as the public form. [Docker setup](docker-setup.md#first-time-setup)
 
 ## Review requests
 
