@@ -15,7 +15,7 @@
     <link rel="stylesheet" href="assets/css/header.css">
     <link rel="stylesheet" href="assets/css/footer.css">
     <?php if (!empty($bookingPage)): ?>
-        <link rel="stylesheet" href="assets/css/booking.css">
+        <link rel="stylesheet" href="assets/css/booking.css?v=<?= filemtime(__DIR__ . '/../../public/assets/css/booking.css') ?>">
         <script type="module" src="assets/js/booking.js?v=<?= filemtime(__DIR__ . '/../../public/assets/js/booking.js') ?>"></script>
     <?php endif; ?>
     <?php if (!empty($bookingPage) || !empty($feedbackPage)): ?>

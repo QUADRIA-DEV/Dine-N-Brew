@@ -63,27 +63,28 @@ require __DIR__ . '/../src/includes/header.php';
 require __DIR__ . '/../src/includes/navbar.php';
 ?>
 <main id="main">
-    <section class="booking-intro page-gutter">
-        <div class="row align-items-center g-4">
-            <div class="col-12 col-lg-8">
-                <h1>LET’S PLAN<br>SOMETHING GOOD!</h1>
+    <section class="booking-intro page-gutter" aria-labelledby="booking-heading">
+        <img class="booking-hero-photo" src="assets/img/offers/raw/event-raw-02.JPG" alt="Dine N’ Brew beverage catering setup with a coffee machine, bottled drinks, and a barista" fetchpriority="high">
+        <div class="row align-items-center position-relative">
+            <div class="col-12 col-md-9 col-lg-7 booking-hero-copy">
+                <h1 id="booking-heading">LET’S PLAN<br>SOMETHING <span>GOOD!</span></h1>
                 <p>Planning a celebration or gathering? Explore our available packages and send us your booking request. We’ll get in touch to confirm the details.</p>
-            </div>
-            <div class="col-12 col-lg-4 booking-intro-note">
-                <strong>Just stopping by the café?</strong>
-                <p>Regular café visits are walk-in friendly. This form is for package and gathering requests.</p>
+                <a class="btn button booking-hero-cta" href="#booking-request">Plan your gathering <?= homepageIcon('arrow-up') ?></a>
             </div>
         </div>
     </section>
-    <section class="booking-workspace page-gutter" aria-label="Package booking request">
+    <section id="booking-request" class="booking-workspace page-gutter" aria-label="Package booking request" tabindex="-1">
         <div class="row g-4 g-lg-5">
             <div class="col-12 col-lg-4">
-                <aside class="booking-guide">
-                    <img src="assets/img/cafe/cafe-seating-and-green-wall.jpg" alt="Friends sharing a table at Dine N’ Brew" width="1800" height="1350">
+                <aside class="booking-guide sticky-lg-top">
                     <h2>Your gathering,<br>at our café.</h2>
-                    <p>Choose a package and share your preferred schedule. Every new request starts as <strong>Pending</strong>.</p>
+                    <p>Choose a package and share your preferred schedule. Every new request starts as <strong class="booking-pending">Pending</strong>.</p>
                     <p>A preferred date and time do not reserve a slot. Our team will review your request and contact you for confirmation.</p>
                     <a href="<?= $cafePhoneUrl ?>">Questions? Call <?= $cafePhone ?></a>
+                    <div class="booking-intro-note">
+                        <strong>Just stopping by the café?</strong>
+                        <p>Regular café visits are walk-in friendly. This form is for package and gathering requests.</p>
+                    </div>
                 </aside>
             </div>
             <div class="col-12 col-lg-8">
@@ -110,9 +111,9 @@ require __DIR__ . '/../src/includes/navbar.php';
                 <form id="booking-form" method="post" action="booking.php" <?= $success ? 'hidden' : '' ?>>
                     <input type="hidden" name="csrf_token" value="<?= bookingEscape($_SESSION['booking_csrf']) ?>">
                     <input type="hidden" name="submission_key" value="<?= bookingEscape($submissionKey) ?>">
-                    <p class="required-note">An asterisk (*) marks a required field.</p>
+                    <p class="required-note">Fields marked with * are required.</p>
                     <fieldset <?= !$packages ? 'disabled' : '' ?>>
-                        <legend>Your details</legend>
+                        <legend>Your Details</legend>
                         <div class="row g-3">
                             <div class="col-12 col-xl-7"><?php bookingField('full_name', 'Full name', 'text', true, 'autocomplete="name" minlength="2" maxlength="160" placeholder="e.g., Juan D. Santos" pattern="(?=.*\p{L})[\p{L}\p{M} .’&#39;\x2d]+" title="Use letters, spaces, hyphens, apostrophes, and periods."'); ?></div>
                             <div class="col-12 col-xl-5">
@@ -130,7 +131,7 @@ require __DIR__ . '/../src/includes/navbar.php';
                         </div>
                     </fieldset>
                     <fieldset <?= !$packages ? 'disabled' : '' ?>>
-                        <legend>Choose your package</legend>
+                        <legend>Choose Your Package</legend>
                         <label class="form-label" for="package_id">Package or offer <span aria-hidden="true">*</span></label>
                         <select class="form-select <?= isset($errors['package_id']) ? 'is-invalid' : '' ?>" id="package_id" name="package_id" required aria-describedby="package_id-error package-description" <?= isset($errors['package_id']) ? 'aria-invalid="true"' : '' ?>>
                             <option value="">Select a package or offer</option>
@@ -190,10 +191,10 @@ require __DIR__ . '/../src/includes/navbar.php';
                         <p class="form-text mb-0">Location names from the Philippine Statistics Authority PSGC, June 2026.</p>
                     </fieldset>
                     <fieldset class="booking-schedule" <?= !$packages ? 'disabled' : '' ?>>
-                        <legend>Preferred schedule</legend>
+                        <legend>Preferred Schedule</legend>
                         <p class="schedule-note">Select your preferred date and time. Our team will confirm availability after reviewing your request.</p>
-                        <div class="schedule-layout">
-                            <div class="booking-calendar" id="booking-calendar" hidden>
+                        <div class="schedule-layout row g-3">
+                            <div class="booking-calendar col-12 col-xl-6" id="booking-calendar" hidden>
                                 <p class="form-label" id="schedule-date-label">Preferred date <span aria-hidden="true">*</span></p>
                                 <div class="calendar-toolbar">
                                     <button class="calendar-nav" type="button" id="calendar-previous" aria-label="Previous month"><?= homepageIcon('arrow-up') ?></button>
@@ -210,7 +211,7 @@ require __DIR__ . '/../src/includes/navbar.php';
                                 </ul>
                                 <p class="form-text mb-0">Final availability is confirmed by our team when reviewing your request.</p>
                             </div>
-                            <div class="schedule-details">
+                            <div class="schedule-details col-12 col-xl-6">
                                 <div class="schedule-field">
                                     <div class="schedule-date" id="schedule-date" hidden>
                                         <span class="form-label">Selected date</span>
@@ -265,7 +266,7 @@ require __DIR__ . '/../src/includes/navbar.php';
                         </div>
                     </fieldset>
                     <fieldset <?= !$packages ? 'disabled' : '' ?>>
-                        <legend>Additional information</legend>
+                        <legend>Additional Information</legend>
                         <label class="form-label" for="special_requests">Special requests (optional)</label>
                         <textarea class="form-control <?= isset($errors['special_requests']) ? 'is-invalid' : '' ?>" id="special_requests" name="special_requests" rows="4" maxlength="3000" aria-describedby="special_requests-error requests-help" <?= isset($errors['special_requests']) ? 'aria-invalid="true"' : '' ?>><?= bookingEscape($_POST['special_requests'] ?? '') ?></textarea>
                         <div class="invalid-feedback" id="special_requests-error"><?= bookingEscape($errors['special_requests'] ?? '') ?></div>
