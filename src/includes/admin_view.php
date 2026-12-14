@@ -13,11 +13,11 @@ function adminStatusLabel(string $status): string
     };
 }
 
-function adminStatusBadge(string $status): void
+function adminStatusBadge(string $status, ?string $displayLabel = null): void
 {
     $label = adminStatusLabel($status);
     ?>
-    <span class="admin-badge admin-badge-<?= adminEscape(strtolower($label)) ?>"><?= adminEscape($label) ?></span>
+    <span class="admin-badge admin-badge-<?= adminEscape(strtolower($label)) ?>"><?= adminEscape($displayLabel ?? $label) ?></span>
     <?php
 }
 

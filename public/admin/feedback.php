@@ -21,7 +21,7 @@ $pageTitle = $archived ? 'Archived Feedback' : 'Feedback Management';
 $activePage = 'feedback';
 require __DIR__ . '/../../src/includes/admin_header.php';
 ?>
-<div class="d-lg-flex align-items-lg-start">
+<div class="d-xl-flex align-items-xl-start">
     <?php require __DIR__ . '/../../src/includes/admin_navbar.php'; ?>
     <main id="main" class="admin-main container-fluid px-3 px-md-4 px-xl-5 py-4 py-md-5">
         <header class="admin-page-heading d-flex flex-wrap align-items-center justify-content-between gap-3">

@@ -6,11 +6,32 @@ Follow the Docker setup to initialize a new database with the catalog and a loca
 
 | Screen | What it shows |
 | --- | --- |
-| Dashboard | Total requests and counts for Pending, Confirmed, and Completed bookings. |
+| Dashboard | Actual booking totals, Pending/Confirmed/Cancelled counts, seven-day request activity, five recent requests, and four upcoming confirmed events. |
 | Booking Management | Newest requests first, 20 per page. Search by customer name, phone number, or numeric reference. Combine search with status, preferred date, or submission date filters. |
 | Booking details | Customer and contact information, preferred schedule, special requests, and the linked package’s current price and inclusions where available. The displayed price is a catalog value. |
 
 Preferred schedules and displayed submission times use Philippine time. Submission date filters match a Philippine calendar day. The application interprets stored creation timestamps as UTC. [Database connectivity](technical-documentation.md#database-connectivity)
+
+## Dashboard data and verification
+
+Dashboard queries live in `src/admin_dashboard.php`. They share a read-only,
+repeatable-read snapshot. Totals and submission activity include archived actual
+bookings and exclude generated records. Recent requests exclude archives and sort
+by submission time, then ID. Upcoming events exclude archives and include only
+Confirmed bookings whose event start is still in the future, ordered by schedule.
+Rejected and Completed remain available as filtered management links.
+
+The seven-day chart includes today and the preceding six Philippine calendar days.
+It groups the PostgreSQL `created_at` timestamp with `AT TIME ZONE 'Asia/Manila'`
+and uses explicit UTC-offset query bounds. Dates without submissions display zero.
+The dashboard renders its records on the server; JavaScript enhances the existing
+booking detail drawer and calendar preview.
+
+`tests/admin-dashboard.php` exposes `verifyAdminDashboard(PDO)`. Run it against a
+configured database connection to compare every metric, chart date, and record
+ordering with an independent read of actual rows. Empty datasets, generated rows,
+legacy statuses, and Philippine midnight boundaries use SELECT-only fixtures.
+All checks run in a read-only transaction and write no records.
 
 ## Booking reports
 

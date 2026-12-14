@@ -19,7 +19,7 @@ html:has(> .admin-body) {
 }
 
 .admin-bar {
-    background: #342620;
+    background: #4e2519;
     color: #fdf7ef;
 }
 
@@ -36,18 +36,22 @@ html:has(> .admin-body) {
     --bs-offcanvas-width: min(14.75rem, 66vw);
     --bs-offcanvas-border-width: 0;
     width: var(--bs-offcanvas-width);
+    top: 8px;
+    margin: 8px;
+    border-radius: 16px;
 }
 
 .admin-sidebar-panel {
     display: flex;
     flex-direction: column;
-    height: 100vh;
-    height: 100dvh;
+    height: calc(100vh - 16px);
+    height: calc(100dvh - 16px);
+    border-radius: inherit;
     padding: .75rem;
     padding-bottom: max(.75rem, env(safe-area-inset-bottom));
     overflow-y: auto;
     scrollbar-width: thin;
-    scrollbar-color: #806657 #342620;
+    scrollbar-color: #a58d7f #4e2519;
 }
 
 .admin-sidebar-heading {
@@ -259,35 +263,6 @@ html:has(> .admin-body) {
 .admin-section-heading .admin-muted {
     margin-top: .1875rem;
     font-size: .875rem;
-}
-
-.admin-dashboard-message {
-    padding: 1rem;
-}
-
-.admin-recent-list li + li {
-    border-top: 1px solid var(--admin-line);
-}
-
-.admin-recent-link {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-    gap: .75rem;
-    padding: .75rem 1rem;
-    border-radius: inherit;
-}
-
-.admin-recent-link:hover {
-    background: var(--admin-surface-muted);
-}
-
-.admin-recent-link:focus-visible {
-    outline-offset: -2px;
-}
-
-.admin-recent-list li:last-child .admin-recent-link {
-    border-radius: 0 0 calc(var(--admin-radius) - 1px) calc(var(--admin-radius) - 1px);
 }
 
 .admin-filter-panel,
@@ -1377,4 +1352,165 @@ button.admin-calendar-event {
 .admin-agenda-panel .admin-calendar-event-name {
     flex: 1 1 12ch;
     min-width: 0;
+}
+
+.admin-dashboard {
+    --admin-ink: #33241e;
+    --admin-muted: #756c65;
+    --admin-line: #e7e3dc;
+    --admin-surface-muted: #f7f6f2;
+    --admin-elevation: none;
+    --admin-radius: .375rem;
+    background: #f7f6f2;
+}
+
+.admin-dashboard .admin-page-heading {
+    margin-bottom: 2rem;
+}
+
+.admin-dashboard .admin-title {
+    font-size: 1.75rem;
+    font-weight: 600;
+}
+
+.admin-dashboard .admin-primary {
+    --bs-btn-bg: #4e2519;
+    --bs-btn-border-color: #4e2519;
+}
+
+.admin-dashboard .admin-summary {
+    padding: 1.25rem;
+    box-shadow: none;
+}
+
+.admin-dashboard .admin-summary dd {
+    margin-top: .75rem;
+    font-size: 2rem;
+    font-weight: 600;
+}
+
+.admin-dashboard .admin-summary [data-summary='cancelled'] {
+    --summary-dot: #756c65;
+}
+
+.admin-dashboard-section {
+    min-width: 0;
+    padding: 1.25rem;
+    background: var(--white);
+    border-radius: var(--admin-radius);
+}
+
+.admin-activity-total {
+    color: var(--admin-muted);
+    font-size: .8125rem;
+    white-space: nowrap;
+}
+
+.admin-activity-total strong {
+    color: var(--admin-ink);
+    font-size: 1rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.admin-activity-chart {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: .625rem;
+}
+
+.admin-activity-day {
+    display: grid;
+    grid-template-rows: auto 128px auto;
+    gap: .5rem;
+    min-width: 0;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+
+.admin-activity-count {
+    color: var(--admin-ink);
+    font-size: .8125rem;
+    font-weight: 600;
+}
+
+.admin-activity-track {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    border-bottom: 1px solid var(--admin-line);
+}
+
+.admin-activity-bar {
+    width: min(100%, 2.25rem);
+    background: #a58d7f;
+    border-radius: 3px 3px 0 0;
+}
+
+.admin-activity-bar.is-today {
+    background: var(--brown);
+}
+
+.admin-activity-day time {
+    color: var(--admin-muted);
+    font-size: .6875rem;
+    white-space: nowrap;
+}
+
+.admin-dashboard .admin-table th,
+.admin-dashboard .admin-table td {
+    padding-block: .875rem;
+    overflow-wrap: anywhere;
+}
+
+.admin-dashboard .admin-table th {
+    background: transparent;
+}
+
+.admin-dashboard .admin-table th:first-child,
+.admin-dashboard .admin-table td:first-child {
+    padding-inline-start: 0;
+}
+
+.admin-dashboard .admin-table th:last-child,
+.admin-dashboard .admin-table td:last-child {
+    padding-inline-end: 0;
+}
+
+.admin-upcoming-list li + li,
+.admin-dashboard-mobile-bookings li + li {
+    border-top: 1px solid var(--admin-line);
+}
+
+.admin-event-date {
+    color: var(--brown);
+    font-size: .8125rem;
+    font-weight: 600;
+}
+
+.admin-dashboard-reference-col {
+    width: 14%;
+}
+
+.admin-dashboard-package-col {
+    width: 29%;
+}
+
+.admin-dashboard-workspace {
+    min-width: 0;
+}
+
+.admin-dashboard-topbar {
+    min-height: 72px;
+    padding-block: .875rem;
+    border-bottom: 1px solid var(--admin-line);
+    background: var(--white);
+}
+
+.admin-dashboard-search {
+    max-width: 560px;
+    min-width: 0;
+}
+
+.admin-dashboard-search .form-control {
+    min-height: 40px;
 }

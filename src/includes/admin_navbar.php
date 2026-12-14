@@ -4,15 +4,18 @@ $bookingCalendarActive = $activePage === 'bookings'
     && basename($_SERVER['SCRIPT_NAME'] ?? '') === 'bookings.php'
     && ($_GET['view'] ?? '') === 'calendar';
 ?>
+<!-- Lucide 0.468.0 icons; ISC license in assets/vendor/lucide/LICENSE. -->
 <header class="admin-bar admin-mobile-bar sticky-top d-xl-none px-3 px-md-4">
     <a class="admin-brand-lockup" href="dashboard.php">
         <?php require __DIR__ . '/brand_badge.php'; ?>
         <span class="admin-brand-name">Dine N’ Brew <small>Admin</small></span>
     </a>
     <button class="admin-menu-toggle" type="button" data-bs-toggle="offcanvas" data-bs-target="#admin-sidebar" aria-controls="admin-sidebar" aria-haspopup="dialog" aria-label="Open admin menu">
-        <svg class="admin-nav-icon" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round">
-            <path d="M4 6h16M4 12h16M4 18h16"/>
-        </svg>
+        <svg class="admin-nav-icon lucide lucide-menu" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="4" x2="20" y1="12" y2="12" />
+                          <line x1="4" x2="20" y1="6" y2="6" />
+                          <line x1="4" x2="20" y1="18" y2="18" />
+                    </svg>
         Menu
     </button>
 </header>
@@ -30,11 +33,11 @@ $bookingCalendarActive = $activePage === 'bookings'
             <div class="admin-nav-group" role="group" aria-labelledby="admin-nav-overview">
                 <p class="admin-nav-label" id="admin-nav-overview">Overview</p>
                 <a href="dashboard.php"<?= $activePage === 'dashboard' ? ' aria-current="page"' : '' ?>>
-                    <svg class="admin-nav-icon" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round">
-                        <rect x="3" y="3" width="7" height="7" rx="1"/>
-                        <rect x="14" y="3" width="7" height="7" rx="1"/>
-                        <rect x="3" y="14" width="7" height="7" rx="1"/>
-                        <rect x="14" y="14" width="7" height="7" rx="1"/>
+                    <svg class="admin-nav-icon lucide lucide-layout-dashboard" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                        <rect width="7" height="9" x="3" y="3" rx="1" />
+                          <rect width="7" height="5" x="14" y="3" rx="1" />
+                          <rect width="7" height="9" x="14" y="12" rx="1" />
+                          <rect width="7" height="5" x="3" y="16" rx="1" />
                     </svg>
                     Dashboard
                 </a>
@@ -42,22 +45,36 @@ $bookingCalendarActive = $activePage === 'bookings'
             <div class="admin-nav-group" role="group" aria-labelledby="admin-nav-booking-operations">
                 <p class="admin-nav-label" id="admin-nav-booking-operations">Booking Operations</p>
                 <a href="bookings.php"<?= $activePage === 'bookings' && !$bookingCalendarActive ? ' aria-current="page"' : '' ?>>
-                    <svg class="admin-nav-icon" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-                        <rect x="3" y="5" width="18" height="16" rx="2"/>
-                        <path d="M7 3v4m10-4v4M3 10h18m-14 5h4m-4 3h7"/>
+                    <svg class="admin-nav-icon lucide lucide-clipboard-list" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                        <rect width="8" height="4" x="8" y="2" rx="1" ry="1" />
+                          <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
+                          <path d="M12 11h4" />
+                          <path d="M12 16h4" />
+                          <path d="M8 11h.01" />
+                          <path d="M8 16h.01" />
                     </svg>
                     Booking Management
                 </a>
                 <a href="bookings.php?view=calendar" data-admin-calendar-link<?= $bookingCalendarActive ? ' aria-current="page"' : '' ?>>
-                    <svg class="admin-nav-icon" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-                        <rect x="3" y="5" width="18" height="16" rx="2"/>
-                        <path d="M7 3v4m10-4v4M3 10h18M7 14h2m3 0h2m3 0h1M7 17h2m3 0h2"/>
+                    <svg class="admin-nav-icon lucide lucide-calendar-days" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M8 2v4" />
+                          <path d="M16 2v4" />
+                          <rect width="18" height="18" x="3" y="4" rx="2" />
+                          <path d="M3 10h18" />
+                          <path d="M8 14h.01" />
+                          <path d="M12 14h.01" />
+                          <path d="M16 14h.01" />
+                          <path d="M8 18h.01" />
+                          <path d="M12 18h.01" />
+                          <path d="M16 18h.01" />
                     </svg>
                     Booking Calendar
                 </a>
                 <a href="reports.php"<?= $activePage === 'reports' ? ' aria-current="page"' : '' ?>>
-                    <svg class="admin-nav-icon" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M4 3v18h16M8 16v-4m4 4V8m4 8v-6"/>
+                    <svg class="admin-nav-icon lucide lucide-chart-no-axes-column" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="18" x2="18" y1="20" y2="10" />
+                          <line x1="12" x2="12" y1="20" y2="4" />
+                          <line x1="6" x2="6" y1="20" y2="14" />
                     </svg>
                     Booking Reports
                 </a>
@@ -65,8 +82,11 @@ $bookingCalendarActive = $activePage === 'bookings'
             <div class="admin-nav-group" role="group" aria-labelledby="admin-nav-management">
                 <p class="admin-nav-label" id="admin-nav-management">Management</p>
                 <a href="packages.php"<?= $activePage === 'packages' ? ' aria-current="page"' : '' ?>>
-                    <svg class="admin-nav-icon" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Zm0 9 8-4.5M12 12 4 7.5M12 12v9M8 5.25l8 4.5"/>
+                    <svg class="admin-nav-icon lucide lucide-package" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z" />
+                          <path d="M12 22V12" />
+                          <path d="m3.3 7 7.703 4.734a2 2 0 0 0 1.994 0L20.7 7" />
+                          <path d="m7.5 4.27 9 5.15" />
                     </svg>
                     Package Management
                 </a>
@@ -74,16 +94,17 @@ $bookingCalendarActive = $activePage === 'bookings'
             <div class="admin-nav-group" role="group" aria-labelledby="admin-nav-activity">
                 <p class="admin-nav-label" id="admin-nav-activity">Activity</p>
                 <a href="feedback.php"<?= $activePage === 'feedback' ? ' aria-current="page"' : '' ?>>
-                    <svg class="admin-nav-icon" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M21 11.5a8.4 8.4 0 0 1-9 8.5 9.7 9.7 0 0 1-4.5-1.2L3 20l1.3-3.8A8.5 8.5 0 1 1 21 11.5Z"/>
-                        <path d="M8 12h.01M12 12h.01M16 12h.01"/>
+                    <svg class="admin-nav-icon lucide lucide-message-square" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
                     </svg>
                     Feedback Management
                 </a>
                 <a href="audit-logs.php"<?= $activePage === 'audit-logs' ? ' aria-current="page"' : '' ?>>
-                    <svg class="admin-nav-icon" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-                        <rect x="5" y="3" width="14" height="18" rx="2"/>
-                        <path d="M9 8h6m-6 4h6m-6 4h4"/>
+                    <svg class="admin-nav-icon lucide lucide-scroll-text" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M15 12h-5" />
+                          <path d="M15 8h-5" />
+                          <path d="M19 17V5a2 2 0 0 0-2-2H4" />
+                          <path d="M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3" />
                     </svg>
                     Audit Logs
                 </a>
@@ -94,8 +115,10 @@ $bookingCalendarActive = $activePage === 'bookings'
             <form action="logout.php" method="post">
                 <input type="hidden" name="csrf_token" value="<?= adminEscape($_SESSION['admin_csrf']) ?>">
                 <button class="admin-logout" type="submit">
-                    <svg class="admin-nav-icon" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M10 17v3H4V4h6v3m-2 5h12m-4-4 4 4-4 4"/>
+                    <svg class="admin-nav-icon lucide lucide-log-out" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                          <polyline points="16 17 21 12 16 7" />
+                          <line x1="21" x2="9" y1="12" y2="12" />
                     </svg>
                     Log out
                 </button>

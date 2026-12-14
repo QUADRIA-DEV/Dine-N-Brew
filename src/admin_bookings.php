@@ -8,11 +8,12 @@ const BOOKING_STATUS_ACTIONS = [
     'Confirmed' => ['Cancelled' => 'Cancel booking', 'Completed' => 'Mark as completed'],
 ];
 
-function bookingStatusCounts(PDO $db): array
+function bookingStatusCounts(PDO $db, bool $actualOnly = false): array
 {
     $counts = array_fill_keys(BOOKING_STATUSES, 0);
     $total = 0;
-    foreach ($db->query('SELECT status, COUNT(*) AS count FROM bookings GROUP BY status') as $row) {
+    $where = $actualOnly ? " WHERE record_source = 'actual'" : '';
+    foreach ($db->query('SELECT status, COUNT(*) AS count FROM bookings' . $where . ' GROUP BY status') as $row) {
         $count = (int) $row['count'];
         $status = $row['status'] === 'Declined' ? 'Rejected' : $row['status'];
         if (isset($counts[$status])) $counts[$status] += $count;
