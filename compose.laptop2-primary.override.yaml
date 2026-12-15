@@ -1,0 +1,6 @@
+services:
+  web:
+    environment:
+      DB_HOST: 192.168.215.15
+      DB_PORT: "15436"
+    depends_on: !reset []

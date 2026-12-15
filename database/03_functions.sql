@@ -90,7 +90,7 @@ AS $$
         ) AS confirmed_bookings,
 
         COUNT(*) FILTER (
-            WHERE b.status = 'Declined'
+            WHERE b.status = 'Rejected'
         ) AS declined_bookings,
 
         COUNT(*) FILTER (

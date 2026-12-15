@@ -1,0 +1,6 @@
+services:
+  web:
+    environment:
+      DB_HOST: dnb-laptop1-rejoin-standby
+      DB_PORT: "5432"
+    depends_on: !reset []
