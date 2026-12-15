@@ -6,4 +6,5 @@
 /vendor/
 
 .env.docker
+.env.ha
 *.dump

@@ -30,6 +30,9 @@ services:
 
   db:
     image: postgres:17
+    # Postmaster setting required for safe pg_rewind after a future Patroni failover.
+    # It takes effect only when this existing service is deliberately recreated.
+    command: ["postgres", "-c", "wal_log_hints=on"]
     environment:
       POSTGRES_DB: dine_n_brew
       POSTGRES_USER: postgres
@@ -51,6 +54,17 @@ services:
       retries: 10
     restart: unless-stopped
 
+  # This service mounts a standby initialized separately with pg_basebackup.
+  # Its recovery settings (including primary_conninfo and primary_slot_name)
+  # remain in the existing data directory and must not be replaced here.
+  db-standby:
+    image: postgres:17
+    # Keep the standby compatible with pg_rewind after a future Patroni failover.
+    command: ["postgres", "-c", "wal_log_hints=on"]
+    volumes:
+      - postgres_standby_data:/var/lib/postgresql/data
+    restart: unless-stopped
+
   mailpit:
     image: axllent/mailpit:v1.20
     profiles: ["mail-test"]
@@ -60,3 +74,6 @@ services:
 
 volumes:
   postgres_data:
+  postgres_standby_data:
+    external: true
+    name: dine-n-brew_postgres_standby_data

@@ -1,0 +1,8 @@
+# Optional Laptop 1 override for the two-laptop manual-replication demo.
+# It retains the existing loopback mapping in compose.yaml and adds a listener
+# only on Laptop 1's trusted LAN address. Apply only in an approved window;
+# changing published ports recreates the db container but never its volume.
+services:
+  db:
+    ports:
+      - "192.168.215.36:5433:5432"

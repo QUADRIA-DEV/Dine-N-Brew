@@ -1,0 +1,33 @@
+# Run this file only on Laptop 2. Its external volume is deliberately not
+# created by Compose: it must first be populated by the approved pg_basebackup
+# procedure in documentation/laptop2-manual-failover.md.
+name: dine-n-brew-laptop2-standby
+
+services:
+  db-standby-laptop2:
+    image: postgres:17.12
+    entrypoint: ["/bin/sh", "/usr/local/bin/dnb-laptop2-standby-entrypoint"]
+    command: ["postgres", "-c", "wal_log_hints=on"]
+    environment:
+      # Required only after a deliberate manual promotion and a later restart.
+      # It defaults to refusing an already-promoted, writable data directory.
+      DNB_ALLOW_PROMOTED_START: ${DNB_ALLOW_PROMOTED_START:-0}
+      # The password file is created by the operator inside the new Laptop 2
+      # volume. It is never stored in this repository or Compose file.
+      PGPASSFILE: /var/lib/postgresql/data/.pgpass
+    volumes:
+      - laptop2_standby_data:/var/lib/postgresql/data
+      - ./docker/laptop2-standby/entrypoint.sh:/usr/local/bin/dnb-laptop2-standby-entrypoint:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d dine_n_brew"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+    restart: unless-stopped
+
+volumes:
+  # Explicitly provision this new Laptop 2 volume before pg_basebackup.
+  # It is distinct from both existing Laptop 1 volumes.
+  laptop2_standby_data:
+    external: true
+    name: dine-n-brew_laptop2_standby_data

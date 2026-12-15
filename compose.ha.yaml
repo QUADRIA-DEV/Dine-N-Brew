@@ -1,0 +1,131 @@
+# PREPARATION ONLY. Start only after the direct db/db-standby processes are
+# stopped in the approved cold-handoff window. See documentation/ha-preparation.md.
+name: dine-n-brew-ha
+
+services:
+  etcd1:
+    image: quay.io/coreos/etcd:v3.5.18
+    command: >-
+      /usr/local/bin/etcd --name etcd1
+      --data-dir /etcd-data
+      --listen-client-urls http://0.0.0.0:2379
+      --advertise-client-urls http://etcd1:2379
+      --listen-peer-urls http://0.0.0.0:2380
+      --initial-advertise-peer-urls http://etcd1:2380
+      --initial-cluster etcd1=http://etcd1:2380,etcd2=http://etcd2:2380,etcd3=http://etcd3:2380
+      --initial-cluster-state new --initial-cluster-token dine-n-brew-ha-v1
+    volumes: [etcd1_data:/etcd-data]
+    networks: [ha-control]
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/etcdctl", "endpoint", "health"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+    restart: unless-stopped
+
+  etcd2:
+    image: quay.io/coreos/etcd:v3.5.18
+    command: >-
+      /usr/local/bin/etcd --name etcd2
+      --data-dir /etcd-data
+      --listen-client-urls http://0.0.0.0:2379
+      --advertise-client-urls http://etcd2:2379
+      --listen-peer-urls http://0.0.0.0:2380
+      --initial-advertise-peer-urls http://etcd2:2380
+      --initial-cluster etcd1=http://etcd1:2380,etcd2=http://etcd2:2380,etcd3=http://etcd3:2380
+      --initial-cluster-state new --initial-cluster-token dine-n-brew-ha-v1
+    volumes: [etcd2_data:/etcd-data]
+    networks: [ha-control]
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/etcdctl", "endpoint", "health"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+    restart: unless-stopped
+
+  etcd3:
+    image: quay.io/coreos/etcd:v3.5.18
+    command: >-
+      /usr/local/bin/etcd --name etcd3
+      --data-dir /etcd-data
+      --listen-client-urls http://0.0.0.0:2379
+      --advertise-client-urls http://etcd3:2379
+      --listen-peer-urls http://0.0.0.0:2380
+      --initial-advertise-peer-urls http://etcd3:2380
+      --initial-cluster etcd1=http://etcd1:2380,etcd2=http://etcd2:2380,etcd3=http://etcd3:2380
+      --initial-cluster-state new --initial-cluster-token dine-n-brew-ha-v1
+    volumes: [etcd3_data:/etcd-data]
+    networks: [ha-control]
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/etcdctl", "endpoint", "health"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+    restart: unless-stopped
+
+  patroni-primary:
+    build: { context: ./docker/ha/patroni }
+    env_file:
+      - path: .env.ha
+        required: false
+    environment: { PATRONI_NODE_NAME: patroni-primary }
+    volumes: [postgres_primary_data:/var/lib/postgresql/data]
+    networks: [ha-control, dnb-default]
+    depends_on:
+      etcd1: { condition: service_healthy }
+      etcd2: { condition: service_healthy }
+      etcd3: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8008/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+    restart: unless-stopped
+
+  patroni-standby:
+    build: { context: ./docker/ha/patroni }
+    env_file:
+      - path: .env.ha
+        required: false
+    environment: { PATRONI_NODE_NAME: patroni-standby }
+    volumes: [postgres_standby_data:/var/lib/postgresql/data]
+    networks: [ha-control, dnb-default]
+    depends_on:
+      etcd1: { condition: service_healthy }
+      etcd2: { condition: service_healthy }
+      etcd3: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8008/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+    restart: unless-stopped
+
+  haproxy:
+    image: haproxy:3.1-alpine
+    volumes: [./docker/ha/haproxy/haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro]
+    networks: [dnb-default]
+    healthcheck:
+      test: ["CMD-SHELL", "haproxy -c -f /usr/local/etc/haproxy/haproxy.cfg"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    restart: unless-stopped
+
+networks:
+  dnb-default:
+    external: true
+    name: dine-n-brew_default
+  ha-control:
+    internal: true
+
+volumes:
+  postgres_primary_data:
+    external: true
+    name: dine-n-brew_postgres_data
+  postgres_standby_data:
+    external: true
+    name: dine-n-brew_postgres_standby_data
+  etcd1_data: {}
+  etcd2_data: {}
+  etcd3_data: {}

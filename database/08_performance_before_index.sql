@@ -15,6 +15,21 @@ BEGIN
         RAISE EXCEPTION
             'Expected 1,000,000 generated bookings.';
     END IF;
+
+    IF EXISTS (
+        SELECT 1
+        FROM pg_indexes
+        WHERE schemaname = 'public'
+          AND tablename = 'bookings'
+          AND indexname IN (
+              'idx_bookings_source_status_date',
+              'idx_bookings_source_package_date',
+              'idx_bookings_source_date_status'
+          )
+    ) THEN
+        RAISE EXCEPTION
+            'Before-index benchmark blocked: optimization indexes already exist.';
+    END IF;
 END;
 $$;
 

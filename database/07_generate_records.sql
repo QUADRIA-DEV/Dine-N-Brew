@@ -121,7 +121,7 @@ SELECT
         WHEN g.record_no % 4 = 1
             THEN 'Confirmed'
         WHEN g.record_no % 4 = 2
-            THEN 'Declined'
+            THEN 'Rejected'
         ELSE 'Cancelled'
     END
         AS status,

@@ -1,0 +1,12 @@
+# Opt-in, post-promotion website switch for the two-laptop manual-failover
+# demonstration. Do not use while Laptop 2 is a standby. Combine with
+# compose.yaml only when Laptop 1's db is fenced and Laptop 2 has been
+# deliberately promoted and verified writable.
+services:
+  web:
+    environment:
+      DB_HOST: 192.168.215.15
+      DB_PORT: "5434"
+    # The original dependency points at Laptop 1's retired db service. Reset
+    # it so `up --no-deps --force-recreate web` changes only this container.
+    depends_on: !reset []

@@ -1,0 +1,102 @@
+# Disposable HA failover lab. It has no external volumes, host ports, or
+# connection to dine-n-brew_default. It is safe to remove with `down -v` only
+# when invoked with this exact file and the explicit test project name.
+name: dine-n-brew-ha-test
+
+x-etcd: &etcd-common
+  image: quay.io/coreos/etcd:v3.5.18
+  networks: [default]
+  healthcheck:
+    test: ["CMD", "/usr/local/bin/etcdctl", "endpoint", "health"]
+    interval: 10s
+    timeout: 5s
+    retries: 6
+
+services:
+  etcd1:
+    <<: *etcd-common
+    command: >-
+      /usr/local/bin/etcd --name etcd1 --data-dir /etcd-data
+      --listen-client-urls http://0.0.0.0:2379 --advertise-client-urls http://etcd1:2379
+      --listen-peer-urls http://0.0.0.0:2380 --initial-advertise-peer-urls http://etcd1:2380
+      --initial-cluster etcd1=http://etcd1:2380,etcd2=http://etcd2:2380,etcd3=http://etcd3:2380
+      --initial-cluster-state new --initial-cluster-token dine-n-brew-ha-test-v1
+    volumes: [etcd1_test_data:/etcd-data]
+  etcd2:
+    <<: *etcd-common
+    command: >-
+      /usr/local/bin/etcd --name etcd2 --data-dir /etcd-data
+      --listen-client-urls http://0.0.0.0:2379 --advertise-client-urls http://etcd2:2379
+      --listen-peer-urls http://0.0.0.0:2380 --initial-advertise-peer-urls http://etcd2:2380
+      --initial-cluster etcd1=http://etcd1:2380,etcd2=http://etcd2:2380,etcd3=http://etcd3:2380
+      --initial-cluster-state new --initial-cluster-token dine-n-brew-ha-test-v1
+    volumes: [etcd2_test_data:/etcd-data]
+  etcd3:
+    <<: *etcd-common
+    command: >-
+      /usr/local/bin/etcd --name etcd3 --data-dir /etcd-data
+      --listen-client-urls http://0.0.0.0:2379 --advertise-client-urls http://etcd3:2379
+      --listen-peer-urls http://0.0.0.0:2380 --initial-advertise-peer-urls http://etcd3:2380
+      --initial-cluster etcd1=http://etcd1:2380,etcd2=http://etcd2:2380,etcd3=http://etcd3:2380
+      --initial-cluster-state new --initial-cluster-token dine-n-brew-ha-test-v1
+    volumes: [etcd3_test_data:/etcd-data]
+
+  patroni-primary:
+    build: { context: ./docker/ha/patroni }
+    env_file:
+      - path: .env.ha
+        required: false
+    environment:
+      PATRONI_NODE_NAME: patroni-primary
+      PATRONI_ALLOW_EMPTY_BOOTSTRAP: "1"
+      PATRONI_ENSURE_DATA_DIR_PERMISSIONS: "1"
+    # Mount the parent so Patroni can replace only the child data directory
+    # after a failed test clone. The prior direct-mount volume is preserved.
+    volumes: [postgres_primary_test_recovery_data:/var/lib/postgresql]
+    depends_on:
+      etcd1: { condition: service_healthy }
+      etcd2: { condition: service_healthy }
+      etcd3: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8008/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
+  patroni-standby:
+    build: { context: ./docker/ha/patroni }
+    env_file:
+      - path: .env.ha
+        required: false
+    environment:
+      PATRONI_NODE_NAME: patroni-standby
+      PATRONI_ALLOW_EMPTY_BOOTSTRAP: "1"
+      PATRONI_ENSURE_DATA_DIR_PERMISSIONS: "1"
+    volumes: [postgres_standby_test_data:/var/lib/postgresql/data]
+    depends_on:
+      etcd1: { condition: service_healthy }
+      etcd2: { condition: service_healthy }
+      etcd3: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8008/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
+  haproxy:
+    image: haproxy:3.1-alpine
+    volumes: [./docker/ha/haproxy/haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro]
+    healthcheck:
+      test: ["CMD-SHELL", "haproxy -c -f /usr/local/etc/haproxy/haproxy.cfg"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+volumes:
+  etcd1_test_data: {}
+  etcd2_test_data: {}
+  etcd3_test_data: {}
+  postgres_primary_test_data: {}
+  # Preserves the failed direct-mount volume for inspection; do not delete it.
+  postgres_primary_test_recovery_data: {}
+  postgres_standby_test_data: {}

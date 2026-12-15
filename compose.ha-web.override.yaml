@@ -1,0 +1,8 @@
+# Optional cutover-only override. Combine with compose.yaml only after Patroni
+# and HAProxy are healthy; deploy with `up --no-deps web` so the legacy db
+# service is never started as a dependency.
+services:
+  web:
+    environment:
+      DB_HOST: haproxy
+    depends_on: !reset []
