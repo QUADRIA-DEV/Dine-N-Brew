@@ -90,7 +90,6 @@
 }
 
 .footer-developer-logo img {
-    /* Trim the transparent padding around the full logo. */
     position: absolute;
     top: -185%;
     left: -62%;
