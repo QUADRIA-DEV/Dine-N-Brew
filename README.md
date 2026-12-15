@@ -38,6 +38,10 @@ On a fresh checkout, create the Git-ignored `.env.docker` from `.env.docker.exam
 
 First-time Docker startup creates the local PostgreSQL database and seeds the catalog and administrator account. Existing installations retain their records in the `postgres_data` volume. Apply SQL upgrades only when a release calls for one. [Database upgrade instructions](documentation/docker-setup.md#updating-an-existing-database)
 
+### Final DBA backups
+
+The public sanitized final database is available in both PostgreSQL custom and plain SQL formats under [`database/`](database/). Both files are tracked with Git LFS; run `git lfs pull` after cloning. The archive contains synthetic public-safe values, 1,000,000 generated bookings, and the required database objects. Cluster-level roles and passwords must be created separately before restoring. See [backup and restore instructions](docs/DATABASE_BACKUP_RESTORE.md).
+
 ### Update the Docker URL on an existing installation
 
 With the existing database service running, open PowerShell in the project folder.

@@ -14,7 +14,7 @@ Audit date: 2026-12-15. The final archive was built and test-restored entirely i
 
 ## Final archive verification
 
-The public sanitized archive at `database/Dine-N-Brew_DBA_Final_Database.dump` passed `pg_restore -l` and a separate disposable PostgreSQL 17 test restore. Verified restored state: 1,000,012 bookings (12 sanitized actual, 1,000,000 generated), 1,000,025 sanitized audit logs, zero duplicate submission keys, zero duplicate booking references, zero orphaned package references, all three optimization indexes, five booking triggers, 47 functions, 10 procedures, two views, 17 booking constraints, and 21 table ACL entries.
+The public sanitized custom archive at `database/Dine-N-Brew_DBA_Final_Database.dump` passed `pg_restore -l` and a separate disposable PostgreSQL 17 test restore. The companion plain export at `database/Dine-N-Brew_DBA_Final_Database.sql` passed a separate `psql -v ON_ERROR_STOP=1` restore. Both verified restored states contain 1,000,012 bookings (12 sanitized actual, 1,000,000 generated), 1,000,025 sanitized audit logs, zero duplicate submission keys, zero duplicate booking references, zero orphaned package references, all three optimization indexes, five booking triggers, 47 functions, 10 procedures, two views, 17 booking constraints, and 21 table ACL entries.
 
 The public archive is a custom-format PostgreSQL 17 dump tracked with Git LFS. Its SHA-256 is `75BDF8AE4E4B7F0A2EB4F1C16B0257D6144F058FBFC207719476DAF1C2D61C7F`; the original customer-containing archive remains outside the repository.
 

@@ -9,5 +9,6 @@
 - [x] Created, archive-read, and separately test-restored `C:\DNB-Backups\Dine-N-Brew_DBA_Final_Database.dump`.
 - [x] Verified restored counts, integrity, required indexes, five booking triggers, 47 functions, 10 procedures, two views, and 17 booking constraints.
 - [x] Published the one sanitized Git LFS archive at `database/Dine-N-Brew_DBA_Final_Database.dump`; the original customer-containing archive remains outside GitHub.
+- [x] Published the matching sanitized Git LFS plain SQL export at `database/Dine-N-Brew_DBA_Final_Database.sql` and test-restored it with `psql -v ON_ERROR_STOP=1`.
 - [ ] Restore cluster-level roles before restoring the archive in a new PostgreSQL cluster; set login passwords separately from a secret store.
 - [ ] Do not commit `.env`, `.env.docker`, `.env.ha`, dumps, customer data, or credentials. Do not push automatically.

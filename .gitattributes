@@ -1,1 +1,2 @@
 database/Dine-N-Brew_DBA_Final_Database.dump filter=lfs diff=lfs merge=lfs -text
+database/Dine-N-Brew_DBA_Final_Database.sql filter=lfs diff=lfs merge=lfs -text
