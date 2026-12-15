@@ -105,7 +105,7 @@ require __DIR__ . '/../../src/includes/admin_header.php';
                             <?php if (!$dashboard['recent']): ?>
                                 <p class="admin-muted py-3" role="status">No active booking requests yet. New requests will appear here.</p>
                             <?php else: ?>
-                                <table class="table admin-table d-none d-md-table mb-0" id="admin-recent-bookings">
+                                <table class="table admin-table d-none d-xl-table mb-0" id="admin-recent-bookings">
                                     <caption class="visually-hidden">The five latest non-archived booking requests, ordered by submission time</caption>
                                     <colgroup><col class="admin-dashboard-reference-col"><col><col class="admin-dashboard-package-col"><col><col></colgroup>
                                     <thead><tr><th scope="col">Reference</th><th scope="col">Customer</th><th scope="col">Package</th><th scope="col">Event date</th><th scope="col">Status</th></tr></thead>
@@ -121,7 +121,7 @@ require __DIR__ . '/../../src/includes/admin_header.php';
                                         <?php endforeach; ?>
                                     </tbody>
                                 </table>
-                                <ul class="list-unstyled d-md-none mb-0 admin-dashboard-mobile-bookings">
+                                <ul class="list-unstyled d-xl-none mb-0 admin-dashboard-mobile-bookings">
                                     <?php foreach ($dashboard['recent'] as $booking): ?>
                                         <li class="py-3">
                                             <div class="d-flex justify-content-between align-items-start gap-2">

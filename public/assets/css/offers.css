@@ -55,7 +55,7 @@
     margin-bottom: 12px;
 }
 
-.catalog-heading h2, .service-section h2, .policy-section h2, .offers-final-cta h2, .cafe-promos h2 {
+.catalog-heading h2, .service-section h2, .policy-section h2, .offers-final-cta h2 {
     font-size: clamp(36px, 4vw, 58px);
     letter-spacing: -.015em;
 }
@@ -189,45 +189,10 @@
     padding: 24px;
 }
 
-.cafe-promos,
 .service-section,
 .policy-section,
 .offers-final-cta {
     padding-block: clamp(44px, 5vw, 72px);
-}
-
-.cafe-promos .text-link {
-    display: inline-block;
-    margin-top: 16px;
-    color: var(--red);
-}
-
-.cafe-promos {
-    background: var(--cream);
-}
-
-.cafe-visit-copy p {
-    max-width: 42ch;
-    margin-block: 16px 22px;
-    font-size: 18px;
-}
-
-.cafe-visit-photo {
-    width: 100%;
-    height: auto;
-    aspect-ratio: 2 / 1;
-    object-fit: cover;
-    object-position: center 43%;
-    border-radius: 4px;
-}
-
-.cafe-offer + .cafe-offer {
-    margin-top: 24px;
-}
-
-.cafe-offer h3 {
-    font-size: 28px;
-    margin-bottom: 10px;
 }
 
 .service-section {

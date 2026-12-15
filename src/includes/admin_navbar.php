@@ -10,7 +10,7 @@ $bookingCalendarActive = $activePage === 'bookings'
         <?php require __DIR__ . '/brand_badge.php'; ?>
         <span class="admin-brand-name">Dine N’ Brew <small>Admin</small></span>
     </a>
-    <button class="admin-menu-toggle" type="button" data-bs-toggle="offcanvas" data-bs-target="#admin-sidebar" aria-controls="admin-sidebar" aria-haspopup="dialog" aria-label="Open admin menu">
+    <button class="admin-menu-toggle" type="button" data-bs-toggle="offcanvas" data-bs-target="#admin-sidebar" aria-controls="admin-sidebar" aria-expanded="false" aria-haspopup="dialog" aria-label="Open admin menu">
         <svg class="admin-nav-icon lucide lucide-menu" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
                         <line x1="4" x2="20" y1="12" y2="12" />
                           <line x1="4" x2="20" y1="6" y2="6" />

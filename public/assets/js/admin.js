@@ -2,6 +2,16 @@
     document.querySelector('.admin-sidebar-panel')?.classList.add('pt-xl-3');
     document.querySelector('.admin-main')?.classList.add('flex-xl-fill');
 
+    const sidebar = document.querySelector('#admin-sidebar');
+    const menuToggle = document.querySelector('.admin-menu-toggle');
+    sidebar?.addEventListener('show.bs.offcanvas', () => menuToggle?.setAttribute('aria-expanded', 'true'));
+    sidebar?.addEventListener('shown.bs.offcanvas', () => sidebar.querySelector('[data-bs-dismiss]')?.focus());
+    sidebar?.addEventListener('hidden.bs.offcanvas', () => menuToggle?.setAttribute('aria-expanded', 'false'));
+    sidebar?.addEventListener('click', event => {
+        if (!event.target.closest('.admin-nav a') || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        if (menuToggle?.getClientRects().length) window.bootstrap?.Offcanvas.getInstance(sidebar)?.hide();
+    });
+
     document.addEventListener('click', event => {
         const activeMenu = event.target.closest('[data-booking-action-menu]');
         for (const menu of document.querySelectorAll('[data-booking-action-menu][open]')) {

@@ -10,9 +10,9 @@ html:has(> .admin-body) {
     --admin-control-hover: var(--control-hover);
     --admin-surface-muted: #f8f6f3;
     --admin-radius: var(--surface-radius);
-    --field-height: 2.5rem;
+    --field-height: 2.75rem;
     --field-padding: .4375rem .75rem;
-    --field-font-size: .9375rem;
+    --field-font-size: 1rem;
     --admin-control-radius: var(--control-radius);
     --admin-badge-radius: .25rem;
     --admin-elevation: 0 2px 4px #34241c08;
@@ -526,7 +526,7 @@ html:has(> .admin-body) {
     --bs-btn-disabled-color: var(--brown);
     --bs-btn-disabled-bg: var(--control-disabled);
     --bs-btn-disabled-border-color: var(--control-border);
-    min-height: 2.5rem;
+    min-height: 2.75rem;
 }
 
 .admin-body .input-group > .btn {
@@ -537,7 +537,7 @@ html:has(> .admin-body) {
     --bs-btn-font-size: .8125rem;
     --bs-btn-padding-x: .5rem;
     --bs-btn-padding-y: .3125rem;
-    min-height: 2.125rem;
+    min-height: 2.75rem;
 }
 
 .admin-primary {
@@ -664,7 +664,7 @@ html:has(> .admin-body) {
 .admin-row-action {
     display: inline-flex;
     align-items: center;
-    min-height: 1.5rem;
+    min-height: 2.75rem;
     padding: 0 .125rem;
     border: 0;
     border-radius: var(--admin-badge-radius);
@@ -1222,7 +1222,7 @@ html:has(> .admin-body) {
 .admin-calendar-mini-day {
     position: relative;
     min-width: 0;
-    min-height: 1.875rem;
+    min-height: 2.75rem;
     padding: 0 0 .1875rem;
     border: 1px solid transparent;
     border-radius: var(--admin-control-radius);
@@ -1426,7 +1426,7 @@ button.admin-calendar-event {
 
 .admin-activity-day time {
     color: var(--admin-muted);
-    font-size: .6875rem;
+    font-size: .75rem;
     white-space: nowrap;
 }
 
@@ -1486,10 +1486,6 @@ button.admin-calendar-event {
 .admin-dashboard-search {
     max-width: 560px;
     min-width: 0;
-}
-
-.admin-dashboard-search .form-control {
-    min-height: 40px;
 }
 
 .admin-date-unavailable {
@@ -1622,7 +1618,6 @@ button.admin-calendar-event {
 }
 
 .admin-package-entry .admin-row-action {
-    min-height: 2.25rem;
     color: var(--admin-muted);
     font-size: .8125rem;
 }
@@ -1640,8 +1635,8 @@ button.admin-calendar-event {
     align-items: center;
     justify-content: center;
     gap: .5rem;
-    min-width: 36px;
-    min-height: 36px;
+    min-width: 44px;
+    min-height: 44px;
     padding: .375rem;
     border: 1px solid transparent;
     border-radius: var(--admin-control-radius);
@@ -1824,7 +1819,7 @@ button.admin-calendar-event {
 }
 
 .admin-date-field .form-control {
-    padding-inline-end: 2.75rem;
+    padding-inline-end: 3rem;
 }
 
 .admin-date-field input::-webkit-calendar-picker-indicator {
@@ -1835,7 +1830,7 @@ button.admin-calendar-event {
     position: absolute;
     inset-block: 1px;
     inset-inline-end: 1px;
-    width: 2.5rem;
+    width: 2.75rem;
     border: 0;
     border-radius: var(--control-radius);
     background: transparent;
@@ -1866,10 +1861,6 @@ button.admin-calendar-event {
     font-family: 'Barlow Condensed', sans-serif;
     text-transform: uppercase;
     font-weight: 800;
-}
-
-.admin-date-picker .calendar-day {
-    min-height: 36px;
 }
 
 .admin-date-picker .calendar-day:focus-visible {
@@ -1969,4 +1960,24 @@ button.admin-calendar-event {
     --bs-btn-hover-bg: #861313;
     --bs-btn-hover-color: var(--white);
     --bs-btn-hover-border-color: #861313;
+}
+
+.admin-archive-table {
+    min-width: 48rem;
+}
+
+.admin-table .admin-icon-control {
+    min-width: 36px;
+    min-height: 36px;
+}
+
+.admin-calendar-event,
+.admin-calendar-more {
+    min-height: 2.75rem;
+}
+
+.admin-booking-drawer-section details > summary,
+.admin-calendar-legend summary {
+    min-height: 2.75rem;
+    padding-block: .625rem;
 }

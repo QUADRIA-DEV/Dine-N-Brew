@@ -484,6 +484,7 @@ button {
 }
 
 .offers-section {
+    container-type: inline-size;
     position: relative;
     background: var(--yellow);
     color: var(--brown);
@@ -511,45 +512,60 @@ button {
 }
 
 .party-photos {
-    position: relative;
-    height: clamp(270px, 24vw, 350px);
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    width: min(100%, 27rem);
+    margin-inline: auto;
 }
 
 .party-photos img {
-    background: var(--orange);
-    position: absolute;
-    width: 47%;
-    height: 115%;
-    top: -10%;
-    border: 6px solid var(--orange);
-    object-fit: cover;
+    width: 100%;
+    height: auto;
+    border: 4px solid var(--orange);
     border-radius: 4px;
-    box-shadow: 0 8px 22px #4e251940;
 }
 
-.party-photos img:first-child {
-    left: 4%;
-    transform: rotate(-8deg);
-}
+@container (min-width: 52rem) {
+    .party-photos {
+        position: relative;
+        display: block;
+        height: clamp(270px, 24vw, 350px);
+    }
 
-.party-photos img:last-child {
-    right: 0;
-    transform: rotate(7deg);
+    .party-photos img {
+        position: absolute;
+        top: -10%;
+        width: 49%;
+        height: 115%;
+        border-width: 6px;
+        object-fit: cover;
+        box-shadow: 0 8px 22px #4e251940;
+    }
+
+    .party-photos img:first-child {
+        left: 3%;
+        transform: rotate(-8deg);
+    }
+
+    .party-photos img:last-child {
+        right: 0;
+        transform: rotate(7deg);
+    }
 }
 
 .moments-section {
     --moments-scroll-offset: 24px;
     display: grid;
-    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-rows: auto auto;
     gap: clamp(16px, 3vh, 28px);
-    block-size: min(44rem, calc(100vh - var(--site-header-height, 6rem) - var(--moments-scroll-offset)));
-    block-size: min(44rem, calc(100svh - var(--site-header-height, 6rem) - var(--moments-scroll-offset)));
-    padding-block: clamp(16px, 4vh, 36px);
+    padding-block: clamp(32px, 5vw, 64px);
     scroll-margin-top: var(--moments-scroll-offset);
     container-type: inline-size;
 }
 
 .moments-gallery {
+    aspect-ratio: 4 / 5;
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     grid-template-rows: minmax(0, 1.65fr) repeat(2, minmax(0, 1fr));
@@ -560,11 +576,21 @@ button {
     color: var(--red);
 }
 
+.moments-socials {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    flex-shrink: 0;
+    width: min(100%, 28rem);
+}
+
 .social-button {
-    border-radius: 3px;
-    font-size: 14px;
+    min-width: 0;
+    border-radius: var(--button-radius);
+    font-size: clamp(12px, 2.7vw, 14px);
     min-height: 44px;
-    padding: 10px 14px;
+    padding: 10px clamp(4px, 1vw, 10px);
+    gap: 6px;
     white-space: nowrap;
 }
 
@@ -596,6 +622,7 @@ button {
 
 @container (min-width: 38rem) {
     .moments-gallery {
+        aspect-ratio: 8 / 5;
         grid-template-columns: repeat(3, minmax(0, 1fr));
         grid-template-rows: minmax(0, 1.2fr) minmax(0, 1fr);
     }
@@ -607,6 +634,7 @@ button {
 
 @container (min-width: 64rem) {
     .moments-gallery {
+        aspect-ratio: 5 / 2;
         grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr));
         grid-template-rows: repeat(2, minmax(0, 1fr));
     }

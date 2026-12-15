@@ -64,14 +64,14 @@
     </section>
     <section class="offers-section page-gutter" id="offers" aria-labelledby="offers-title">
             <div class="row align-items-center gy-4 position-relative">
-            <div class="col-12 col-lg-7 offers-copy">
+            <div class="col-12 col-md-7 offers-copy">
                 <p class="section-label">Offers &amp; party packages</p>
                 <h2 id="offers-title">Good times. Better together.</h2>
                 <p>Planning a birthday, a catch-up, or a reason to celebrate? Ask us about café promotions and party packages.</p>
                 <a class="btn button button-brown" href="<?= $offersUrl ?>">Explore Packages <?= homepageIcon('arrow-up-right') ?></a>
             </div>
-            <div class="col-12 col-lg-5">
-                <div class="party-photos mt-4 mt-lg-0">
+            <div class="col-12 col-md-5">
+                <div class="party-photos mt-3 mt-md-0">
                     <img src="assets/img/offers/edited/event-02.jpg" alt="Dine N’ Brew coffee and snack service at a client event" width="3375" height="6000" loading="lazy">
                     <img src="assets/img/offers/edited/event-01.jpg" alt="Customers and Dine N’ Brew staff enjoying a client event" width="3375" height="6000" loading="lazy">
                 </div>
@@ -79,9 +79,9 @@
         </div>
     </section>
     <section class="moments-section page-gutter" id="moments" aria-labelledby="moments-title">
-        <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3 moments-heading">
+        <div class="d-flex flex-column flex-lg-row justify-content-between align-items-start align-items-lg-center gap-3 moments-heading">
             <h2 id="moments-title">Our Dine N’ Brew <span>Moments</span></h2>
-            <div class="d-flex flex-wrap gap-2">
+            <div class="moments-socials">
                 <a class="btn button social-button" href="<?= $instagramUrl ?>" target="_blank" rel="noopener noreferrer" aria-label="View Dine N’ Brew on Instagram">
                     <img src="assets/img/home/instagram.svg" width="19" height="19" alt=""> Instagram
                 </a>

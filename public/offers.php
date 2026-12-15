@@ -88,26 +88,6 @@ require __DIR__ . '/../src/includes/navbar.php';
         <?php endif; ?>
         <p class="package-confirmation-note">Booking requests are subject to our team’s review and confirmation. See the service information and booking confirmation process below.</p>
     </section>
-    <section class="cafe-promos page-gutter" id="cafe-promos" aria-labelledby="cafe-promos-title">
-        <div class="row g-4 g-lg-5 align-items-center">
-            <div class="col-12 col-lg-5 cafe-visit-copy">
-                <h2 id="cafe-promos-title">COFFEE, BITES<br>&amp; CATCH-UPS.</h2>
-                <p>Drop by for coffee, milk tea, rice meals, and bites. Walk-ins are welcome for everyday café visits.</p>
-                <a class="btn button button-brown" href="index.php#menu">See the café menu <?= homepageIcon('arrow-up-right') ?></a>
-            </div>
-            <div class="col-12 col-lg-7">
-                <?php if ($catalog['cafe']): ?>
-                    <?php foreach ($catalog['cafe'] as $offer): ?>
-                        <article class="cafe-offer"><h3><?= packageEscape($offer['name']) ?></h3><p><?= packageEscape($offer['description']) ?></p>
-                            <?php if ((int) $offer['is_bookable'] === 1): ?><a class="text-link" href="booking.php?package_id=<?= (int) $offer['id'] ?>">Book This Package <?= homepageIcon('arrow-up-right') ?></a><?php endif; ?>
-                        </article>
-                    <?php endforeach; ?>
-                <?php else: ?>
-                    <img class="cafe-visit-photo" src="assets/img/cafe/milk-tea-at-window-table.jpg" alt="Friends enjoying drinks by the café window" width="1800" height="1350" loading="lazy" decoding="async">
-                <?php endif; ?>
-            </div>
-        </div>
-    </section>
     <section class="service-section page-gutter" id="service-information" aria-labelledby="service-title">
         <div class="row g-4 g-lg-5">
             <div class="col-12 col-lg-6">

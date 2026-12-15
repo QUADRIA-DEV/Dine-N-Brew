@@ -29,11 +29,11 @@ require __DIR__ . '/../../src/includes/admin_header.php';
                             <option value="">All actions</option>
                         </select>
                     </div>
-                    <div class="col-6 col-md-3 col-xl-2">
+                    <div class="col-12 col-sm-6 col-md-3 col-xl-2">
                         <label class="form-label" for="audit-from">From date</label>
                         <input class="form-control" type="date" id="audit-from">
                     </div>
-                    <div class="col-6 col-md-3 col-xl-2">
+                    <div class="col-12 col-sm-6 col-md-3 col-xl-2">
                         <label class="form-label" for="audit-to">To date</label>
                         <input class="form-control" type="date" id="audit-to">
                     </div>

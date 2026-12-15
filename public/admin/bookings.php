@@ -162,11 +162,11 @@ require __DIR__ . '/../../src/includes/admin_header.php';
                     <?php endforeach; ?>
                 </select>
             </div>
-            <div class="col-6 col-md-3 col-xl-2">
+            <div class="col-12 col-sm-6 col-md-3 col-xl-2">
                 <label class="form-label" for="preferred_date">Preferred date</label>
                 <input class="form-control" type="date" id="preferred_date" name="preferred_date" value="<?= adminEscape($filters['preferred_date']) ?>">
             </div>
-            <div class="col-6 col-md-3 col-xl-2">
+            <div class="col-12 col-sm-6 col-md-3 col-xl-2">
                 <label class="form-label" for="submitted_date">Submission date</label>
                 <input class="form-control" type="date" id="submitted_date" name="submitted_date" value="<?= adminEscape($filters['submitted_date']) ?>">
             </div>

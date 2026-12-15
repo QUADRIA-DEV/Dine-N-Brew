@@ -10,7 +10,7 @@ try { $feedback = $id === false ? null : findAdminFeedbackById(adminDatabase(), 
 if ($feedback === null && $error === '') { http_response_code(404); $error = 'This feedback record could not be found.'; }
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && $feedback && !$feedback['is_archived']) {
     if (!validAdminCsrf($_POST['csrf_token'] ?? null)) { http_response_code(403); $error = 'Your session token is invalid. Reload and try again.'; }
-    else { try { archiveFeedback(adminDatabase(), (int) $feedback['feedback_id'], (int) $administrator['admin_id']); $_SESSION['feedback_notice'] = ['success' => true, 'message' => 'Feedback was archived.']; header('Location: feedback.php', true, 303); exit; } catch (Throwable $exception) { error_log('Administrator could not archive feedback.'); $error = 'Feedback could not be archived. It may already be archived.'; } }
+    else { try { archiveFeedback(adminDatabase(), (int) $feedback['feedback_id'], (int) $administrator['id']); $_SESSION['feedback_notice'] = ['success' => true, 'message' => 'Feedback was archived.']; header('Location: feedback.php', true, 303); exit; } catch (Throwable $exception) { error_log('Administrator could not archive feedback.'); $error = 'Feedback could not be archived. It may already be archived.'; } }
 }
 $confirmArchive = $feedback && !$feedback['is_archived'] && ($_GET['action'] ?? '') === 'archive';
 $pageTitle = $feedback ? 'Feedback details' : 'Feedback'; $activePage = 'feedback';
