@@ -8,6 +8,6 @@
 - [x] Applied the summary correction and all three optimization indexes to the isolated final dataset.
 - [x] Created, archive-read, and separately test-restored `C:\DNB-Backups\Dine-N-Brew_DBA_Final_Database.dump`.
 - [x] Verified restored counts, integrity, required indexes, five booking triggers, 47 functions, 10 procedures, two views, and 17 booking constraints.
-- [ ] Submit exactly that one `.dump` file through the instructor's authorized private channel. The GitHub repository is public, so the archive and customer data must remain outside GitHub.
+- [x] Published the one sanitized Git LFS archive at `database/Dine-N-Brew_DBA_Final_Database.dump`; the original customer-containing archive remains outside GitHub.
 - [ ] Restore cluster-level roles before restoring the archive in a new PostgreSQL cluster; set login passwords separately from a secret store.
 - [ ] Do not commit `.env`, `.env.docker`, `.env.ha`, dumps, customer data, or credentials. Do not push automatically.

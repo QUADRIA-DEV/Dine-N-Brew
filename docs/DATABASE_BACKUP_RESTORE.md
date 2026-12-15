@@ -1,34 +1,26 @@
-# Final PostgreSQL backup and restore
+# PostgreSQL backup and restore
 
-The one authoritative submission archive is `C:\DNB-Backups\Dine-N-Brew_DBA_Final_Database.dump`. Keep it outside Git and do not overwrite it.
+## Public submission archive
 
-## Verified archive
+The public, sanitized PostgreSQL 17 custom archive is [Dine-N-Brew_DBA_Final_Database.dump](../database/Dine-N-Brew_DBA_Final_Database.dump). It is tracked with Git LFS and is the only database archive in this repository.
 
-The archive was built on Laptop 1 from the verified 12-booking historical baseline in an isolated PostgreSQL 17 database. It was archive-read and separately restored into another disposable PostgreSQL 17 container. The verified restored contents are 1,000,012 bookings (12 actual and 1,000,000 generated), 1,000,025 audit logs, three optimization indexes, five booking triggers, 47 functions, 10 procedures, two views, and 17 booking constraints.
+- SHA-256: `75BDF8AE4E4B7F0A2EB4F1C16B0257D6144F058FBFC207719476DAF1C2D61C7F`
+- Restored data: 1,000,012 bookings (12 sanitized actual records and 1,000,000 generated records) and 1,000,025 sanitized audit logs.
+- The original archive remains outside the repository and was not modified.
 
-Run this read-only verification on Laptop 1:
+The public archive replaces administrator names, usernames, password hashes, customer names, emails, contact numbers, locations, requests, booking tokens, feedback, closure descriptions, and audit JSON/reference values with deterministic synthetic values. Application administrator rows are inactive, have the placeholder password hash `!`, and cannot be used until new credentials are configured.
 
-```powershell
-Get-FileHash C:\DNB-Backups\Dine-N-Brew_DBA_Final_Database.dump -Algorithm SHA256
-docker run --rm -v C:\DNB-Backups:/backups:ro postgres:17.12 pg_restore -l /backups/Dine-N-Brew_DBA_Final_Database.dump
-```
+## Restore requirements
 
-The expected SHA-256 is `AA9DE1F50DA474C8C207764721E31B67FA76C8F04901C85858703E1F9E6D9DB8`.
-
-## Restore test
-
-Restore only into an isolated PostgreSQL 17 container or a separate empty database. PostgreSQL roles are cluster-level and are not included in a custom database archive, so create the documented Dine N’ Brew roles first and set login passwords separately from a secret store.
+Restore only into an isolated PostgreSQL 17 server or empty database. PostgreSQL roles are cluster-level and are not stored in a custom database archive. Create the documented Dine N' Brew roles before restoring, then configure new application login passwords from a secret store.
 
 ```powershell
-# Replace TEST_CONTAINER with an isolated PostgreSQL 17 container.
-docker exec TEST_CONTAINER createdb -U postgres dine_n_brew_restore_check
-docker cp C:\DNB-Backups\Dine-N-Brew_DBA_Final_Database.dump TEST_CONTAINER:/tmp/Dine-N-Brew_DBA_Final_Database.dump
-docker exec TEST_CONTAINER pg_restore -U postgres -d dine_n_brew_restore_check --exit-on-error /tmp/Dine-N-Brew_DBA_Final_Database.dump
-docker exec TEST_CONTAINER psql -X -U postgres -d dine_n_brew_restore_check -c "SELECT COUNT(*) AS total_bookings, COUNT(*) FILTER (WHERE record_source = 'actual') AS actual_bookings, COUNT(*) FILTER (WHERE record_source = 'generated') AS generated_bookings FROM public.bookings; SELECT COUNT(*) AS audit_logs FROM public.audit_logs; SELECT indexname FROM pg_indexes WHERE schemaname='public' AND tablename='bookings' ORDER BY indexname;"
+git lfs pull
+docker run --rm -v "${PWD}:/project:ro" postgres:17.12 pg_restore -l /project/database/Dine-N-Brew_DBA_Final_Database.dump
 ```
 
-Do not restore over an existing application database. The public GitHub repository must contain the source, SQL, HA material, and evidence only; submit this customer-containing archive through the instructor’s authorized private channel.
+For a restore test, create an empty database, restore the archive using a PostgreSQL superuser or object-creation role, and verify the expected counts, indexes, routines, triggers, views, constraints, and ACLs. Do not restore over an existing application database.
 
-## Restore in pgAdmin
+## High availability boundary
 
-Create an empty database on an isolated server, right-click it in pgAdmin, choose **Restore**, choose `Dine-N-Brew_DBA_Final_Database.dump`, set format to **Custom or tar**, and restore as a role able to create the archived objects.
+This logical backup contains database objects and data, not a physical replication topology, volumes, WAL history, or failover state. The repository's HA configuration and runbooks remain separate and are documented as configured, not newly live-verified.
